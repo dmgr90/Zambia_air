@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Search OTU FASTAs against a MIDORI (or any) reference using VSEARCH.
+# Usage: ./vsearch_global.sh <db_fasta_or_zip> <query_fasta_dir> [threads]
+
+set -euo pipefail
+
+DB_IN="${1:?usage: $0 <db_fasta_or_zip> <query_fasta_dir> [threads]}"
+QDIR="${2:?usage: $0 <db_fasta_or_zip> <query_fasta_dir> [threads]}"
+THREADS="${3:-$(command -v nproc >/dev/null 2>&1 && nproc || echo 8)}"
+
+command -v vsearch >/dev/null 2>&1 || { echo "vsearch not found"; exit 1; }
+
+# Resolve DB paths
+if [[ "$DB_IN" == *.zip ]]; then
+  command -v unzip >/dev/null 2>&1 || { echo "unzip not found"; exit 1; }
+  DB_FASTA="${DB_IN%.zip}"
+  [[ -s "$DB_FASTA" && "$DB_FASTA" -nt "$DB_IN" ]] || { echo "[INFO] unzip → $DB_FASTA"; unzip -p "$DB_IN" > "$DB_FASTA"; }
+else
+  DB_FASTA="$DB_IN"
+fi
+[[ -s "$DB_FASTA" ]] || { echo "DB FASTA not found: $DB_FASTA"; exit 1; }
+
+UDB="${DB_FASTA%.*}.udb"
+[[ -s "$UDB" && "$UDB" -nt "$DB_FASTA" ]] || { echo "[INFO] build UDB → $UDB"; vsearch --makeudb_usearch "$DB_FASTA" --output "$UDB"; }
+
+# Find queries
+shopt -s nullglob
+mapfile -t FASTAS < <(printf "%s\n" "$QDIR"/*.fa "$QDIR"/*.fasta)
+(( ${#FASTAS[@]} )) || { echo "no .fa/.fasta in $QDIR"; exit 0; }
+
+for fa in "${FASTAS[@]}"; do
+  base="$(basename "${fa%.*}")"
+  echo "[INFO] search $base"
+  vsearch --usearch_global "$fa" \
+          --db "$UDB" \
+          --strand both \                 # search both strands
+          --id 0.90 \                     # min identity
+          --query_cov 0.80 \              # min query coverage
+          --maxhits 1 \                   # top hit only
+          --userout "${base}_global.tsv" \
+          --userfields query+target+id+alnlen+mism+opens+qlo+qhi+tlo+thi+evalue+bits+qcov \
+          --threads "$THREADS"
+done
+
+echo "[DONE]"
