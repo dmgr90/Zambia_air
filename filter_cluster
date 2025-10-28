@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# ONT amplicon processing with VSEARCH:
+# 1) filter (length + expected errors)  2) dereplicate  3) de novo chimera removal  4) centroid OTU clustering
+# usage: ./ont_vsearch_pipeline.sh <input_dir> <out_dir> [threads]
+
+set -euo pipefail
+
+INPUT_DIR="${1:?usage: $0 <input_dir> <out_dir> [threads]}"
+OUT_DIR="${2:?usage: $0 <input_dir> <out_dir> [threads]}"
+THREADS="${3:-$(command -v nproc >/dev/null 2>&1 && nproc || echo 8)}"
+
+# Tunables (override via env)
+MINLEN="${MINLEN:-80}"          # --fastq_minlen : minimum read length
+MAXLEN="${MAXLEN:-150}"         # --fastq_maxlen : maximum read length
+MAXNS="${MAXNS:-0}"             # --fastq_maxns  : max allowed 'N' bases
+MAX_EE="${MAX_EE:-0.15}"        # --fastq_maxee  : max expected errors/read
+QMAX="${QMAX:-93}"              # --fastq_qmax   : maximum Phred score
+MIN_UNIQUE_SIZE="${MIN_UNIQUE_SIZE:-2}"  # --minuniquesize : derep min size
+CLUSTER_ID="${CLUSTER_ID:-0.97}"         # --id            : clustering identity
+
+command -v vsearch >/dev/null 2>&1 || { echo "vsearch not found"; exit 1; }
+[[ -d "$INPUT_DIR" ]] || { echo "input dir not found: $INPUT_DIR"; exit 1; }
+
+LOGS_DIR="$OUT_DIR/logs"
+mkdir -p "$OUT_DIR" "$LOGS_DIR"
+shopt -s nullglob
+mapfile -t INPUTS < <(printf "%s\n" "$INPUT_DIR"/*.fastq.gz)
+(( ${#INPUTS[@]} )) || { echo "no *.fastq.gz in $INPUT_DIR"; exit 0; }
+
+for fq in "${INPUTS[@]}"; do
+  base="$(basename "$fq" .fastq.gz)"
+  filtered="$OUT_DIR/${base}.filtered.fa"
+  derep="$OUT_DIR/${base}.derep.fa"
+  nochim="$OUT_DIR/${base}.nochimera.fa"
+  centroids="$OUT_DIR/otus_${base}.fa"
+
+  # 1) filter
+  vsearch --fastq_filter "$fq" \
+          --fastq_minlen "$MINLEN" --fastq_maxlen "$MAXLEN" \
+          --fastq_maxns "$MAXNS" --fastq_maxee "$MAX_EE" --fastq_qmax "$QMAX" \
+          --fastaout "$filtered" --fasta_width 0 --threads "$THREADS" \
+          2> "$LOGS_DIR/filter.${base}.log"
+
+  # 2) dereplicate
+  vsearch --derep_fulllength "$filtered" \
+          --minuniquesize "$MIN_UNIQUE_SIZE" --sizein --sizeout \
+          --fasta_width 0 --output "$derep" --threads "$THREADS" \
+          2> "$LOGS_DIR/derep.${base}.log"
+
+  # 3) de novo chimera removal
+  vsearch --uchime3_denovo "$derep" \
+          --nonchimeras "$nochim" --threads "$THREADS" \
+          2> "$LOGS_DIR/uchime.${base}.log"
+
+  # 4) centroid OTU clustering
+  vsearch --cluster_size "$nochim" \
+          --sizein --sizeout --centroids "$centroids" \
+          --id "$CLUSTER_ID" --threads "$THREADS" \
+          2> "$LOGS_DIR/cluster.${base}.log"
+done
+
+echo "done → $OUT_DIR"
+
+
