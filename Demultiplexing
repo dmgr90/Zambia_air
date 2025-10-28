@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+#
+# obi_mux_and_split.sh
+#
+# Demultiplex ONT 12S/16S reads with obiTOOLS-ngs "obimultiplex",
+# then split the multiplexed outputs into one gzipped FASTQ per sample
+# using "obidistribute".
+#
+# This script intentionally contains no SLURM directives and no project-specific paths.
+# Customize the CONFIGURABLE SETTINGS section below or pass paths via environment
+# variables before running (see notes).
+#
+# Requirements:
+#   - obiTOOLS-ngs (obimultiplex, obidistribute) on $PATH
+#   - input FASTQs are single-end ONT reads (gzipped)
+#   - ngsfilter tag files (CSV/TSV) with a "sample" column
+#
+# Usage:
+#   ./obi_mux_and_split.sh
+#
+# Optional (override defaults via environment variables):
+#   TAG12=path/to/12S_ngsfilter.csv \
+#   TAG16=path/to/16S_ngsfilter.csv \
+#   IN12=path/to/12S_reads.fastq.gz \
+#   IN16=path/to/16S_reads.fastq.gz \
+#   OUT12=ONT_12S OUT16=ONT_16S \
+#   MISMATCHES=2 MAX_CPU=1 \
+#   ./obi_mux_and_split.sh
+#
+# Exit codes:
+#   0  success
+#   1  missing inputs or required tools
+#   2  other runtime error (set -euo pipefail will stop on first error)
+#
+
+set -euo pipefail
+
+########################################
+# CONFIGURABLE SETTINGS (edit as needed)
+########################################
+
+# Tag (ngsfilter) files: must exist in the current directory or specify absolute/relative paths.
+TAG12="${TAG12:-./vert12sv5_ngsfilter.csv}"
+TAG16="${TAG16:-./mamm16_ngsfilter.csv}"
+
+# Input ONT single-end FASTQs (gzipped).
+IN12="${IN12:-/path/to/12S_reads.fastq.gz}"
+IN16="${IN16:-/path/to/16S_reads.fastq.gz}"
+
+# Output folders. Demultiplexed files and per-sample splits will go here.
+OUT12="${OUT12:-ONT_12S}"
+OUT16="${OUT16:-ONT_16S}"
+
+# Demultiplexing parameters.
+MISMATCHES="${MISMATCHES:-2}"   # Maximum barcode mismatches (-e)
+MAX_CPU="${MAX_CPU:-1}"         # Use 1 CPU to avoid JSON-writer issues; raise once stable.
+
+########################################
+# Helper: pretty log
+########################################
+log() { printf "[%s] %s\n" "$(date +'%F %T')" "$*" >&2; }
+
+########################################
+# Sanity checks
+########################################
+
+# Required tools present?
+command -v obimultiplex >/dev/null 2>&1 || { log "ERR: 'obimultiplex' not found in PATH"; exit 1; }
+command -v obidistribute >/dev/null 2>&1 || { log "ERR: 'obidistribute' not found in PATH"; exit 1; }
+
+# Required files?
+[[ -f "$TAG12" ]] || { log "ERR: Missing tag file: $TAG12"; exit 1; }
+[[ -f "$TAG16" ]] || { log "ERR: Missing tag file: $TAG16"; exit 1; }
+[[ -f "$IN12"  ]] || { log "ERR: Missing input FASTQ (12S): $IN12"; exit 1; }
+[[ -f "$IN16"  ]] || { log "ERR: Missing input FASTQ (16S): $IN16"; exit 1; }
+
+# Prepare output dirs
+mkdir -p "$OUT12" "$OUT16"
+
+########################################
+# Demultiplex 12S
+########################################
+# - Uses ngsfilter file to assign reads to samples based on barcodes/primers.
+# - Writes:
+#     - demuxed_12S.fastq.gz: reads assigned to known samples (with OBI headers)
+#     - unknown_12S.fastq.gz: reads that could not be assigned
+# - Flags:
+#     --fastq-output --compress: emit gzipped FASTQ
+#     --output-OBI-header: include OBI headers required by obidistribute
+#     --max-cpu: constrain parallelism; safer JSON output at low concurrency
+#     --no-order: faster, do not preserve input order
+log "INFO: Demultiplexing 12S (ONT)"
+obimultiplex "$IN12" \
+  -t "$TAG12" \
+  -o "${OUT12}/demuxed_12S.fastq.gz" \
+  -u "${OUT12}/unknown_12S.fastq.gz" \
+  -e "$MISMATCHES" \
+  --fastq-output --compress \
+  --output-OBI-header \
+  --max-cpu "$MAX_CPU" \
+  --no-order
+
+########################################
+# Demultiplex 16S
+########################################
+log "INFO: Demultiplexing 16S (ONT)"
+obimultiplex "$IN16" \
+  -t "$TAG16" \
+  -o "${OUT16}/demuxed_16S.fastq.gz" \
+  -u "${OUT16}/unknown_16S.fastq.gz" \
+  -e "$MISMATCHES" \
+  --fastq-output --compress \
+  --output-OBI-header \
+  --max-cpu "$MAX_CPU" \
+  --no-order
+
+########################################
+# Split demultiplexed reads into one FASTQ per sample (12S)
+########################################
+# obidistribute:
+#   --classifier sample       -> split by the 'sample' classifier in OBI header
+#   --pattern '12S_%s.fastq.gz' -> filename pattern; %s is replaced by sample name
+#   --directory obi_demuxed_12  -> output directory for per-sample FASTQs
+#   --input/output-OBI-header   -> preserve OBI metadata
+#   --na-value unknown          -> sample name for unassigned
+#   --fastq-output --compress   -> emit gzipped FASTQ
+#   --max-cpu/--no-order        -> see above
+log "INFO: Splitting 12S demultiplexed reads into per-sample FASTQs"
+mkdir -p "${OUT12}/obi_demuxed_12"
+obidistribute "${OUT12}/demuxed_12S.fastq.gz" \
+  --classifier sample \
+  --pattern '12S_%s.fastq.gz' \
+  --directory "${OUT12}/obi_demuxed_12" \
+  --fastq-output --compress \
+  --input-OBI-header --output-OBI-header \
+  --na-value unknown \
+  --max-cpu "$MAX_CPU" \
+  --no-order
+
+########################################
+# Split demultiplexed reads into one FASTQ per sample (16S)
+########################################
+log "INFO: Splitting 16S demultiplexed reads into per-sample FASTQs"
+mkdir -p "${OUT16}/obi_demuxed_16"
+obidistribute "${OUT16}/demuxed_16S.fastq.gz" \
+  --classifier sample \
+  --pattern '16S_%s.fastq.gz' \
+  --directory "${OUT16}/obi_demuxed_16" \
+  --fastq-output --compress \
+  --input-OBI-header --output-OBI-header \
+  --na-value unknown \
+  --max-cpu "$MAX_CPU" \
+  --no-order
+
+log "DONE: Outputs"
+log " - 12S demultiplexed: ${OUT12}/demuxed_12S.fastq.gz"
+log " - 12S per-sample:    ${OUT12}/obi_demuxed_12/"
+log " - 16S demultiplexed: ${OUT16}/demuxed_16S.fastq.gz"
+log " - 16S per-sample:    ${OUT16}/obi_demuxed_16/"
