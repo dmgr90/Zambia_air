@@ -1,0 +1,515 @@
+set -euo pipefail
+
+shopt -s nullglob
+
+
+
+# ------------------ CONFIG ------------------
+
+THREADS="${SLURM_CPUS_PER_TASK:-32}"
+
+
+
+# Raw Nanopore reads (gzipped fastq) – one file per sample
+
+INPUT_DIR="/home/haicu/daniel.gygax/air_dna_zambia/demultiplex/ONT_12S/unknown"
+
+
+
+# Root for all thresholded outputs
+
+ROOT_OUT="./threshold_comparison"
+
+
+
+# Shared scratch/logs
+
+SHARED="${ROOT_OUT}/shared_inputs"
+
+LOGROOT="${ROOT_OUT}/logs"
+
+mkdir -p "${ROOT_OUT}" "${SHARED}" "${LOGROOT}"
+
+
+
+# MIDORI database (UDB)
+
+UDB="/home/haicu/daniel.gygax/manus_resub/database/MIDORI/12S/MIDORI2_UNIQ_NUC_GB266_srRNA_BLAST_noN.udb"
+
+
+
+# Filter settings
+
+MINLEN=90
+
+MAXLEN=130
+
+MAXEE=0.15
+
+QMAX=93
+
+
+
+# Taxonomy assignment thresholds
+
+ID_ASSIGN=0.97
+
+QCOV_ASSIGN=0.90
+
+
+
+# Zambia whitelist
+
+ZAMBIA_LIST="/home/haicu/daniel.gygax/big_zambia_manus/db_curated/species_list/Zambia_terrestrial_vertebrate_species.txt"
+
+
+
+# Thresholds (percent) – CLI args or defaults
+
+if (( $# > 0 )); then
+
+  THRESHOLDS=("$@")
+
+else
+
+  THRESHOLDS=(97 98 99)
+
+fi
+
+
+
+echo "[INFO] Thresholds: ${THRESHOLDS[*]}"
+
+echo "[INFO] Input dir : ${INPUT_DIR}"
+
+echo "[INFO] Output dir: ${ROOT_OUT}"
+
+
+
+# ------------------ STEP 0: per-sample filter + uniques (with sample tags) ------------------
+
+PFLT="${SHARED}/per_sample_filtered"
+
+PUNI="${SHARED}/per_sample_uniques"
+
+mkdir -p "${PFLT}" "${PUNI}"
+
+
+
+if [ ! -s "${SHARED}/pooled.uniques.nochim.fa" ]; then
+
+  echo "[INFO] Filtering and dereplicating per sample (+sample tags)…"
+
+  for fq in "${INPUT_DIR}"/*.fastq.gz; do
+
+    sample=$(basename "${fq}" .fastq.gz)
+
+    f_fa="${PFLT}/${sample}.filtered.fa"
+
+    u_fa="${PUNI}/${sample}.uniques.fa"
+
+
+
+    echo "[INFO] ${sample} : fastq_filter → fastx_uniques"
+
+    vsearch --fastq_filter "$fq" \
+
+            --fastq_minlen $MINLEN \
+
+            --fastq_maxlen $MAXLEN \
+
+            --fastq_maxee $MAXEE \
+
+            --fastq_qmax $QMAX \
+
+            --fastaout "$f_fa" \
+
+            --threads 1 \
+
+            2> "${LOGROOT}/${sample}.filter.log"
+
+
+
+    vsearch --fastx_uniques "$f_fa" \
+
+            --relabel_sha1 \
+
+            --label_suffix ";sample=${sample}" \
+
+            --minuniquesize 2 \
+
+            --sizeout \
+
+            --fastaout "$u_fa" \
+
+            --threads "$THREADS" \
+
+            2> "${LOGROOT}/${sample}.fastx_uniques.log"
+
+  done
+
+
+
+  echo "[INFO] Pooling per-sample uniques…"
+
+  rm -f "${SHARED}/pooled.uniques.fa"
+
+  find "${PUNI}" -maxdepth 1 -type f -name '*.uniques.fa' -print0 \
+
+    | xargs -0 cat -- > "${SHARED}/pooled.uniques.fa"
+
+
+
+  echo "[INFO] Global dereplication (for chimera detection)…"
+
+  vsearch --derep_fulllength "${SHARED}/pooled.uniques.fa" \
+
+          --sizein --sizeout --fasta_width 0 \
+
+          --output "${SHARED}/pooled.derep.fa" \
+
+          --threads "$THREADS" \
+
+          2> "${LOGROOT}/derep.log"
+
+
+
+  echo "[INFO] De novo chimera removal…"
+
+  vsearch --uchime3_denovo "${SHARED}/pooled.derep.fa" \
+
+          --nonchimeras "${SHARED}/pooled.derep.nochim.fa" \
+
+          --threads "$THREADS" \
+
+          2> "${LOGROOT}/uchime3_denovo.log"
+
+
+
+  echo "[INFO] Building whitelist of non-chimeric sequences and filtering TAGGED uniques…"
+
+  python3 - <<'PY' "${SHARED}/pooled.derep.nochim.fa" "${SHARED}/pooled.uniques.fa" "${SHARED}/pooled.uniques.nochim.fa"
+
+import sys
+
+
+
+f_nochim, f_tagged, f_out = sys.argv[1], sys.argv[2], sys.argv[3]
+
+
+
+def fasta_iter(path):
+
+    h=None; s=[]
+
+    with open(path) as fh:
+
+        for line in fh:
+
+            if line.startswith(">"):
+
+                if h is not None:
+
+                    yield h, "".join(s).replace("\n","").replace("\r","").strip().upper()
+
+                h=line[1:].strip(); s=[]
+
+            else:
+
+                s.append(line.strip())
+
+    if h is not None:
+
+        yield h, "".join(s).strip().upper()
+
+
+
+ok = set(seq for _,seq in fasta_iter(f_nochim))
+
+kept=0
+
+with open(f_out,"w") as out:
+
+    for h,seq in fasta_iter(f_tagged):
+
+        if seq in ok:
+
+            out.write(f">{h}\n{seq}\n"); kept+=1
+
+print(f"[OK] kept nonchimeric tagged uniques: {kept}")
+
+PY
+
+else
+
+  echo "[INFO] Reusing ${SHARED}/pooled.uniques.nochim.fa"
+
+fi
+
+
+
+# ------------------ SUMMARY HEADER ------------------
+
+SUMMARY_TSV="${ROOT_OUT}/threshold_summary.tsv"
+
+echo -e "threshold_id\tOTU_count\tunique_species\tzambia_species" > "$SUMMARY_TSV"
+
+
+
+# ------------------ PER-THRESHOLD LOOP ------------------
+
+for TH in "${THRESHOLDS[@]}"; do
+
+  ID_CLUST=$(awk -v t=$TH 'BEGIN{printf "%.2f", t/100.0}')
+
+  OUTDIR="${ROOT_OUT}/id${TH}"
+
+  LOGS="${OUTDIR}/logs"
+
+  mkdir -p "${OUTDIR}" "${LOGS}"
+
+
+
+  echo "[==>] Threshold ${TH}% (id=${ID_CLUST}) → ${OUTDIR}"
+
+
+
+  # -------- CLUSTER from the SAME filtered, TAGGED, non-chimeric reads --------
+
+  echo "[INFO] Clustering at ${ID_CLUST} with clean OTU_* labels…"
+
+  vsearch --cluster_size "${SHARED}/pooled.uniques.nochim.fa" \
+
+          --id $ID_CLUST \
+
+          --sizein --sizeout \
+
+          --relabel OTU_ \
+
+          --centroids "${OUTDIR}/otus${TH}.centroids.fa" \
+
+          --threads "$THREADS" \
+
+          2> "${LOGS}/cluster_size.log"
+
+
+
+  # -------- OTU table mapping from the SAME input used for clustering --------
+
+  echo "[INFO] Building OTU table (mapping from filtered+nonchim tagged uniques)…"
+
+  vsearch --usearch_global "${SHARED}/pooled.uniques.nochim.fa" \
+
+          --db "${OUTDIR}/otus${TH}.centroids.fa" \
+
+          --id $ID_CLUST \
+
+          --strand both \
+
+          --otutabout "${OUTDIR}/OTU_TABLE.tsv" \
+
+          --threads "$THREADS" \
+
+          2> "${LOGS}/otutab.log"
+
+
+
+  # -------- Taxonomy for centroids (COMPREHENSIVE: keep ALL acceptable hits) --------
+
+  echo "[INFO] Assigning taxonomy (comprehensive; keep all >=id & >=qcov)…"
+
+  vsearch --usearch_global "${OUTDIR}/otus${TH}.centroids.fa" \
+
+          --db "$UDB" \
+
+          --strand both \
+
+          --id $ID_ASSIGN \
+
+          --query_cov $QCOV_ASSIGN \
+
+          --maxaccepts 1 --maxrejects 0 \
+
+          --userout "${OUTDIR}/otus_vs_midori.tsv" \
+
+          --userfields "query+target+id+alnlen+mism+opens+qlo+qhi+tlo+thi+bits+qcov" \
+
+          --threads "$THREADS" \
+
+          2> "${LOGS}/assign.log"
+
+
+
+  # -------- OTU sequences (OTU, Sequence) --------
+
+  echo "[INFO] Writing OTU_SEQS.tsv…"
+
+  awk '
+
+    BEGIN{OFS="\t"}
+
+    /^>/{
+
+      if(id!=""){print id, seq}
+
+      split(substr($0,2),a," "); id=a[1]; seq=""
+
+      next
+
+    }
+
+    {gsub(/[ \t\r]/,""); seq=seq $0}
+
+    END{if(id!=""){print id, seq}}
+
+  ' "${OUTDIR}/otus${TH}.centroids.fa" > "${OUTDIR}/OTU_SEQS.tsv"
+
+
+
+  # -------- Split taxonomy ranks/taxids; WRITE ALL HITS PER OTU --------
+
+  OUTDIR_ENV="${OUTDIR}" python3 - <<'PY'
+
+import csv, re, os
+
+outdir = os.environ["OUTDIR_ENV"]
+
+inp = os.path.join(outdir, "otus_vs_midori.tsv")
+
+tax_out = os.path.join(outdir, "OTU_TAXONOMY.tsv")
+
+
+
+def trim_acc(target):
+
+    return re.split(r'[#\s;]', target.split('###',1)[0])[0]
+
+
+
+def split_lineage(target):
+
+    parts = target.split('###',1)
+
+    if len(parts) < 2: return {}
+
+    toks = [t for t in parts[1].split(';') if t]
+
+    if toks and toks[0].startswith('root_'): toks = toks[1:]
+
+    levels = ["Domain","Phylum","Class","Order","Family","Genus","Species"]
+
+    out={}
+
+    for i,lvl in enumerate(levels):
+
+        name,tid="",""
+
+        if i < len(toks):
+
+            m = re.match(r'^(.*)_([0-9]+)$', toks[i])
+
+            if m: name,tid = m.group(1), m.group(2)
+
+            else: name = toks[i]
+
+        out[f"{lvl}Name"]=name
+
+        out[f"{lvl}TaxID"]=tid
+
+    return out
+
+
+
+with open(inp, newline="") as f, open(tax_out, "w", newline="") as g:
+
+    r = csv.reader(f, delimiter="\t")
+
+    w = csv.writer(g, delimiter="\t")
+
+    header = ["OTU","Accession","pident","qcov","bits","alnlen","mism","opens","qlo","qhi","tlo","thi",
+
+              "DomainName","DomainTaxID","PhylumName","PhylumTaxID","ClassName","ClassTaxID",
+
+              "OrderName","OrderTaxID","FamilyName","FamilyTaxID","GenusName","GenusTaxID",
+
+              "SpeciesName","SpeciesTaxID"]
+
+    w.writerow(header)
+
+    for row in r:
+
+        if not row or row[0].startswith("#"): continue
+
+        q,t = row[0], row[1]
+
+        pid, alnlen, mism, opens, qlo, qhi, tlo, thi, bits, qcov = row[2], row[3], row[4], row[5], row[6], row[7], row[8], row[9], row[10], row[11]
+
+        ranks = split_lineage(t)
+
+        w.writerow([q, trim_acc(t), pid, qcov, bits, alnlen, mism, opens, qlo, qhi, tlo, thi,
+
+                    ranks.get("DomainName",""), ranks.get("DomainTaxID",""),
+
+                    ranks.get("PhylumName",""), ranks.get("PhylumTaxID",""),
+
+                    ranks.get("ClassName",""),  ranks.get("ClassTaxID",""),
+
+                    ranks.get("OrderName",""),  ranks.get("OrderTaxID",""),
+
+                    ranks.get("FamilyName",""), ranks.get("FamilyTaxID",""),
+
+                    ranks.get("GenusName",""),  ranks.get("GenusTaxID",""),
+
+                    ranks.get("SpeciesName",""),ranks.get("SpeciesTaxID","")])
+
+print(f"[OK] Wrote {tax_out}")
+
+PY
+
+
+
+  # ================== (2) MERGE COUNTS + SEQS + TAX INTO ONE FILE ==================
+
+  # IMPORTANT: keep one merged row PER (OTU, taxonomy row) → multiple rows per OTU OK
+
+  echo "[INFO] Merging counts+seq+tax (all hits preserved) → OTU_TABLE_WITH_SEQ_TAX.tsv"
+
+  WORKDIR="${OUTDIR}" python3 - <<'PY'
+
+import csv, re, os, sys
+
+wd = os.environ["WORKDIR"]
+
+counts_tsv = os.path.join(wd, "OTU_TABLE.tsv")
+
+seqs_tsv   = os.path.join(wd, "OTU_SEQS.tsv")
+
+tax_tsv    = os.path.join(wd, "OTU_TAXONOMY.tsv")
+
+out_tsv    = os.path.join(wd, "OTU_TABLE_WITH_SEQ_TAX.tsv")
+
+
+
+def base_otu(s): return s.split(";")[0]
+
+
+
+# OTU -> sequence
+
+otu2seq={}
+
+with open(seqs_tsv, newline="") as f:
+
+    r = csv.reader(f, delimiter="\t")
+
+    for row in r:
+
+        if not row: continue
+
+        otu, seq = row[0], row[1] if len(row) > 1 else ""
+
+        otu2seq[base_otu(otu)] = seq
+
+
+
+# read taxonomy rows (possibly multiple rows per OTU)
