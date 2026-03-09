@@ -1,0 +1,2721 @@
+---
+title: "Sequence Analysis - Zambia Airborne eDNA"
+author: "Fabian Roger"
+date: "`r Sys.Date()`"
+output: html_document
+params:
+  marker: "12S"  # Set to "12S" or "16S"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Sequence Analysis: Zambia Airborne eDNA Vertebrate Metabarcoding
+
+**Marker:** `r params$marker`
+
+**Pipeline:** Dereplicated chimera-free reads → Swarm denoising (d=1) → Taxonomy assignment on Swarm OTUs → Taxonomy-aware mumu arbitration → Contamination assessment → Curated taxon tables
+
+---
+
+## Section 2.1: Setup and Data Loading
+
+- Load all required libraries
+
+```{r load-libraries}
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(readr)
+library(stringr)
+library(purrr)
+library(ggplot2)
+library(ggalluvial)
+library(Biostrings)
+library(here)
+
+theme_set(theme_minimal())
+```
+
+- Set marker from params and establish file paths
+
+```{r setup-params}
+marker <- params$marker
+marker_path <- marker
+
+# External tools
+VSEARCH_PATH <- "/Applications/vsearch/bin/vsearch"
+SWARM_PATH   <- "/Applications/swarm-3.1.0/bin/swarm"
+
+# Shared helpers used across sections
+is_species_level_label <- function(x) {
+  !is.na(x) & x != "" &
+    !str_detect(x, " sp\\.$") &
+    !str_detect(x, "\\(unresolved\\)")
+}
+
+safe_col_metric <- function(mat, metric_fn, target_cols) {
+  if (nrow(mat) == 0) {
+    return(setNames(rep(0, length(target_cols)), target_cols))
+  }
+  metric <- metric_fn(mat)
+  metric[target_cols]
+}
+```
+
+- Load pooled dereplicated chimera-free sequences
+
+```{r load-pooled-sequences}
+pooled_fasta_path <- here("Data", marker_path,
+                          paste0(marker, "_pooled.uniques.nochim.fa"))
+pooled_seqs <- readDNAStringSet(pooled_fasta_path)
+```
+
+- `r length(pooled_seqs)` unique sequences loaded
+
+- Parse sequence headers to extract sample assignment and abundance
+- Headers follow vsearch format: `uniq_XXXX;size=N;sample=SAMPLENAME`
+
+```{r parse-headers}
+header_df <-
+  tibble(header = names(pooled_seqs)) %>%
+  mutate(
+    seq_id = str_extract(header, "^[^;]+"),
+    size = str_extract(header, "(?<=size=)\\d+") %>% as.numeric() %>% coalesce(1),
+    sample = str_extract(header, "(?<=sample=)[^;]+")
+  ) %>%
+  filter(!is.na(sample))
+```
+
+- `r nrow(header_df)` sequences with sample assignment across `r n_distinct(header_df$sample)` samples
+
+- Build abundance table (samples × unique sequences)
+- This table tracks per-sample abundances for the raw unique sequences before denoising
+
+```{r build-uniq-table}
+uniq_table <- header_df %>%
+  group_by(sample, seq_id) %>%
+  summarise(abundance = sum(size), .groups = "drop") %>%
+  pivot_wider(names_from = seq_id, values_from = abundance, values_fill = 0) %>%
+  tibble::column_to_rownames("sample") %>%
+  as.matrix()
+
+storage.mode(uniq_table) <- "integer"
+```
+
+- Unique sequence table: `r nrow(uniq_table)` samples × `r ncol(uniq_table)` sequences, `r format(sum(uniq_table), big.mark = ",")` total reads
+
+- Load metadata, reference taxonomy, species list, contaminant list, and refdb coverage
+
+```{r load-all-data}
+metadata <- read_tsv(here("Data", "derived", "metadata_samples.tsv"),
+                     show_col_types = FALSE)
+
+refdb_taxonomy <- read_tsv(here("Data", "derived", paste0("refdb_", marker, "_taxonomy.tsv")),
+                           show_col_types = FALSE)
+
+species_list <- read_tsv(here("Data", "derived", "zambia_species_list_gbif_harmonized.tsv"),
+                         show_col_types = FALSE)
+local_species <- str_trim(species_list$species)
+
+contaminant_list <- read_tsv(here("Data", "derived", "contaminant_list.tsv"),
+                             show_col_types = FALSE)
+contaminant_taxa <- contaminant_list$species
+
+# Reference database coverage of local species (from 01_Prepare_RefDB)
+# Tells us which local species/genera have sequences in the reference DB
+refdb_coverage <- read_tsv(here("Data", "derived", paste0("refdb_", marker, "_local_coverage.tsv")),
+                           show_col_types = FALSE)
+
+# Local species whose genus IS in the reference DB but the species itself is NOT
+# These are important: a non-local assignment to a congener may actually be
+# a local species that's missing from the reference database
+local_species_missing_from_refdb <- refdb_coverage %>%
+  filter(!in_refdb & genus_in_refdb) %>%
+  mutate(genus = str_extract(species, "^[^_\\s]+"))
+```
+
+---
+
+## Section 2.2: Read Statistics and QC
+
+- Calculate per-sample read depth and flag low-count samples
+
+```{r calculate-read-stats}
+read_stats <- tibble(
+  sample = rownames(uniq_table),
+  total_reads = rowSums(uniq_table),
+  num_uniques = rowSums(uniq_table > 0)
+)
+
+median_reads <- median(read_stats$total_reads)
+low_threshold <- median_reads / 5
+
+read_stats <- read_stats %>%
+  mutate(qc_flag_low_reads = total_reads < low_threshold)
+```
+
+- Median read depth: `r format(median_reads, big.mark = ",")`
+- Low-read threshold: `r format(round(low_threshold), big.mark = ",")`
+- Samples flagged: `r sum(read_stats$qc_flag_low_reads)`
+
+- Visualize per-sample read depth
+
+```{r plot-read-depth}
+read_stats %>%
+  arrange(total_reads) %>%
+  mutate(sample = factor(sample, levels = sample)) %>%
+  ggplot(aes(x = sample, y = total_reads, fill = qc_flag_low_reads)) +
+  geom_col() +
+  geom_hline(yintercept = median_reads, linetype = "dashed", color = "red", alpha = 0.7) +
+  geom_hline(yintercept = low_threshold, linetype = "dashed", color = "orange", alpha = 0.7) +
+  scale_fill_manual(values = c("FALSE" = "steelblue", "TRUE" = "salmon"),
+                    name = "Low reads flag") +
+  labs(title = paste0("Read Depth per Sample - ", marker),
+       x = "Sample", y = "Total Reads") +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+```
+
+- Export read statistics
+
+```{r export-read-stats}
+read_stats_export <- read_stats %>%
+  mutate(marker = marker) %>%
+  select(marker, sample, total_reads, num_uniques, qc_flag_low_reads, everything())
+
+write_tsv(read_stats_export, here("Data", "derived", paste0(marker, "_read_stats.tsv")))
+```
+
+---
+
+## Section 2.3: Swarm Denoising
+
+- With >80K unique sequences after quality filtering, running vsearch self-matching
+  directly for mumu/LULU would be very slow (O(n²) pairwise comparisons)
+- Swarm groups sequences that differ by *d* mismatches from the most abundant seed,
+  iteratively growing clusters from the centre outward
+- This collapses obvious sequencing error variants while preserving true biological
+  variation between species — unlike fixed-threshold OTU clustering, Swarm respects
+  the natural structure of the sequence space
+- For ~100 bp nanopore amplicons, d=1 is conservative: it merges sequences differing
+  by a single nucleotide substitution or indel, which are overwhelmingly error variants
+- The `--fastidious` option links small clusters (singletons) to nearby larger clusters
+  in a second pass, recovering additional error variants without inflating true diversity
+
+- Write sequences in Swarm's expected input format
+- Swarm expects sequences sorted by decreasing abundance with `;size=N` annotations
+- We use the globally dereplicated sequences (summing across all samples)
+
+```{r prepare-swarm-input}
+temp_dir <- tempdir()
+
+# Compute global abundance for each unique sequence (sum across samples)
+global_abundance <- colSums(uniq_table)
+
+# Sort by decreasing abundance (Swarm expects this)
+sorted_ids <- names(sort(global_abundance, decreasing = TRUE))
+
+# Map seq_ids to actual DNA sequences
+seq_id_to_seq <- setNames(
+  as.character(pooled_seqs),
+  str_extract(names(pooled_seqs), "^[^;]+")
+)
+
+# Write fasta with ;size= annotations for Swarm
+swarm_input_path <- file.path(temp_dir, paste0(marker, "_for_swarm.fa"))
+
+swarm_lines <- vapply(sorted_ids, function(id) {
+  paste0(">", id, ";size=", global_abundance[id], "\n", seq_id_to_seq[id])
+}, character(1))
+
+writeLines(swarm_lines, swarm_input_path)
+```
+
+- `r length(sorted_ids)` unique sequences prepared for Swarm (global abundance range: `r min(global_abundance)` – `r format(max(global_abundance), big.mark = ",")`)
+
+- Run Swarm with d=1 and --fastidious
+
+```{r run-swarm}
+swarm_output_path    <- file.path(temp_dir, paste0(marker, "_swarm_results.txt"))
+swarm_seeds_path     <- file.path(temp_dir, paste0(marker, "_swarm_seeds.fa"))
+swarm_stats_path     <- file.path(temp_dir, paste0(marker, "_swarm_stats.txt"))
+swarm_uclust_path    <- file.path(temp_dir, paste0(marker, "_swarm_uclust.txt"))
+
+swarm_result <- system2(SWARM_PATH,
+  args = c(
+    shQuote(swarm_input_path),
+    "-d", "1",
+    "--fastidious",
+    "-o", shQuote(swarm_output_path),
+    "-w", shQuote(swarm_seeds_path),
+    "-s", shQuote(swarm_stats_path),
+    "-u", shQuote(swarm_uclust_path),
+    "-z"   # accept usearch-style ;size= annotations
+  ),
+  stdout = TRUE, stderr = TRUE
+)
+
+cat(paste(swarm_result, collapse = "\n"))
+```
+
+- Parse Swarm cluster membership
+- Each line in the Swarm output file is one cluster: space-separated member IDs
+
+```{r parse-swarm-clusters}
+swarm_clusters_raw <- readLines(swarm_output_path)
+
+swarm_membership <- tibble(cluster_line = swarm_clusters_raw) %>%
+  mutate(swarm_otu = paste0("swarm_", row_number())) %>%
+  separate_rows(cluster_line, sep = " ") %>%
+  dplyr::rename(member_raw = cluster_line) %>%
+  mutate(seq_id = str_extract(member_raw, "^[^;]+"))
+
+# Identify the seed (representative) for each Swarm OTU: the first member listed
+swarm_seeds <- swarm_membership %>%
+  group_by(swarm_otu) %>%
+  dplyr::slice(1) %>%
+  ungroup() %>%
+  select(swarm_otu, seed_id = seq_id)
+
+n_swarm_otus <- n_distinct(swarm_membership$swarm_otu)
+```
+
+- `r n_swarm_otus` Swarm OTUs from `r ncol(uniq_table)` unique sequences (reduction: `r round((1 - n_swarm_otus / ncol(uniq_table)) * 100, 1)`%)
+
+- Parse Swarm statistics file for cluster size distribution
+
+```{r swarm-stats}
+swarm_stats <- read_tsv(swarm_stats_path, col_names = FALSE, show_col_types = FALSE)
+colnames(swarm_stats) <- c("n_unique_seqs", "mass", "seed_id_raw", "seed_abundance",
+                            "n_singletons", "max_generations", "max_radius")
+swarm_stats <- swarm_stats %>%
+  mutate(seed_id = str_extract(seed_id_raw, "^[^;]+"))
+```
+
+- Swarm cluster size distribution:
+  - Singletons (1 unique sequence): `r sum(swarm_stats$n_unique_seqs == 1)`
+  - 2–5 members: `r sum(swarm_stats$n_unique_seqs >= 2 & swarm_stats$n_unique_seqs <= 5)`
+  - 6–20 members: `r sum(swarm_stats$n_unique_seqs >= 6 & swarm_stats$n_unique_seqs <= 20)`
+  - \>20 members: `r sum(swarm_stats$n_unique_seqs > 20)`
+
+- Visualize Swarm cluster size distribution
+
+```{r plot-swarm-cluster-sizes}
+swarm_stats %>%
+  mutate(size_bin = cut(n_unique_seqs,
+    breaks = c(0, 1, 2, 5, 10, 20, 50, 100, Inf),
+    labels = c("1", "2", "3-5", "6-10", "11-20", "21-50", "51-100", ">100"))) %>%
+  count(size_bin) %>%
+  ggplot(aes(x = size_bin, y = n)) +
+  geom_col(fill = "steelblue", alpha = 0.7) +
+  geom_text(aes(label = n), vjust = -0.5, size = 3) +
+  labs(title = paste0("Swarm Cluster Sizes (d=1) - ", marker),
+       x = "Unique sequences per Swarm OTU", y = "Number of Swarm OTUs") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+- Build Swarm OTU-by-sample abundance table
+- For each Swarm OTU, sum the per-sample abundances of all member sequences
+
+```{r build-swarm-otu-table}
+# Create a lookup from seq_id to swarm_otu
+seq_to_swarm <- swarm_membership %>%
+  select(seq_id, swarm_otu) %>%
+  deframe()
+
+# Only keep seq_ids that are actually in our abundance table
+shared_ids <- intersect(names(seq_to_swarm), colnames(uniq_table))
+
+# Aggregate columns of uniq_table by Swarm OTU assignment
+# Convert to long format, join swarm labels, then re-aggregate
+swarm_table <- uniq_table[, shared_ids] %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  pivot_longer(cols = -sample, names_to = "seq_id", values_to = "count") %>%
+  mutate(swarm_otu = seq_to_swarm[seq_id]) %>%
+  group_by(sample, swarm_otu) %>%
+  summarise(abundance = sum(count), .groups = "drop") %>%
+  pivot_wider(names_from = swarm_otu, values_from = abundance, values_fill = 0) %>%
+  column_to_rownames("sample") %>%
+  as.matrix()
+
+storage.mode(swarm_table) <- "integer"
+```
+
+- Quick Swarm verification checks (read conservation and missing mappings)
+
+```{r verify-swarm-table}
+tibble(
+  marker = marker,
+  reads_before_swarm = sum(uniq_table),
+  reads_after_swarm = sum(swarm_table),
+  read_conservation_ok = identical(as.numeric(sum(uniq_table)), as.numeric(sum(swarm_table))),
+  n_unique_seqs_unmapped_to_swarm = length(setdiff(colnames(uniq_table), names(seq_to_swarm)))
+)
+```
+
+- Swarm OTU table: `r nrow(swarm_table)` samples × `r ncol(swarm_table)` OTUs, `r format(sum(swarm_table), big.mark = ",")` total reads
+- Read retention after Swarm aggregation: `r round(sum(swarm_table) / sum(uniq_table) * 100, 2)`%
+
+- Export Swarm seed sequences for downstream use
+
+```{r export-swarm-seeds}
+# Read Swarm seed sequences from the -w output
+swarm_seed_seqs <- readDNAStringSet(swarm_seeds_path)
+
+# Clean headers: Swarm writes seeds with ;size= in the header
+swarm_seed_headers <- names(swarm_seed_seqs)
+swarm_seed_ids <- str_extract(swarm_seed_headers, "^[^;]+")
+
+# Create a named set using swarm_otu IDs for consistency
+seed_id_to_swarm <- swarm_seeds %>% select(seed_id, swarm_otu) %>% deframe()
+swarm_otu_for_seeds <- seed_id_to_swarm[swarm_seed_ids]
+
+# Rename sequences by their Swarm OTU ID
+names(swarm_seed_seqs) <- swarm_otu_for_seeds
+
+swarm_fasta_path <- here("Data", "derived", paste0(marker, "_swarm_seeds.fa"))
+writeXStringSet(swarm_seed_seqs, swarm_fasta_path, format = "fasta")
+```
+
+- Initialize read fate tracking table
+- One row per unique sequence, recording Swarm cluster assignment and role
+
+```{r init-read-fate}
+# Build cluster size lookup via swarm_seeds → swarm_stats
+swarm_otu_sizes <- swarm_seeds %>%
+  left_join(swarm_stats %>% select(seed_id, n_unique_seqs),
+            by = c("seed_id" = "seed_id")) %>%
+  select(swarm_otu, swarm_cluster_size = n_unique_seqs)
+
+# One row per unique sequence with Swarm clustering fate
+read_fate <- tibble(seq_id = colnames(uniq_table)) %>%
+  mutate(global_abundance = global_abundance[seq_id]) %>%
+  left_join(
+    swarm_membership %>% select(seq_id, swarm_otu) %>% distinct(),
+    by = "seq_id"
+  ) %>%
+  mutate(is_swarm_seed = seq_id %in% swarm_seeds$seed_id) %>%
+  left_join(swarm_otu_sizes, by = "swarm_otu")
+
+# Helper for idempotent chunks: drop existing columns (and .x/.y join suffixes)
+# before re-joining refreshed fields.
+drop_existing_cols <- function(df, cols) {
+  cols_with_suffix <- as.vector(outer(cols, c("", ".x", ".y"), paste0))
+  df %>% select(-any_of(cols_with_suffix))
+}
+```
+
+- `r nrow(read_fate)` unique sequences tracked
+- Seeds: `r sum(read_fate$is_swarm_seed)`, absorbed members: `r sum(!read_fate$is_swarm_seed)`
+
+---
+
+## Section 2.4: Taxonomy Assignment on Swarm OTUs (Pre-mumu)
+
+- Assign taxonomy before mumu so merge arbitration can explicitly veto merges that
+  conflict with unambiguous species-level assignments
+- Run vsearch against the marker-specific MIDORI2 reference database
+- Apply post-hoc filters in R (identity and query coverage), then resolve local/non-local
+  categories with the same arbitration framework used previously
+
+### Step-by-step logic for taxonomic assignment
+
+1. **Search all Swarm seed OTUs against the marker-specific reference DB**  
+   Run `vsearch --usearch_global` with permissive thresholds (`id=0.90`, `query_cov=0.80`) and
+   no accept limit (`maxaccepts=0`) to collect a broad candidate-hit set.
+2. **Apply strict post-hoc quality filters in R**  
+   Recompute query coverage from alignment length and query length, then keep only hits meeting
+   manuscript thresholds (`MIN_IDENTITY=97`, `MIN_QUERY_COV=90`).
+3. **Build the retained best-hit set per OTU**  
+   For each `query_id`, keep hits at maximum identity and within 99% of the best bit score.
+4. **Resolve one consensus taxonomy per OTU (`find_lca`)**  
+   Apply rank-wise consensus (kingdom -> species). If consensus breaks at a rank, that rank and
+   all lower ranks are set to `NA`.
+5. **Apply decision tree to assign categories**  
+   Decision priority is:
+   - `contaminant` if a contaminant hit is among top-scoring bit-score ties
+   - `mixed_contaminant_noncontaminant` if contaminants exist but top score is non-contaminant
+   - `ambiguous_genus_no_species_label` if species labels are missing but genus/family consensus exists
+   - `unassigned` only when no species labels exist and no useful genus/family consensus is available
+   - local-first arbitration if local species are present
+   - otherwise non-local ambiguity logic
+6. **Flag special interpretation cases**  
+   Detect `nonlocal_local_congener_missing` when a non-local assignment belongs to a genus with
+   local species missing from the reference DB.
+7. **Finalize reportable outputs for all Swarm OTUs**  
+   Add target/non-target/contaminant flags, build `final_species` and notes, then append
+   `unassigned_no_hit` OTUs so every Swarm OTU is represented downstream.
+
+- Run vsearch against reference database using Swarm seed OTUs
+
+```{r run-vsearch-taxonomy-swarm}
+blast_output_path <- file.path(temp_dir, paste0(marker, "_swarm_blast.txt"))
+
+refdb_udb_path <- here("Data", "derived", paste0("refdb_", marker, "_gbif.udb"))
+
+system2(VSEARCH_PATH,
+  args = c(
+    "--usearch_global", shQuote(swarm_fasta_path),
+    "--db", shQuote(refdb_udb_path),
+    "--id", "0.90",
+    "--query_cov", "0.80",
+    "--maxaccepts", "0",
+    "--maxrejects", "128",
+    "--blast6out", shQuote(blast_output_path),
+    "--threads", "4"
+  ),
+  stdout = TRUE, stderr = TRUE
+)
+
+if (file.exists(blast_output_path) && file.info(blast_output_path)$size > 0) {
+  blast_results <- read.table(
+    blast_output_path,
+    sep = "\t",
+    header = FALSE,
+    stringsAsFactors = FALSE,
+    col.names = c(
+      "query_id", "subject_id", "pct_identity", "alignment_length", "mismatches",
+      "gap_opens", "q_start", "q_end", "s_start", "s_end", "evalue", "bit_score"
+    )
+  )
+} else {
+  blast_results <- tibble(
+    query_id = character(),
+    subject_id = character(),
+    pct_identity = numeric(),
+    alignment_length = numeric(),
+    mismatches = numeric(),
+    gap_opens = numeric(),
+    q_start = numeric(),
+    q_end = numeric(),
+    s_start = numeric(),
+    s_end = numeric(),
+    evalue = numeric(),
+    bit_score = numeric()
+  )
+}
+```
+
+- `r nrow(blast_results)` total hits for `r n_distinct(blast_results$query_id)` Swarm OTUs
+
+- Compute query coverage and apply post-hoc quality filters
+
+```{r filter-blast-hits-swarm}
+# Query length comes from Swarm seed sequence widths
+otu_lengths <- width(swarm_seed_seqs)
+names(otu_lengths) <- names(swarm_seed_seqs)
+
+MIN_IDENTITY  <- 97
+MIN_QUERY_COV <- 90
+
+blast_filtered <- blast_results %>%
+  mutate(
+    query_length = otu_lengths[query_id],
+    query_cov = alignment_length / query_length * 100
+  ) %>%
+  filter(pct_identity >= MIN_IDENTITY,
+         query_cov >= MIN_QUERY_COV)
+```
+
+- Hits before post-hoc filter: `r nrow(blast_results)`
+- Hits after ≥`r MIN_IDENTITY`% identity and ≥`r MIN_QUERY_COV`% query coverage: `r nrow(blast_filtered)`
+
+- Keep best-scoring hit set per Swarm OTU and attach reference taxonomy
+
+```{r best-hits-with-taxonomy-swarm}
+best_blast <- blast_filtered %>%
+  group_by(query_id) %>%
+  filter(pct_identity == max(pct_identity)) %>%
+  filter(bit_score >= max(bit_score) * 0.99) %>%
+  ungroup() %>%
+  left_join(refdb_taxonomy, by = c("subject_id" = "seq_id")) %>%
+  select(
+    query_id, subject_id, pct_identity, query_cov, bit_score,
+    kingdom, phylum, class, order, family, genus, species
+  ) %>%
+  distinct()
+```
+
+- OTUs with ≥1 best hit after filtering: `r n_distinct(best_blast$query_id)`
+- OTUs with tied best hits: `r best_blast %>% count(query_id) %>% filter(n > 1) %>% nrow()`
+
+- Resolve taxonomy categories with local-species arbitration
+
+```{r integrated-taxonomy-arbitration-swarm}
+# LCA helper: enforce hierarchical consensus from kingdom -> species.
+# Once a rank is not unique, that rank and all lower ranks are set to NA.
+# Species is only kept when genus is also resolved and consistent.
+find_lca <- function(taxa_rows) {
+  if (nrow(taxa_rows) == 1) return(taxa_rows[1, ])
+
+  ranks <- c("kingdom", "phylum", "class", "order", "family", "genus", "species")
+  ranks <- intersect(ranks, names(taxa_rows))
+
+  lca_row <- taxa_rows[1, ]
+  consensus_broken <- FALSE
+  for (rank in ranks) {
+    values <- unique(as.character(taxa_rows[[rank]]))
+    values <- values[!is.na(values) & values != ""]
+    if (consensus_broken || length(values) != 1) {
+      lca_row[[rank]] <- NA_character_
+      consensus_broken <- TRUE
+    } else {
+      lca_row[[rank]] <- values[1]
+    }
+  }
+
+  # Guard against inconsistent annotations (same species label with conflicting genus).
+  if (all(c("genus", "species") %in% ranks)) {
+    lca_genus <- lca_row$genus
+    lca_species <- lca_row$species
+
+    if (!is.na(lca_species) && lca_species != "") {
+      species_genus <- stringr::str_extract(lca_species, "^[^_\\s]+")
+      if (is.na(lca_genus) || lca_genus == "" || is.na(species_genus) || species_genus != lca_genus) {
+        lca_row$species <- NA_character_
+      }
+    }
+  }
+
+  lca_row
+}
+
+missing_by_genus <- local_species_missing_from_refdb %>%
+  group_by(genus) %>%
+  summarise(missing_local_species = paste(species, collapse = "; "), .groups = "drop")
+
+taxonomy_with_hits <- if (nrow(best_blast) > 0) {
+  best_blast %>%
+    group_by(query_id) %>%
+    group_modify(function(hits, key) {
+      best_identity <- max(hits$pct_identity)
+      best_bit_score <- max(hits$bit_score)
+      best_query_cov <- max(hits$query_cov)
+      n_hits <- nrow(hits)
+
+      unique_species <- unique(hits$species[!is.na(hits$species) & hits$species != ""])
+      n_species_total <- length(unique_species)
+
+      contaminant_hits <- hits %>% filter(species %in% contaminant_taxa)
+      noncontaminant_hits <- hits %>% filter(!species %in% contaminant_taxa)
+      top_hits <- hits %>% filter(bit_score == best_bit_score)
+      top_contaminant_hits <- top_hits %>% filter(species %in% contaminant_taxa)
+
+      has_any_contaminant <- nrow(contaminant_hits) > 0
+      has_any_noncontaminant <- nrow(noncontaminant_hits) > 0
+      has_top_contaminant <- nrow(top_contaminant_hits) > 0
+
+      local_hits <- hits %>% filter(species %in% local_species)
+      unique_local_species <- unique(local_hits$species[!is.na(local_hits$species) & local_hits$species != ""])
+      n_local_species <- length(unique_local_species)
+      n_nonlocal_species <- n_species_total - n_local_species
+
+      species_local_status <- tibble(sp = unique_species) %>%
+        mutate(is_local = sp %in% local_species) %>%
+        arrange(desc(is_local), sp) %>%
+        mutate(label = if_else(is_local, paste0(sp, " [local]"), sp))
+
+      candidate_species_str <- if (nrow(species_local_status) > 0) {
+        paste(species_local_status$label, collapse = "; ")
+      } else {
+        NA_character_
+      }
+
+      # Keep decision logic simple:
+      # 1) contaminant only if a contaminant is among the top-scoring hits
+      #    (including score ties)
+      # 2) if contaminants exist but are not top-scoring, keep non-contaminant
+      #    taxonomy and flag for downstream review
+      # 3) local-preferred path when local species are present
+      # 4) non-local path otherwise
+      if (has_top_contaminant) {
+        result <- find_lca(top_contaminant_hits)
+        assignment_category <- "contaminant"
+      } else if (has_any_contaminant && has_any_noncontaminant) {
+        result <- find_lca(noncontaminant_hits)
+        assignment_category <- "mixed_contaminant_noncontaminant"
+      } else if (n_species_total == 0) {
+        result <- find_lca(hits)
+        has_genus_or_family <- (!is.na(result$genus) && result$genus != "") ||
+          (!is.na(result$family) && result$family != "")
+        assignment_category <- if_else(
+          has_genus_or_family,
+          "ambiguous_genus_no_species_label",
+          "unassigned"
+        )
+      } else if (n_local_species > 0) {
+        result <- find_lca(local_hits)
+        has_species <- !is.na(result$species) && result$species != ""
+
+        if (n_species_total == 1 && n_local_species == 1 && has_species) {
+          assignment_category <- "unambiguous_local"
+        } else if (n_species_total > 1 && n_local_species == 1 && has_species) {
+          assignment_category <- "arbitrated_local"
+        } else if (n_nonlocal_species > 0) {
+          assignment_category <- "arbitrated_ambiguous_genus"
+        } else {
+          assignment_category <- "local_ambiguous_genus"
+        }
+      } else {
+        result <- find_lca(hits)
+        has_species <- !is.na(result$species) && result$species != ""
+
+        if (n_species_total == 1 && has_species) {
+          assignment_category <- "unambiguous_nonlocal"
+        } else {
+          assignment_category <- "nonlocal_ambiguous_genus"
+        }
+      }
+
+      result$assignment_category <- assignment_category
+
+      result$pct_identity <- best_identity
+      result$bit_score <- best_bit_score
+      result$query_cov <- best_query_cov
+      result$n_hits <- n_hits
+      result$n_local_hits <- nrow(local_hits)
+      result$n_species_matched <- length(unique_species)
+      result$candidate_species <- candidate_species_str
+      result
+    }) %>%
+    ungroup()
+} else {
+  tibble(
+    query_id = character(),
+    kingdom = character(),
+    phylum = character(),
+    class = character(),
+    order = character(),
+    family = character(),
+    genus = character(),
+    species = character(),
+    assignment_category = character(),
+    pct_identity = numeric(),
+    bit_score = numeric(),
+    query_cov = numeric(),
+    n_hits = integer(),
+    n_local_hits = integer(),
+    n_species_matched = integer(),
+    candidate_species = character()
+  )
+}
+```
+
+- Check non-local assignments where local congeners are missing in the reference database
+
+```{r congener-check-swarm}
+taxonomy_with_hits <- taxonomy_with_hits %>%
+  mutate(
+    assigned_genus = str_extract(species, "^[^_\\s]+"),
+    local_congener_missing = assigned_genus %in% missing_by_genus$genus &
+      assignment_category == "unambiguous_nonlocal"
+  ) %>%
+  left_join(
+    missing_by_genus %>% dplyr::rename(assigned_genus = genus),
+    by = "assigned_genus"
+  ) %>%
+  mutate(
+    assignment_category = if_else(
+      local_congener_missing,
+      "nonlocal_local_congener_missing",
+      assignment_category
+    )
+  )
+```
+
+- Flag non-target and contaminant status fields
+
+```{r flag-sequences-swarm}
+taxonomy_with_hits <- taxonomy_with_hits %>%
+  mutate(
+    is_vertebrate = !is.na(kingdom) & kingdom == "Animalia" &
+      !is.na(phylum) & phylum == "Chordata",
+    is_human = !is.na(species) & species == "Homo sapiens",
+    is_nontarget = !is_vertebrate,
+    is_contaminant = assignment_category == "contaminant"
+  )
+```
+
+- Finalize reportable names and assignment notes
+
+```{r finalize-species-names-swarm}
+taxonomy_with_hits <- taxonomy_with_hits %>%
+  mutate(
+    final_species = case_when(
+      assignment_category %in% c("unambiguous_local", "arbitrated_local") ~ species,
+      assignment_category == "unambiguous_nonlocal" ~ species,
+      assignment_category == "nonlocal_local_congener_missing" ~ species,
+      assignment_category == "contaminant" ~ species,
+      assignment_category == "mixed_contaminant_noncontaminant" & !is.na(genus) & genus != "" ~
+        paste0(genus, " sp."),
+      assignment_category == "mixed_contaminant_noncontaminant" & !is.na(family) & family != "" ~
+        paste0(family, " (unresolved)"),
+      str_detect(assignment_category, "ambiguous_genus") & !is.na(genus) & genus != "" ~
+        paste0(genus, " sp."),
+      str_detect(assignment_category, "ambiguous_genus") & !is.na(family) & family != "" ~
+        paste0(family, " (unresolved)"),
+      TRUE ~ NA_character_
+    ),
+    final_taxonomy_note = case_when(
+      assignment_category == "unambiguous_local" ~ NA_character_,
+      assignment_category == "arbitrated_local" ~
+        paste0("Local-priority species arbitration; candidates: ", candidate_species),
+      assignment_category == "unambiguous_nonlocal" ~ "Not in local species list",
+      assignment_category == "nonlocal_local_congener_missing" ~
+        paste0("Non-local; local congener missing from refdb: ", missing_local_species),
+      assignment_category == "local_ambiguous_genus" ~
+        paste0("Genus-level unresolved among local species; candidates: ", candidate_species),
+      assignment_category == "arbitrated_ambiguous_genus" ~
+        paste0("Genus-level unresolved among mixed local/non-local species; local genus preferred; candidates: ", candidate_species),
+      assignment_category == "nonlocal_ambiguous_genus" ~
+        paste0("Genus-level unresolved among non-local species; candidates: ", candidate_species),
+      assignment_category == "ambiguous_genus_no_species_label" ~
+        "Best retained hits lack species labels; assigned at genus/family level",
+      assignment_category == "contaminant" ~ "Known contaminant",
+      assignment_category == "mixed_contaminant_noncontaminant" ~
+        paste0(
+          "Contains both contaminant and non-contaminant hits; top score is non-contaminant; ",
+          "flagged for review; candidates: ", candidate_species
+        ),
+      assignment_category == "unassigned" ~ "No species-level assignment",
+      TRUE ~ NA_character_
+    )
+  )
+```
+
+- Add OTUs with no retained blast hit so all Swarm OTUs are tracked
+
+```{r add-no-hit-otus-swarm}
+all_swarm_ids <- tibble(query_id = colnames(swarm_table))
+
+taxonomy_swarm <- all_swarm_ids %>%
+  left_join(
+    taxonomy_with_hits %>%
+      select(
+        query_id, pct_identity, query_cov, bit_score,
+        kingdom, phylum, class, order, family, genus, species,
+        final_species, final_taxonomy_note,
+        assignment_category, is_contaminant, is_vertebrate, is_human, is_nontarget,
+        n_hits, n_local_hits, n_species_matched, candidate_species,
+        local_congener_missing, missing_local_species
+      ),
+    by = "query_id"
+  ) %>%
+  mutate(
+    assignment_category = coalesce(assignment_category, "unassigned_no_hit"),
+    n_hits = coalesce(as.integer(n_hits), 0L),
+    n_local_hits = coalesce(as.integer(n_local_hits), 0L),
+    n_species_matched = coalesce(as.integer(n_species_matched), 0L),
+    is_contaminant = coalesce(is_contaminant, FALSE),
+    is_vertebrate = coalesce(is_vertebrate, FALSE),
+    is_human = coalesce(is_human, FALSE),
+    is_nontarget = coalesce(is_nontarget, FALSE),
+    local_congener_missing = coalesce(local_congener_missing, FALSE),
+    final_taxonomy_note = case_when(
+      assignment_category == "unassigned_no_hit" ~
+        paste0("No vsearch hit at >=", MIN_IDENTITY, "% id / >=", MIN_QUERY_COV, "% qcov"),
+      TRUE ~ final_taxonomy_note
+    ),
+    is_species_level_assignment = is_species_level_label(final_species)
+  )
+```
+
+- Swarm OTU taxonomy categories:
+
+```{r print-categories-swarm}
+taxonomy_swarm %>%
+  count(assignment_category) %>%
+  arrange(desc(n))
+```
+
+- Build manuscript-ready assignment summaries at the Swarm stage
+
+```{r taxonomy-assignment-summary-swarm}
+swarm_otu_reads <- tibble(
+  query_id = colnames(swarm_table),
+  total_reads = colSums(swarm_table)
+)
+
+taxonomy_assignment_summary_swarm <- taxonomy_swarm %>%
+  left_join(swarm_otu_reads, by = "query_id") %>%
+  group_by(assignment_category) %>%
+  summarise(
+    scope = "swarm_pre_mumu",
+    num_otus = n(),
+    total_reads = sum(total_reads, na.rm = TRUE),
+    pct_reads = round(total_reads / sum(swarm_otu_reads$total_reads) * 100, 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_reads))
+
+taxonomy_assignment_overview_swarm <- tibble(
+  scope = "swarm_pre_mumu",
+  metric = c(
+    "swarm_otus_total",
+    "swarm_otus_with_filtered_hit",
+    "swarm_otus_without_filtered_hit",
+    "swarm_otus_with_final_species_label",
+    "swarm_otus_with_species_level_assignment"
+  ),
+  value = c(
+    ncol(swarm_table),
+    sum(taxonomy_swarm$n_hits > 0),
+    sum(taxonomy_swarm$assignment_category == "unassigned_no_hit"),
+    sum(!is.na(taxonomy_swarm$final_species)),
+    sum(taxonomy_swarm$is_species_level_assignment)
+  ),
+  definition = c(
+    "All OTUs after Swarm denoising",
+    "Swarm OTUs with >=1 blast hit passing post-hoc identity/query-coverage filters",
+    "Swarm OTUs with no blast hit passing post-hoc identity/query-coverage filters",
+    "Swarm OTUs with a non-missing final_species label (species or genus-level placeholder)",
+    "Swarm OTUs with true species-level assignments (binomial names only)"
+  )
+)
+
+taxonomy_assignment_summary_swarm
+```
+
+- Quick taxonomy-stage integrity checks
+
+```{r verify-taxonomy-swarm}
+tibble(
+  marker = marker,
+  n_swarm_otus = ncol(swarm_table),
+  n_taxonomy_rows = nrow(taxonomy_swarm),
+  all_swarm_otus_tracked = nrow(taxonomy_swarm) == ncol(swarm_table),
+  missing_assignment_category = sum(is.na(taxonomy_swarm$assignment_category))
+)
+```
+
+---
+
+## Section 2.5: Taxonomy-aware mumu Arbitration
+
+- mumu is run at three fixed profiles to test merge stability without adding a large
+  exploratory parameter-sweep block to the main analysis
+- OTUs classified as `unassigned` or `unassigned_no_hit` are removed before mumu so
+  downstream curation focuses on taxonomically informative OTUs
+- Merge arbitration combines mumu evidence with taxonomy:
+  1. collect accepted daughter→parent proposals across profiles
+  2. veto proposals where daughter and parent have conflicting unambiguous species
+  3. accept proposals when both OTUs are unambiguous matches to the same species
+  4. accept proposals for uncertain daughters only when at least two profiles agree
+     and the parent has species-level assignment
+  5. collapse all accepted mappings to a final parent OTU table
+
+### Step-by-step logic for taxonomy-aware mumu arbitration
+
+1. **Define mumu input OTUs**  
+   Exclude `unassigned` and `unassigned_no_hit` Swarm OTUs, and keep only taxonomically
+   informative OTUs for mumu input.
+2. **Generate OTU similarity input for mumu**  
+   Run a self-search among mumu-input Swarm seeds (`vsearch`) and export match lists.
+3. **Run mumu at three fixed profiles**  
+   Execute `conservative`, `balanced`, and `relaxed` profiles; parse logs into accepted/rejected
+   daughter→parent candidate edges.
+4. **Aggregate candidate edges across profiles**  
+   For each daughter→parent pair, summarize support (`n_profiles_accepted`) and sequence/co-occurrence
+   evidence.
+5. **Apply taxonomy-aware arbitration rules**  
+   Reject conflicts between incompatible species-level assignments; accept stable or taxonomy-compatible
+   merges according to the explicit rule set.
+6. **Resolve final parent map and merge fate**  
+   Pick one direct parent per daughter, resolve transitive chains to root parents, and assign OTU-level
+   merge outcomes/fates.
+7. **Build curated OTU table and propagate to read fate**  
+   Collapse daughter reads into resolved parent OTUs, update taxonomy summaries, and write detailed mumu
+   audit outputs used downstream.
+
+- Define Swarm OTUs that enter mumu
+
+```{r define-mumu-input-otus}
+mumu_excluded_categories <- c("unassigned", "unassigned_no_hit")
+
+mumu_input_otus <- taxonomy_swarm %>%
+  filter(!assignment_category %in% mumu_excluded_categories) %>%
+  pull(query_id)
+
+if (length(mumu_input_otus) == 0) {
+  stop("No OTUs available for mumu after removing unassigned categories")
+}
+
+swarm_otus_removed_before_mumu <- setdiff(colnames(swarm_table), mumu_input_otus)
+swarm_table_mumu_input <- swarm_table[, mumu_input_otus, drop = FALSE]
+swarm_seed_seqs_mumu <- swarm_seed_seqs[mumu_input_otus]
+```
+
+- Swarm OTUs entering mumu: `r ncol(swarm_table_mumu_input)` / `r ncol(swarm_table)`
+- Swarm OTUs excluded before mumu: `r length(swarm_otus_removed_before_mumu)`
+
+- Run vsearch self-matching for mumu input
+
+```{r run-vsearch-self-match}
+swarm_clean_fasta <- file.path(temp_dir, paste0(marker, "_swarm_seeds_clean.fa"))
+
+clean_seqs <- swarm_seed_seqs_mumu
+names(clean_seqs) <- names(swarm_seed_seqs_mumu)
+writeXStringSet(clean_seqs, swarm_clean_fasta, format = "fasta")
+
+match_list_path <- file.path(temp_dir, paste0(marker, "_matches.txt"))
+
+system2(VSEARCH_PATH,
+  args = c(
+    "--usearch_global", shQuote(swarm_clean_fasta),
+    "--db", shQuote(swarm_clean_fasta),
+    "--self",
+    "--id", "0.95",
+    "--query_cov", "0.90",
+    "--iddef", "1",
+    "--userout", shQuote(match_list_path),
+    "--userfields", "query+target+id",
+    "--maxaccepts", "0",
+    "--maxrejects", "128"
+  ),
+  stdout = TRUE, stderr = TRUE
+)
+
+match_list <- read.table(
+  match_list_path,
+  header = FALSE,
+  stringsAsFactors = FALSE,
+  col.names = c("query", "target", "identity")
+)
+```
+
+- `r nrow(match_list)` pairwise matches found among `r ncol(swarm_table_mumu_input)` Swarm OTUs
+
+- Prepare Swarm OTU table for mumu and define three fixed profiles
+
+```{r prepare-mumu-input}
+mumu_otu_path <- file.path(temp_dir, paste0(marker, "_otu_table.tsv"))
+
+swarm_table_mumu_input_tsv <- swarm_table_mumu_input %>%
+  t() %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column("OTU_ID")
+
+write_tsv(swarm_table_mumu_input_tsv, mumu_otu_path)
+
+mumu_profiles <- tibble(
+  profile_id = c("conservative", "balanced", "relaxed"),
+  minimum_match = c(98, 97, 97),
+  minimum_ratio = c(5, 2, 1),
+  minimum_relative_cooccurrence = c(1.0, 1.0, 1.0)
+)
+```
+
+- Run mumu for each profile and collect only compact summaries/log-derived decisions
+
+```{r run-mumu-profiles}
+mumu_run_summaries <- vector("list", nrow(mumu_profiles))
+mumu_run_logs <- vector("list", nrow(mumu_profiles))
+for (i in seq_len(nrow(mumu_profiles))) {
+  profile <- mumu_profiles[i, ]
+
+  run_output <- tempfile(
+    pattern = paste0(marker, "_mumu_", profile$profile_id, "_"),
+    tmpdir = temp_dir,
+    fileext = ".tsv"
+  )
+
+  run_log <- tempfile(
+    pattern = paste0(marker, "_mumu_", profile$profile_id, "_"),
+    tmpdir = temp_dir,
+    fileext = ".log"
+  )
+
+  exit_code <- suppressWarnings(
+    system2(
+      "mumu",
+      args = c(
+        "--otu_table", mumu_otu_path,
+        "--match_list", match_list_path,
+        "--minimum_match", as.character(profile$minimum_match),
+        "--minimum_ratio", as.character(profile$minimum_ratio),
+        "--minimum_relative_cooccurrence", as.character(profile$minimum_relative_cooccurrence),
+        "--log", run_log,
+        "--new_otu_table", run_output
+      ),
+      stdout = FALSE,
+      stderr = FALSE
+    )
+  )
+
+  run_status <- ifelse(is.numeric(exit_code) && exit_code == 0 && file.exists(run_output), "ok", "failed")
+
+  if (run_status == "ok") {
+    run_table <- read_tsv(run_output, show_col_types = FALSE)
+    kept_otu_ids <- run_table$OTU_ID
+    n_otus_after <- nrow(run_table)
+    total_reads_after <- sum(as.matrix(run_table[, -1, drop = FALSE]))
+  } else {
+    run_table <- tibble(OTU_ID = character())
+    kept_otu_ids <- character()
+    n_otus_after <- NA_integer_
+    total_reads_after <- NA_real_
+  }
+
+  parsed_log <- tibble(
+    profile_id = character(),
+    daughter = character(),
+    parent = character(),
+    similarity = numeric(),
+    daughter_total_abundance = numeric(),
+    daughter_incidence = numeric(),
+    relative_cooccurrence = numeric(),
+    status = character()
+  )
+
+  if (file.exists(run_log) && file.info(run_log)$size > 0) {
+    log_readr <- suppressWarnings(tryCatch(
+      read_tsv(run_log, show_col_types = FALSE),
+      error = function(e) NULL
+    ))
+
+    if (!is.null(log_readr) && all(c("query", "potential_parent", "status") %in% names(log_readr))) {
+      parsed_log <- log_readr %>%
+        transmute(
+          profile_id = profile$profile_id,
+          daughter = as.character(query),
+          parent = as.character(potential_parent),
+          similarity = if ("similarity" %in% names(log_readr)) as.numeric(similarity) else NA_real_,
+          daughter_total_abundance = if ("query_abundance" %in% names(log_readr)) as.numeric(query_abundance) else NA_real_,
+          daughter_incidence = if ("query_spread" %in% names(log_readr)) as.numeric(query_spread) else NA_real_,
+          relative_cooccurrence = case_when(
+            "relative_cooccurrence" %in% names(log_readr) ~ as.numeric(relative_cooccurrence),
+            "relative_cooccurence" %in% names(log_readr) ~ as.numeric(relative_cooccurence),
+            TRUE ~ NA_real_
+          ),
+          status = as.character(status)
+        ) %>%
+        filter(status %in% c("accepted", "rejected"))
+    } else {
+      log_df <- read.table(
+        run_log,
+        sep = "\t",
+        header = FALSE,
+        stringsAsFactors = FALSE,
+        fill = TRUE
+      )
+
+      if (ncol(log_df) >= 18) {
+        parsed_log <- log_df %>%
+          transmute(
+            profile_id = profile$profile_id,
+            daughter = as.character(V1),
+            parent = as.character(V2),
+            similarity = as.numeric(V3),
+            daughter_total_abundance = as.numeric(V4),
+            daughter_incidence = as.numeric(V8),
+            relative_cooccurrence = as.numeric(V17),
+            status = as.character(V18)
+          ) %>%
+          filter(status %in% c("accepted", "rejected"))
+      }
+    }
+  }
+
+  mumu_run_summaries[[i]] <- tibble(
+    profile_id = profile$profile_id,
+    minimum_match = profile$minimum_match,
+    minimum_ratio = profile$minimum_ratio,
+    minimum_relative_cooccurrence = profile$minimum_relative_cooccurrence,
+    exit_code = ifelse(is.numeric(exit_code), exit_code, NA_integer_),
+    run_status = run_status,
+    n_otus_before = ncol(swarm_table_mumu_input),
+    n_otus_after = n_otus_after,
+    n_otus_merged = ifelse(!is.na(n_otus_after), ncol(swarm_table_mumu_input) - n_otus_after, NA_integer_),
+    total_reads_after = total_reads_after,
+    pct_reads_retained = ifelse(
+      !is.na(total_reads_after),
+      round(total_reads_after / sum(swarm_table_mumu_input) * 100, 2),
+      NA_real_
+    ),
+    accepted_pairs = sum(parsed_log$status == "accepted", na.rm = TRUE)
+  )
+
+  mumu_run_logs[[i]] <- parsed_log
+
+  unlink(c(run_output, run_log), force = TRUE)
+}
+
+mumu_run_summary <- bind_rows(mumu_run_summaries)
+mumu_log_all <- bind_rows(mumu_run_logs)
+
+mumu_run_summary %>% arrange(profile_id)
+```
+
+- Build taxonomy-aware merge decisions from accepted mumu proposals
+
+```{r taxonomy-aware-merge-decisions}
+mumu_candidate_pairs <- mumu_log_all %>%
+  filter(status == "accepted") %>%
+  group_by(daughter, parent) %>%
+  summarise(
+    n_profiles_accepted = n_distinct(profile_id),
+    profiles_accepted = paste(sort(unique(profile_id)), collapse = "; "),
+    mean_similarity = mean(similarity, na.rm = TRUE),
+    max_relative_cooccurrence = max(relative_cooccurrence, na.rm = TRUE),
+    mean_daughter_incidence = mean(daughter_incidence, na.rm = TRUE),
+    mean_daughter_total_abundance = mean(daughter_total_abundance, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    mean_similarity = if_else(is.nan(mean_similarity) | is.infinite(mean_similarity), NA_real_, mean_similarity),
+    max_relative_cooccurrence = if_else(is.nan(max_relative_cooccurrence) | is.infinite(max_relative_cooccurrence), NA_real_, max_relative_cooccurrence),
+    mean_daughter_incidence = if_else(is.nan(mean_daughter_incidence) | is.infinite(mean_daughter_incidence), NA_real_, mean_daughter_incidence),
+    mean_daughter_total_abundance = if_else(is.nan(mean_daughter_total_abundance) | is.infinite(mean_daughter_total_abundance), NA_real_, mean_daughter_total_abundance)
+  )
+
+taxonomy_for_arbitration <- taxonomy_swarm %>%
+  select(
+    query_id,
+    assignment_category,
+    final_species,
+    is_species_level_assignment,
+    is_contaminant
+  )
+
+mumu_merge_candidates <- mumu_candidate_pairs %>%
+  left_join(
+    taxonomy_for_arbitration %>%
+      dplyr::rename(
+        daughter = query_id,
+        daughter_assignment_category = assignment_category,
+        daughter_final_species = final_species,
+        daughter_is_species_level = is_species_level_assignment
+      ),
+    by = "daughter"
+  ) %>%
+  left_join(
+    taxonomy_for_arbitration %>%
+      dplyr::rename(
+        parent = query_id,
+        parent_assignment_category = assignment_category,
+        parent_final_species = final_species,
+        parent_is_species_level = is_species_level_assignment
+      ),
+    by = "parent"
+  ) %>%
+  mutate(
+    taxonomy_conflict_species = daughter_is_species_level & parent_is_species_level &
+      !is.na(daughter_final_species) & !is.na(parent_final_species) &
+      daughter_final_species != parent_final_species,
+    taxonomy_same_species = daughter_is_species_level & parent_is_species_level &
+      !is.na(daughter_final_species) & daughter_final_species == parent_final_species,
+    daughter_uncertain = str_detect(daughter_assignment_category, "ambiguous_genus") |
+      daughter_assignment_category %in% c(
+        "unassigned",
+        "unassigned_no_hit",
+        "mixed_contaminant_noncontaminant"
+      ),
+    parent_species_resolved = parent_is_species_level,
+    arbitration_decision = case_when(
+      taxonomy_conflict_species ~ "reject",
+      taxonomy_same_species ~ "accept",
+      daughter_uncertain & parent_species_resolved & n_profiles_accepted >= 2 ~ "accept",
+      TRUE ~ "reject"
+    ),
+    arbitration_reason = case_when(
+      taxonomy_conflict_species ~ "taxonomy_conflict_species",
+      taxonomy_same_species ~ "taxonomy_same_species",
+      daughter_uncertain & parent_species_resolved & n_profiles_accepted >= 2 ~
+        "mumu_consensus_with_uncertain_daughter",
+      TRUE ~ "insufficient_support"
+    )
+  )
+
+mumu_arbitration_summary <- mumu_merge_candidates %>%
+  count(arbitration_decision, arbitration_reason, sort = TRUE)
+
+mumu_otu_arbitration <- tibble(query_id = colnames(swarm_table)) %>%
+  left_join(
+    taxonomy_swarm %>%
+      select(query_id, assignment_category) %>%
+      mutate(enters_mumu = !assignment_category %in% mumu_excluded_categories),
+    by = "query_id"
+  ) %>%
+  left_join(
+    mumu_merge_candidates %>%
+      group_by(daughter) %>%
+      summarise(
+        n_candidate_edges = n(),
+        n_accept_edges = sum(arbitration_decision == "accept"),
+        n_reject_edges = sum(arbitration_decision == "reject"),
+        has_conflict_species = any(arbitration_reason == "taxonomy_conflict_species"),
+        has_insufficient_support = any(arbitration_reason == "insufficient_support"),
+        .groups = "drop"
+      ) %>%
+      dplyr::rename(query_id = daughter),
+    by = "query_id"
+  ) %>%
+  mutate(
+    enters_mumu = coalesce(enters_mumu, FALSE),
+    n_candidate_edges = coalesce(n_candidate_edges, 0L),
+    n_accept_edges = coalesce(n_accept_edges, 0L),
+    n_reject_edges = coalesce(n_reject_edges, 0L),
+    has_conflict_species = coalesce(has_conflict_species, FALSE),
+    has_insufficient_support = coalesce(has_insufficient_support, FALSE),
+    otu_merge_outcome = case_when(
+      !enters_mumu ~ "excluded_pre_mumu_unassigned",
+      n_accept_edges > 0 ~ "merged_as_daughter",
+      n_candidate_edges == 0 ~ "not_merged_no_candidate_parent",
+      has_conflict_species & has_insufficient_support ~ "not_merged_conflict_and_insufficient_support",
+      has_conflict_species ~ "not_merged_taxonomy_conflict",
+      has_insufficient_support ~ "not_merged_insufficient_support",
+      TRUE ~ "not_merged_other_reject"
+    )
+  )
+
+mumu_otu_arbitration_summary <- mumu_otu_arbitration %>%
+  left_join(swarm_otu_reads, by = "query_id") %>%
+  group_by(otu_merge_outcome) %>%
+  summarise(
+    n_swarm_otus = n(),
+    total_reads = sum(total_reads, na.rm = TRUE),
+    pct_swarm_otus = round(n_swarm_otus / ncol(swarm_table) * 100, 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_reads))
+
+mumu_arbitration_summary
+mumu_otu_arbitration_summary
+```
+
+- `mumu_arbitration_summary` is edge-level (candidate daughter->parent pairs)
+- `mumu_otu_arbitration_summary` is OTU-level and should be used for reporting how many OTUs were merged or not merged
+
+- Resolve one direct parent per daughter and collapse to final parent OTU map
+
+```{r build-parent-map}
+accepted_direct_edges <- mumu_merge_candidates %>%
+  filter(arbitration_decision == "accept") %>%
+  left_join(
+    swarm_otu_reads %>% dplyr::rename(parent_total_reads = total_reads),
+    by = c("parent" = "query_id")
+  ) %>%
+  arrange(
+    daughter,
+    desc(n_profiles_accepted),
+    desc(max_relative_cooccurrence),
+    desc(mean_similarity),
+    desc(parent_total_reads)
+  ) %>%
+  group_by(daughter) %>%
+  dplyr::slice(1) %>%
+  ungroup() %>%
+  select(
+    daughter,
+    parent,
+    n_profiles_accepted,
+    profiles_accepted,
+    mean_similarity,
+    max_relative_cooccurrence,
+    arbitration_reason
+  )
+
+parent_lookup <- accepted_direct_edges %>%
+  select(daughter, parent) %>%
+  deframe()
+
+resolve_root <- function(start_otu, parent_lookup) {
+  current <- start_otu
+  visited <- character(0)
+
+  if (length(parent_lookup) == 0) {
+    return(current)
+  }
+
+  repeat {
+    if (is.na(current) || current == "" || !(current %in% names(parent_lookup))) {
+      break
+    }
+
+    # Safe named-vector lookup; missing names return NA instead of throwing.
+    next_parent <- unname(parent_lookup[current][1])
+
+    if (is.null(next_parent) || is.na(next_parent) || next_parent == "") {
+      break
+    }
+
+    if (next_parent %in% visited || next_parent == current) {
+      break
+    }
+
+    visited <- c(visited, current)
+    current <- next_parent
+  }
+
+  current
+}
+
+swarm_parent_map <- tibble(query_id = colnames(swarm_table)) %>%
+  left_join(
+    mumu_otu_arbitration %>%
+      select(query_id, enters_mumu, otu_merge_outcome, n_candidate_edges, n_accept_edges, n_reject_edges),
+    by = "query_id"
+  ) %>%
+  mutate(
+    otu_after_mumu = case_when(
+      !enters_mumu ~ NA_character_,
+      TRUE ~ map_chr(query_id, resolve_root, parent_lookup = parent_lookup)
+    )
+  ) %>%
+  left_join(
+    accepted_direct_edges %>%
+      dplyr::rename(
+        query_id = daughter,
+        mumu_direct_parent = parent,
+        mumu_direct_reason = arbitration_reason,
+        mumu_profiles_supporting = profiles_accepted,
+        mumu_n_profiles_supporting = n_profiles_accepted
+      ),
+    by = "query_id"
+  ) %>%
+  mutate(
+    mumu_fate = case_when(
+      !enters_mumu ~ "excluded_pre_mumu_unassigned",
+      query_id == otu_after_mumu & query_id %in% accepted_direct_edges$parent ~ "parent_retained",
+      query_id == otu_after_mumu ~ "kept_unmerged",
+      TRUE ~ "daughter_merged"
+    ),
+    mumu_direct_parent = case_when(
+      !enters_mumu ~ NA_character_,
+      TRUE ~ coalesce(mumu_direct_parent, query_id)
+    ),
+    mumu_direct_reason = case_when(
+      !enters_mumu ~ "excluded_pre_mumu_unassigned",
+      mumu_fate == "daughter_merged" ~ mumu_direct_reason,
+      mumu_fate == "parent_retained" ~ "retained_as_parent",
+      TRUE ~ otu_merge_outcome
+    )
+  )
+
+mumu_fate_summary <- swarm_parent_map %>%
+  left_join(swarm_otu_reads, by = "query_id") %>%
+  group_by(mumu_fate) %>%
+  summarise(
+    n_swarm_otus = n(),
+    total_reads = sum(total_reads),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_reads))
+
+mumu_fate_summary
+```
+
+- Build final curated OTU table from arbitration-approved parent mapping
+
+```{r build-curated-otu-table}
+otu_table_curated <- swarm_table %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  pivot_longer(cols = -sample, names_to = "query_id", values_to = "count") %>%
+  left_join(
+    swarm_parent_map %>% select(query_id, otu_after_mumu),
+    by = "query_id"
+  ) %>%
+  filter(!is.na(otu_after_mumu)) %>%
+  group_by(sample, otu_after_mumu) %>%
+  summarise(abundance = sum(count), .groups = "drop") %>%
+  pivot_wider(names_from = otu_after_mumu, values_from = abundance, values_fill = 0) %>%
+  column_to_rownames("sample") %>%
+  as.matrix()
+
+storage.mode(otu_table_curated) <- "integer"
+
+parent_otu_ids <- colnames(otu_table_curated)
+
+curated_parent_size <- swarm_parent_map %>%
+  count(otu_after_mumu, name = "n_swarm_otus_collapsed")
+
+taxonomy_resolved <- taxonomy_swarm %>%
+  filter(query_id %in% parent_otu_ids) %>%
+  left_join(
+    curated_parent_size,
+    by = c("query_id" = "otu_after_mumu")
+  ) %>%
+  mutate(n_swarm_otus_collapsed = coalesce(n_swarm_otus_collapsed, 1L))
+
+curated_otu_reads <- tibble(
+  query_id = colnames(otu_table_curated),
+  total_reads = colSums(otu_table_curated)
+)
+
+taxonomy_assignment_summary_curated <- taxonomy_resolved %>%
+  left_join(curated_otu_reads, by = "query_id") %>%
+  group_by(assignment_category) %>%
+  summarise(
+    scope = "curated_post_mumu",
+    num_otus = n(),
+    total_reads = sum(total_reads, na.rm = TRUE),
+    pct_reads = round(total_reads / sum(curated_otu_reads$total_reads) * 100, 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_reads))
+
+taxonomy_assignment_overview_curated <- tibble(
+  scope = "curated_post_mumu",
+  metric = c(
+    "curated_otus_total",
+    "curated_otus_with_filtered_hit",
+    "curated_otus_without_filtered_hit",
+    "curated_otus_with_final_species_label",
+    "curated_otus_with_species_level_assignment"
+  ),
+  value = c(
+    ncol(otu_table_curated),
+    sum(taxonomy_resolved$n_hits > 0),
+    sum(taxonomy_resolved$assignment_category == "unassigned_no_hit"),
+    sum(!is.na(taxonomy_resolved$final_species)),
+    sum(taxonomy_resolved$is_species_level_assignment)
+  ),
+  definition = c(
+    "OTUs after taxonomy-aware mumu arbitration",
+    "Curated OTUs with >=1 blast hit passing post-hoc identity/query-coverage filters",
+    "Curated OTUs with no blast hit passing post-hoc identity/query-coverage filters",
+    "Curated OTUs with a non-missing final_species label (species or genus-level placeholder)",
+    "Curated OTUs with true species-level assignments (binomial names only)"
+  )
+)
+
+# Backward-compatible object names used in downstream manuscript scripts
+taxonomy_assignment_summary <- taxonomy_assignment_summary_curated
+taxonomy_assignment_overview <- taxonomy_assignment_overview_curated
+
+taxonomy_assignment_summary_curated
+```
+
+- Swarm OTUs entering arbitration-aware mumu: `r ncol(swarm_table_mumu_input)` (excluded pre-mumu: `r length(swarm_otus_removed_before_mumu)`)
+- Curated OTUs after arbitration-aware mumu: `r ncol(otu_table_curated)`
+- OTUs merged/removed within mumu input: `r ncol(swarm_table_mumu_input) - ncol(otu_table_curated)`
+- Read retention from mumu input: `r round(sum(otu_table_curated) / sum(swarm_table_mumu_input) * 100, 2)`%
+
+- Update read fate table with mumu and curated-taxonomy fields
+
+```{r read-fate-mumu-taxonomy}
+read_fate <- read_fate %>%
+  drop_existing_cols(c(
+    "assignment_category",
+    "final_species",
+    "is_vertebrate",
+    "is_nontarget",
+    "enters_mumu",
+    "otu_after_mumu",
+    "otu_merge_outcome",
+    "n_candidate_edges",
+    "n_accept_edges",
+    "n_reject_edges",
+    "mumu_fate",
+    "mumu_direct_parent",
+    "mumu_direct_reason",
+    "mumu_profiles_supporting",
+    "mumu_n_profiles_supporting",
+    "pre_mumu_assignment_category",
+    "pre_mumu_final_species",
+    "pre_mumu_is_vertebrate",
+    "pre_mumu_is_nontarget",
+    "post_mumu_assignment_category",
+    "post_mumu_final_species",
+    "post_mumu_is_vertebrate",
+    "post_mumu_is_nontarget"
+  ))
+
+read_fate <- read_fate %>%
+  left_join(
+    taxonomy_swarm %>%
+      select(
+        query_id,
+        pre_mumu_assignment_category = assignment_category,
+        pre_mumu_final_species = final_species,
+        pre_mumu_is_vertebrate = is_vertebrate,
+        pre_mumu_is_nontarget = is_nontarget
+      ),
+    by = c("swarm_otu" = "query_id")
+  ) %>%
+  left_join(
+    swarm_parent_map %>%
+      select(
+        query_id,
+        enters_mumu,
+        otu_after_mumu,
+        otu_merge_outcome,
+        n_candidate_edges,
+        n_accept_edges,
+        n_reject_edges,
+        mumu_fate,
+        mumu_direct_parent,
+        mumu_direct_reason,
+        mumu_profiles_supporting,
+        mumu_n_profiles_supporting
+      ),
+    by = c("swarm_otu" = "query_id")
+  ) %>%
+  mutate(
+    enters_mumu = coalesce(enters_mumu, FALSE),
+    n_candidate_edges = coalesce(n_candidate_edges, 0L),
+    n_accept_edges = coalesce(n_accept_edges, 0L),
+    n_reject_edges = coalesce(n_reject_edges, 0L)
+  )
+
+if (!"otu_after_mumu" %in% names(read_fate)) {
+  read_fate <- read_fate %>% mutate(otu_after_mumu = NA_character_)
+}
+
+read_fate <- read_fate %>%
+  left_join(
+    taxonomy_resolved %>%
+      select(
+        query_id,
+        post_mumu_assignment_category = assignment_category,
+        post_mumu_final_species = final_species,
+        post_mumu_is_vertebrate = is_vertebrate,
+        post_mumu_is_nontarget = is_nontarget
+      ),
+    by = c("otu_after_mumu" = "query_id")
+  ) %>%
+  mutate(
+    assignment_category = coalesce(post_mumu_assignment_category, pre_mumu_assignment_category),
+    final_species = coalesce(post_mumu_final_species, pre_mumu_final_species),
+    is_vertebrate = coalesce(post_mumu_is_vertebrate, pre_mumu_is_vertebrate),
+    is_nontarget = coalesce(post_mumu_is_nontarget, pre_mumu_is_nontarget)
+  ) %>%
+  select(
+    -pre_mumu_assignment_category,
+    -pre_mumu_final_species,
+    -pre_mumu_is_vertebrate,
+    -pre_mumu_is_nontarget,
+    -post_mumu_assignment_category,
+    -post_mumu_final_species,
+    -post_mumu_is_vertebrate,
+    -post_mumu_is_nontarget
+  )
+```
+
+- Quick verification of mumu/taxonomy fields added to `read_fate`
+
+```{r verify-read-fate-mumu-taxonomy}
+tibble(
+  marker = marker,
+  n_sequences = nrow(read_fate),
+  n_sequences_entering_mumu = sum(read_fate$enters_mumu, na.rm = TRUE),
+  n_sequences_with_parent_after_mumu = sum(!is.na(read_fate$otu_after_mumu)),
+  n_sequences_with_assignment_category = sum(!is.na(read_fate$assignment_category))
+)
+```
+
+- Export curated OTU outputs, taxonomy tables, and mumu decision audits
+
+```{r export-mumu-and-taxonomy}
+# Curated OTU representative sequences (final parent OTUs)
+otu_seqs_curated <- swarm_seed_seqs[parent_otu_ids]
+
+lulu_fasta_path <- here("Data", "derived", paste0(marker, "_OTU_seqs_curated.fa"))
+writeXStringSet(otu_seqs_curated, lulu_fasta_path, format = "fasta")
+
+lulu_table_export <- otu_table_curated %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  mutate(marker = marker) %>%
+  select(marker, sample, everything())
+
+write_tsv(lulu_table_export, here("Data", "derived", paste0(marker, "_OTU_table_curated.tsv")))
+
+mumu_run_summary %>%
+  mutate(marker = marker) %>%
+  select(marker, everything()) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_profile_summary.tsv")))
+
+mumu_merge_candidates %>%
+  mutate(marker = marker) %>%
+  select(marker, everything()) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_merge_candidates.tsv")))
+
+mumu_arbitration_summary %>%
+  mutate(marker = marker) %>%
+  select(marker, everything()) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_arbitration_summary.tsv")))
+
+mumu_otu_arbitration %>%
+  mutate(marker = marker) %>%
+  select(marker, everything()) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_otu_arbitration.tsv")))
+
+mumu_otu_arbitration_summary %>%
+  mutate(marker = marker) %>%
+  select(marker, everything()) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_otu_arbitration_summary.tsv")))
+
+swarm_parent_map %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    query_id,
+    enters_mumu,
+    otu_after_mumu,
+    otu_merge_outcome,
+    n_candidate_edges,
+    n_accept_edges,
+    n_reject_edges,
+    mumu_fate,
+    mumu_direct_parent,
+    mumu_direct_reason,
+    mumu_profiles_supporting,
+    mumu_n_profiles_supporting
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_mumu_parent_map.tsv")))
+
+# Swarm-stage taxonomy table (pre-mumu)
+taxonomy_swarm %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    query_id,
+    pct_identity,
+    query_cov,
+    bit_score,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    final_species,
+    final_taxonomy_note,
+    assignment_category,
+    is_contaminant,
+    is_vertebrate,
+    is_human,
+    is_nontarget,
+    n_hits,
+    n_local_hits,
+    n_species_matched,
+    candidate_species,
+    local_congener_missing,
+    missing_local_species,
+    is_species_level_assignment
+  ) %>%
+  arrange(query_id) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_swarm.tsv")))
+
+# Backward-compatible raw taxonomy export name
+taxonomy_swarm %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    query_id,
+    pct_identity,
+    query_cov,
+    bit_score,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    n_hits,
+    n_species_matched,
+    candidate_species,
+    is_vertebrate,
+    is_human,
+    is_nontarget
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_raw.tsv")))
+
+# Curated OTU taxonomy table (post-mumu, used downstream)
+taxonomy_resolved %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    query_id,
+    pct_identity,
+    query_cov,
+    bit_score,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    final_species,
+    final_taxonomy_note,
+    assignment_category,
+    is_contaminant,
+    is_vertebrate,
+    is_human,
+    is_nontarget,
+    n_hits,
+    n_local_hits,
+    n_species_matched,
+    candidate_species,
+    local_congener_missing,
+    missing_local_species,
+    n_swarm_otus_collapsed,
+    is_species_level_assignment
+  ) %>%
+  arrange(query_id) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_arbitrated.tsv")))
+
+taxonomy_assignment_summary_swarm %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, assignment_category, num_otus, total_reads, pct_reads) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_summary_swarm.tsv")))
+
+taxonomy_assignment_summary_curated %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, assignment_category, num_otus, total_reads, pct_reads) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_summary_curated.tsv")))
+
+# Backward-compatible summary export names point to curated stage
+taxonomy_assignment_summary_curated %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, assignment_category, num_otus, total_reads, pct_reads) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_summary.tsv")))
+
+taxonomy_assignment_overview_swarm %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, metric, value, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_overview_swarm.tsv")))
+
+taxonomy_assignment_overview_curated %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, metric, value, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_overview_curated.tsv")))
+
+# Backward-compatible overview export name points to curated stage
+taxonomy_assignment_overview_curated %>%
+  mutate(marker = marker) %>%
+  select(marker, scope, metric, value, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxonomy_assignment_overview.tsv")))
+```
+
+---
+
+## Section 2.6: Aggregate by Taxonomy (Pre-contamination)
+
+- Aggregate curated OTUs to taxon-level before contamination assessment
+- Species-level assignments are merged by shared species name; unresolved genus/family
+  assignments are kept as separate taxon IDs
+
+```{r aggregate-precontamination}
+taxonomy_final_precontam <- taxonomy_resolved %>%
+  filter(query_id %in% colnames(otu_table_curated)) %>%
+  select(
+    query_id,
+    final_species,
+    assignment_category,
+    is_contaminant,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    pct_identity,
+    is_vertebrate,
+    candidate_species,
+    final_taxonomy_note
+  ) %>%
+  mutate(
+    is_species_level = is_species_level_label(final_species),
+    taxon_id = if_else(is_species_level, final_species, paste0(marker, "_", query_id))
+  )
+
+otu_long_precontam <- otu_table_curated %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  pivot_longer(cols = -sample, names_to = "query_id", values_to = "count") %>%
+  left_join(
+    taxonomy_final_precontam %>% select(query_id, final_species, taxon_id),
+    by = "query_id"
+  ) %>%
+  filter(!is.na(final_species))
+
+taxon_table_precontam <- otu_long_precontam %>%
+  group_by(sample, taxon_id) %>%
+  summarise(abundance = sum(count), .groups = "drop") %>%
+  pivot_wider(names_from = taxon_id, values_from = abundance, values_fill = 0) %>%
+  column_to_rownames("sample") %>%
+  as.matrix()
+
+storage.mode(taxon_table_precontam) <- "integer"
+
+taxon_metadata_precontam <- taxonomy_final_precontam %>%
+  group_by(taxon_id) %>%
+  summarise(
+    final_species = dplyr::first(final_species),
+    assignment_category = dplyr::first(assignment_category),
+    is_contaminant_taxon = any(is_contaminant, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+- Pre-contamination taxon table: `r ncol(taxon_table_precontam)` taxa across `r nrow(taxon_table_precontam)` samples
+
+---
+
+## Section 2.7: Contamination Assessment (Taxon-level)
+
+- Identify negative controls and assess contamination after taxon aggregation
+
+```{r identify-negatives}
+negative_samples <- metadata %>%
+  filter(is_negative_control | str_detect(sample_type, regex("blank|negative", ignore_case = TRUE))) %>%
+  pull(sample_id) %>%
+  unique()
+
+negative_samples_with_marker <- unique(c(
+  negative_samples,
+  paste(marker, negative_samples, sep = "_")
+))
+
+negative_samples_present <- intersect(rownames(taxon_table_precontam), negative_samples_with_marker)
+biological_samples <- setdiff(rownames(taxon_table_precontam), negative_samples_present)
+```
+
+- Negative controls present in taxon table: `r length(negative_samples_present)`
+- Biological samples: `r length(biological_samples)`
+
+```{r contamination-quantification}
+taxon_table_neg <- taxon_table_precontam[rownames(taxon_table_precontam) %in% negative_samples_present, , drop = FALSE]
+taxon_table_bio <- taxon_table_precontam[rownames(taxon_table_precontam) %in% biological_samples, , drop = FALSE]
+
+taxon_cols <- colnames(taxon_table_precontam)
+reads_in_negatives <- safe_col_metric(taxon_table_neg, colSums, taxon_cols)
+reads_in_biological <- safe_col_metric(taxon_table_bio, colSums, taxon_cols)
+num_neg_samples <- safe_col_metric(taxon_table_neg, function(x) colSums(x > 0), taxon_cols)
+num_bio_samples <- safe_col_metric(taxon_table_bio, function(x) colSums(x > 0), taxon_cols)
+max_reads_per_neg <- safe_col_metric(taxon_table_neg, function(x) apply(x, 2, max), taxon_cols)
+
+taxon_reads_precontam <- tibble(
+  taxon_id = colnames(taxon_table_precontam),
+  total_reads = colSums(taxon_table_precontam)
+)
+
+contamination_report <- taxon_reads_precontam %>%
+  mutate(
+    reads_in_negatives = reads_in_negatives[taxon_id],
+    reads_in_biological = reads_in_biological[taxon_id],
+    num_neg_samples = num_neg_samples[taxon_id],
+    num_bio_samples = num_bio_samples[taxon_id],
+    max_reads_per_neg = max_reads_per_neg[taxon_id]
+  ) %>%
+  left_join(taxon_metadata_precontam, by = "taxon_id") %>%
+  mutate(
+    removal_reason = case_when(
+      is_contaminant_taxon ~ "known_contaminant",
+      reads_in_negatives > 0 & reads_in_biological == 0 ~ "only_in_negatives",
+      reads_in_negatives > 0 & reads_in_negatives >= reads_in_biological ~ "dominant_in_negatives",
+      TRUE ~ "keep"
+    ),
+    query_id = taxon_id
+  ) %>%
+  arrange(desc(reads_in_negatives), desc(total_reads))
+```
+
+```{r print-contamination}
+contamination_report %>%
+  count(removal_reason) %>%
+  arrange(desc(n))
+```
+
+```{r contamination-summary}
+contamination_summary <- tibble(
+  metric = c(
+    "precontam_taxa_total",
+    "taxa_removed_any_contamination_rule",
+    "taxa_removed_known_contaminant",
+    "taxa_removed_only_in_negatives",
+    "taxa_removed_dominant_in_negatives",
+    "taxa_retained_after_contaminant_filter"
+  ),
+  value = c(
+    ncol(taxon_table_precontam),
+    sum(contamination_report$removal_reason != "keep"),
+    sum(contamination_report$removal_reason == "known_contaminant"),
+    sum(contamination_report$removal_reason == "only_in_negatives"),
+    sum(contamination_report$removal_reason == "dominant_in_negatives"),
+    sum(contamination_report$removal_reason == "keep")
+  ),
+  definition = c(
+    "Taxa after taxonomic aggregation and before contamination filtering",
+    "Taxa removed because removal_reason != keep",
+    "Taxa removed because at least one member OTU is a known contaminant",
+    "Taxa removed because detected in negatives and absent from biological samples",
+    "Taxa removed because reads in negatives are greater than or equal to biological reads",
+    "Taxa retained after contamination filtering"
+  )
+)
+
+contamination_summary
+```
+
+```{r remove-contaminants}
+taxa_to_remove <- contamination_report %>%
+  filter(removal_reason != "keep") %>%
+  pull(taxon_id)
+
+taxa_to_keep <- setdiff(colnames(taxon_table_precontam), taxa_to_remove)
+taxon_table <- taxon_table_precontam[, taxa_to_keep, drop = FALSE]
+
+otus_to_keep <- taxonomy_final_precontam %>%
+  filter(taxon_id %in% taxa_to_keep) %>%
+  pull(query_id) %>%
+  unique()
+
+otu_table_clean <- otu_table_curated[, otus_to_keep, drop = FALSE]
+
+if (ncol(taxon_table) > ncol(taxon_table_precontam)) {
+  stop("Unexpected: number of taxa increased after contamination removal")
+}
+```
+
+- Quick contamination-filter integrity checks
+
+```{r verify-contamination-filter}
+tibble(
+  marker = marker,
+  taxa_precontam = ncol(taxon_table_precontam),
+  taxa_postcontam = ncol(taxon_table),
+  reads_precontam = sum(taxon_table_precontam),
+  reads_postcontam = sum(taxon_table),
+  taxa_nonincreasing_ok = ncol(taxon_table) <= ncol(taxon_table_precontam),
+  reads_nonincreasing_ok = sum(taxon_table) <= sum(taxon_table_precontam)
+)
+```
+
+- Taxa removed: `r length(taxa_to_remove)`
+- Taxa retained: `r ncol(taxon_table)`
+- Reads removed: `r format(sum(taxon_table_precontam) - sum(taxon_table), big.mark = ",")` (`r round((sum(taxon_table_precontam) - sum(taxon_table)) / sum(taxon_table_precontam) * 100, 2)`%)
+
+```{r export-contamination-report}
+contamination_report %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    query_id,
+    taxon_id,
+    final_species,
+    assignment_category,
+    total_reads,
+    reads_in_negatives,
+    reads_in_biological,
+    num_neg_samples,
+    num_bio_samples,
+    max_reads_per_neg,
+    removal_reason
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_contamination_report.tsv")))
+
+contamination_summary %>%
+  mutate(marker = marker) %>%
+  select(marker, metric, value, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_contamination_summary.tsv")))
+```
+
+---
+
+## Section 2.8: Finalize Taxon Outputs
+
+- Finalize taxon-level outputs after taxon-level contamination filtering
+- Rebuild aligned OTU/taxon helper tables used for taxa list export and read-fate joins
+
+```{r finalize-taxon-outputs}
+final_otus <- colnames(otu_table_clean)
+
+taxonomy_final <- taxonomy_resolved %>%
+  filter(query_id %in% final_otus) %>%
+  select(
+    query_id,
+    final_species,
+    assignment_category,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    pct_identity,
+    is_vertebrate,
+    candidate_species,
+    final_taxonomy_note
+  ) %>%
+  mutate(
+    is_species_level = is_species_level_label(final_species),
+    taxon_id = if_else(is_species_level, final_species, paste0(marker, "_", query_id))
+  )
+
+otu_long <- otu_table_clean %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  pivot_longer(cols = -sample, names_to = "query_id", values_to = "count") %>%
+  left_join(
+    taxonomy_final %>% select(query_id, final_species, taxon_id),
+    by = "query_id"
+  ) %>%
+  filter(!is.na(final_species))
+
+taxon_table <- otu_long %>%
+  group_by(sample, taxon_id) %>%
+  summarise(abundance = sum(count), .groups = "drop") %>%
+  pivot_wider(names_from = taxon_id, values_from = abundance, values_fill = 0) %>%
+  column_to_rownames("sample") %>%
+  as.matrix()
+
+storage.mode(taxon_table) <- "integer"
+
+taxon_transition_summary <- tibble(
+  metric = c(
+    "clean_otus_total",
+    "clean_otus_with_final_species_label",
+    "clean_otus_without_final_species_label",
+    "final_taxa_after_species_merge",
+    "otu_to_taxon_collapses"
+  ),
+  value = c(
+    ncol(otu_table_clean),
+    n_distinct(otu_long$query_id),
+    ncol(otu_table_clean) - n_distinct(otu_long$query_id),
+    ncol(taxon_table),
+    n_distinct(otu_long$query_id) - ncol(taxon_table)
+  ),
+  definition = c(
+    "OTUs retained after contamination filtering",
+    "Clean OTUs with non-missing final_species label (species or genus-level placeholder)",
+    "Clean OTUs with missing final_species label",
+    "Unique taxon_id count after species-level merge and genus-level retention",
+    "Reduction caused by collapsing multiple OTUs into one species-level taxon_id"
+  )
+)
+
+taxon_transition_summary
+```
+
+- Quick final-table integrity checks
+
+```{r verify-final-tables}
+tibble(
+  marker = marker,
+  n_clean_otus = ncol(otu_table_clean),
+  n_taxonomy_final_rows = nrow(taxonomy_final),
+  n_taxa_final = ncol(taxon_table),
+  otu_taxonomy_alignment_ok = all(colnames(otu_table_clean) %in% taxonomy_final$query_id)
+)
+```
+
+- `r ncol(taxon_table)` unique taxa across `r nrow(taxon_table)` samples
+- Species-level entries (merged): `r sum(taxonomy_final$is_species_level[!duplicated(taxonomy_final$taxon_id)])`
+- Genus/family-level entries (kept separate): `r sum(!taxonomy_final$is_species_level)`
+
+- Build taxa list with taxonomy and abundance statistics
+
+```{r create-taxa-list}
+taxon_read_summary <- otu_long %>%
+  group_by(taxon_id) %>%
+  summarise(
+    total_reads = sum(count),
+    num_samples = n_distinct(sample[count > 0]),
+    num_otus = n_distinct(query_id),
+    mean_reads_per_sample = round(mean(count[count > 0]), 2),
+    .groups = "drop"
+  )
+
+taxa_list <- taxonomy_final %>%
+  group_by(taxon_id) %>%
+  dplyr::slice(which.max(pct_identity)) %>%
+  ungroup() %>%
+  left_join(taxon_read_summary, by = "taxon_id") %>%
+  arrange(final_species, taxon_id)
+```
+
+- Export taxon tables and taxon metadata list
+
+```{r export-taxon-tables}
+taxon_all_export <- taxon_table %>%
+  as.data.frame() %>%
+  rownames_to_column("sample") %>%
+  mutate(marker = marker) %>%
+  select(marker, sample, everything())
+
+write_tsv(taxon_all_export, here("Data", "derived", paste0(marker, "_taxon_table.tsv")))
+write_tsv(taxon_all_export, here("Data", "derived", paste0(marker, "_taxon_table_clean.tsv")))
+
+taxa_list %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    taxon_id,
+    final_species,
+    kingdom,
+    phylum,
+    class,
+    order,
+    family,
+    genus,
+    species,
+    assignment_category,
+    pct_identity,
+    is_vertebrate,
+    total_reads,
+    num_samples,
+    num_otus,
+    mean_reads_per_sample,
+    candidate_species,
+    final_taxonomy_note
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxa_list.tsv")))
+
+taxon_transition_summary %>%
+  mutate(marker = marker) %>%
+  select(marker, metric, value, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_taxon_transition_summary.tsv")))
+```
+
+---
+
+## Section 2.8b: Read Fate Tracing
+
+- Complete the sequence-level read-fate table by assigning final pipeline endpoints
+
+```{r read-fate-finalize}
+read_fate <- read_fate %>%
+  drop_existing_cols(c("taxon_id", "removal_reason", "pipeline_endpoint", "exclusion_reason"))
+
+read_fate <- read_fate %>%
+  left_join(
+    taxonomy_final %>% select(query_id, taxon_id) %>% distinct(),
+    by = c("otu_after_mumu" = "query_id")
+  ) %>%
+  left_join(
+    contamination_report %>%
+      select(taxon_id, removal_reason) %>%
+      distinct(),
+    by = "taxon_id"
+  ) %>%
+  mutate(
+    pipeline_endpoint = case_when(
+      !is.na(taxon_id) ~ "final_taxon_table",
+      removal_reason %in% c("known_contaminant", "only_in_negatives", "dominant_in_negatives") ~
+        "contamination_removal",
+      otu_merge_outcome == "excluded_pre_mumu_unassigned" ~ "taxonomy_unassigned_pre_mumu",
+      is.na(otu_after_mumu) ~ "mumu_no_parent",
+      assignment_category %in% c("unassigned_no_hit", "unassigned") ~ "taxonomy_no_hit",
+      is_nontarget ~ "taxonomy_nontarget",
+      is.na(final_species) ~ "taxonomy_no_species",
+      TRUE ~ "excluded_other"
+    ),
+    exclusion_reason = case_when(
+      pipeline_endpoint == "final_taxon_table" ~ NA_character_,
+      pipeline_endpoint == "contamination_removal" ~ paste0("contaminant: ", removal_reason),
+      pipeline_endpoint == "taxonomy_unassigned_pre_mumu" ~
+        paste0("excluded before mumu: ", assignment_category),
+      pipeline_endpoint == "mumu_no_parent" ~ "mumu: no parent OTU resolved",
+      pipeline_endpoint == "taxonomy_no_hit" ~
+        paste0("no vsearch hit at >=", MIN_IDENTITY, "% id / >=", MIN_QUERY_COV, "% qcov"),
+      pipeline_endpoint == "taxonomy_nontarget" ~ "non-vertebrate assignment",
+      pipeline_endpoint == "taxonomy_no_species" ~ paste0("no species label (", assignment_category, ")"),
+      TRUE ~ "other"
+    )
+  )
+```
+
+- Read fate summary by endpoint
+
+```{r read-fate-summary}
+read_fate %>%
+  group_by(pipeline_endpoint) %>%
+  summarise(
+    n_unique_seqs = n(),
+    total_reads = sum(global_abundance),
+    pct_reads = round(sum(global_abundance) / sum(read_fate$global_abundance) * 100, 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_reads))
+```
+
+- Sanity checks and read-fate export
+
+```{r export-read-fate}
+stopifnot(nrow(read_fate) == ncol(uniq_table))
+stopifnot(sum(read_fate$global_abundance) == sum(uniq_table))
+
+read_fate_export_cols <- c(
+  "marker",
+  "seq_id",
+  "global_abundance",
+  "swarm_otu",
+  "is_swarm_seed",
+  "swarm_cluster_size",
+  "enters_mumu",
+  "otu_merge_outcome",
+  "n_candidate_edges",
+  "n_accept_edges",
+  "n_reject_edges",
+  "mumu_fate",
+  "mumu_direct_parent",
+  "mumu_direct_reason",
+  "mumu_profiles_supporting",
+  "mumu_n_profiles_supporting",
+  "otu_after_mumu",
+  "assignment_category",
+  "final_species",
+  "is_vertebrate",
+  "is_nontarget",
+  "removal_reason",
+  "taxon_id",
+  "pipeline_endpoint",
+  "exclusion_reason"
+)
+
+missing_read_fate_cols <- setdiff(read_fate_export_cols, c("marker", names(read_fate)))
+if (length(missing_read_fate_cols) > 0) {
+  stop("Missing read_fate export columns: ", paste(missing_read_fate_cols, collapse = ", "))
+}
+
+read_fate %>%
+  mutate(marker = marker) %>%
+  select(all_of(read_fate_export_cols)) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_read_fate.tsv")))
+```
+
+- Exported `r nrow(read_fate)` sequence fates to `r paste0(marker, "_read_fate.tsv")`
+- Reads reaching final taxon table: `r sum(read_fate$pipeline_endpoint == "final_taxon_table")` unique sequences (`r round(sum(read_fate$global_abundance[read_fate$pipeline_endpoint == "final_taxon_table"]) / sum(read_fate$global_abundance) * 100, 1)`% of total reads)
+
+---
+
+## Section 2.9: Pipeline Summary
+
+- Build a monotonic stage summary (same unit family from start to final table)
+- Keep taxonomy assignment summaries in separate tables to avoid mixing subsets and totals
+
+```{r pipeline-summary-stats}
+pipeline_stages <- tibble(
+  stage_code = c(
+    "1_unique_sequences",
+    "2_after_swarm",
+    "3_after_unassigned_removal_before_mumu",
+    "4_after_taxonomy_aware_mumu",
+    "5_after_taxon_aggregation_precontamination",
+    "6_final_taxon_table_after_contaminant_filter"
+  ),
+  stage_label = c(
+    "Unique sequences",
+    "After Swarm",
+    "After unassigned OTU removal (pre-mumu)",
+    "After taxonomy-aware mumu",
+    "After taxon aggregation (pre-contamination)",
+    "Final taxon table (after contamination filter)"
+  ),
+  num_units = c(
+    ncol(uniq_table),
+    ncol(swarm_table),
+    ncol(swarm_table_mumu_input),
+    ncol(otu_table_curated),
+    ncol(taxon_table_precontam),
+    ncol(taxon_table)
+  ),
+  unit_type = c("unique_sequences", "swarm_otus", "swarm_otus_mumu_input", "curated_otus", "taxa_precontam", "taxa"),
+  count_definition = c(
+    "Unique sequence IDs before denoising",
+    "Swarm clusters after denoising",
+    "Swarm OTUs retained for mumu after removing unassigned/unassigned_no_hit categories",
+    "OTUs retained after taxonomy-aware mumu arbitration",
+    "Unique taxon_id values after species-level merge and before contamination filtering",
+    "Unique taxon_id values after taxon-level contamination filtering"
+  ),
+  num_samples = c(
+    nrow(uniq_table),
+    nrow(swarm_table),
+    nrow(swarm_table_mumu_input),
+    nrow(otu_table_curated),
+    nrow(taxon_table_precontam),
+    nrow(taxon_table)
+  ),
+  total_reads = c(
+    sum(uniq_table),
+    sum(swarm_table),
+    sum(swarm_table_mumu_input),
+    sum(otu_table_curated),
+    sum(taxon_table_precontam),
+    sum(taxon_table)
+  )
+) %>%
+  mutate(
+    stage = stage_code,
+    reads_lost_from_previous = lag(total_reads) - total_reads,
+    pct_reads_retained_from_previous = round(total_reads / lag(total_reads) * 100, 2),
+    reads_lost_from_input = total_reads[1] - total_reads,
+    pct_reads_retained_vs_input = round(total_reads / total_reads[1] * 100, 2),
+    # Backward-compatible aliases used by downstream scripts
+    reads_lost = reads_lost_from_input,
+    pct_reads_retained = pct_reads_retained_vs_input
+  )
+
+otu_taxon_flow <- tibble(
+  step = c(
+    "swarm_otus_total",
+    "swarm_otus_with_filtered_taxonomy_hits",
+    "swarm_otus_after_unassigned_removal_pre_mumu",
+    "curated_otus_after_taxonomy_aware_mumu",
+    "taxa_after_species_merge_precontaminant_filter",
+    "final_taxa_after_contaminant_filter"
+  ),
+  value = c(
+    ncol(swarm_table),
+    sum(taxonomy_swarm$n_hits > 0),
+    ncol(swarm_table_mumu_input),
+    ncol(otu_table_curated),
+    ncol(taxon_table_precontam),
+    ncol(taxon_table)
+  ),
+  unit_type = c("otus", "otus", "otus", "otus", "taxa", "taxa"),
+  definition = c(
+    "All Swarm OTUs",
+    "Swarm OTUs with >=1 blast hit passing post-hoc filters",
+    "Swarm OTUs retained for mumu after removing unassigned/unassigned_no_hit categories",
+    "OTUs retained after taxonomy-aware mumu arbitration",
+    "Unique taxa after species-level merge and before contamination filtering",
+    "Unique final taxon_id values after contamination filtering"
+  )
+) %>%
+  mutate(delta_from_previous = value - lag(value))
+
+pipeline_stages
+```
+
+- Taxonomy and aggregation flow summary
+
+```{r otu-taxon-flow-summary}
+otu_taxon_flow
+```
+
+- Per-sample summary statistics
+
+```{r sample-summary-stats}
+sample_summary <- tibble(sample = rownames(otu_table_clean)) %>%
+  mutate(
+    reads_input = rowSums(uniq_table)[sample],
+    reads_after_swarm = rowSums(swarm_table)[sample],
+    reads_after_mumu = rowSums(otu_table_curated)[sample],
+    reads_after_contaminant_removal = rowSums(otu_table_clean)[sample],
+    num_otus_final = rowSums(otu_table_clean > 0)[sample],
+    num_taxa_final = rowSums(taxon_table > 0)[sample],
+    pct_reads_retained = round(reads_after_contaminant_removal / reads_input * 100, 2)
+  )
+
+summary(sample_summary$reads_after_contaminant_removal)
+```
+
+- Visualize read retention through pipeline stages
+
+```{r plot-pipeline-summary}
+pipeline_stages %>%
+  mutate(stage_label = factor(stage_label, levels = stage_label)) %>%
+  ggplot(aes(x = stage_label, y = total_reads)) +
+  geom_col(fill = "steelblue", alpha = 0.7) +
+  geom_text(aes(label = format(total_reads, big.mark = ",")), vjust = -0.5, size = 3) +
+  labs(
+    title = paste0("Read Retention Through Pipeline - ", marker),
+    x = "Pipeline stage",
+    y = "Total reads"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+- Visualize unit-count reduction through pipeline stages
+
+```{r plot-unit-reduction}
+pipeline_stages %>%
+  mutate(stage_label = factor(stage_label, levels = stage_label)) %>%
+  ggplot(aes(x = stage_label, y = num_units)) +
+  geom_col(fill = "darkorange", alpha = 0.7) +
+  geom_text(aes(label = format(num_units, big.mark = ",")), vjust = -0.5, size = 3) +
+  labs(
+    title = paste0("Unit Counts Through Pipeline - ", marker),
+    x = "Pipeline stage",
+    y = "Number of units"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+- Sankey-style summary across all categories at each decision step (reads and OTUs)
+
+```{r plot-pipeline-alluvial}
+stage_cols <- c(
+  "stage_1_input",
+  "stage_2_pre_mumu_taxonomy",
+  "stage_3_mumu_entry",
+  "stage_4_mumu_outcome",
+  "stage_5_post_mumu_taxonomy",
+  "stage_6_contamination",
+  "stage_7_endpoint"
+)
+
+stage_labels <- c(
+  stage_1_input = "Input",
+  stage_2_pre_mumu_taxonomy = "Pre-mumu taxonomy",
+  stage_3_mumu_entry = "Mumu entry",
+  stage_4_mumu_outcome = "Mumu outcome",
+  stage_5_post_mumu_taxonomy = "Post-mumu taxonomy",
+  stage_6_contamination = "Contamination decision",
+  stage_7_endpoint = "Final endpoint"
+)
+
+compress_paths <- function(df, stage_cols, weight_col, id_prefix) {
+  group_cols <- c(stage_cols, "flow_status")
+  df %>%
+    mutate(across(all_of(stage_cols), as.character)) %>%
+    group_by(across(all_of(group_cols))) %>%
+    summarise(weight = sum(.data[[weight_col]], na.rm = TRUE), .groups = "drop") %>%
+    filter(weight > 0) %>%
+    mutate(alluvium_id = paste0(id_prefix, "_", row_number()))
+}
+
+terminal_stage_from_endpoint <- function(endpoint) {
+  case_when(
+    endpoint == "final_taxon_table" ~ 7L,
+    endpoint == "contamination_removal" ~ 6L,
+    endpoint == "taxonomy_unassigned_pre_mumu" ~ 3L,
+    endpoint == "mumu_no_parent" ~ 4L,
+    TRUE ~ 5L
+  )
+}
+
+flow_status_from_endpoint <- function(endpoint) {
+  case_when(
+    endpoint == "final_taxon_table" ~ "retained_final",
+    endpoint == "contamination_removal" ~ "excluded_contamination",
+    endpoint == "taxonomy_unassigned_pre_mumu" ~ "excluded_pre_mumu",
+    endpoint == "mumu_no_parent" ~ "excluded_mumu",
+    endpoint %in% c("taxonomy_no_hit", "taxonomy_nontarget", "taxonomy_no_species") ~ "excluded_taxonomy",
+    TRUE ~ "excluded_other"
+  )
+}
+
+truncate_after_terminal <- function(df, stage_cols, terminal_col = "terminal_stage") {
+  out <- df
+  for (i in seq_along(stage_cols)) {
+    stage_name <- stage_cols[i]
+    out[[stage_name]] <- if_else(out[[terminal_col]] >= i, out[[stage_name]], NA_character_)
+  }
+  out
+}
+
+make_alluvial_lodes <- function(path_df, stage_cols, metric_label) {
+  path_df %>%
+    pivot_longer(cols = all_of(stage_cols), names_to = "stage_code", values_to = "category") %>%
+    mutate(
+      metric = metric_label,
+      stage = factor(stage_code, levels = stage_cols, labels = stage_labels[stage_cols]),
+      category = as.character(category)
+    ) %>%
+    select(metric, stage, category, alluvium_id, weight, flow_status)
+}
+
+pre_mumu_assignment <- taxonomy_swarm %>%
+  select(query_id, pre_mumu_assignment_category = assignment_category)
+
+post_mumu_assignment <- taxonomy_resolved %>%
+  select(
+    query_id,
+    post_mumu_assignment_category = assignment_category,
+    post_mumu_is_nontarget = is_nontarget
+  )
+
+otu_to_taxon_precontam <- taxonomy_final_precontam %>%
+  select(query_id, taxon_id) %>%
+  distinct()
+
+read_paths <- read_fate %>%
+  left_join(pre_mumu_assignment, by = c("swarm_otu" = "query_id")) %>%
+  mutate(
+    pipeline_endpoint_plot = coalesce(pipeline_endpoint, "excluded_other"),
+    terminal_stage = terminal_stage_from_endpoint(pipeline_endpoint_plot),
+    flow_status = flow_status_from_endpoint(pipeline_endpoint_plot),
+    stage_1_input = "unique_sequences",
+    stage_2_pre_mumu_taxonomy = coalesce(pre_mumu_assignment_category, "no_pre_mumu_assignment"),
+    stage_3_mumu_entry = if_else(enters_mumu, "entered_mumu", "excluded_before_mumu"),
+    stage_4_mumu_outcome = if_else(enters_mumu, coalesce(otu_merge_outcome, "no_mumu_outcome"), NA_character_),
+    stage_5_post_mumu_taxonomy = if_else(enters_mumu, coalesce(assignment_category, "no_post_mumu_assignment"), NA_character_),
+    stage_6_contamination = case_when(
+      pipeline_endpoint_plot == "final_taxon_table" ~ "keep",
+      pipeline_endpoint_plot == "contamination_removal" ~ coalesce(removal_reason, "contamination_removal"),
+      TRUE ~ NA_character_
+    ),
+    stage_7_endpoint = if_else(pipeline_endpoint_plot == "final_taxon_table", "final_taxon_table", NA_character_)
+  ) %>%
+  dplyr::rename(
+    alluvium_id = seq_id,
+    weight_reads = global_abundance
+  ) %>%
+  select(alluvium_id, weight_reads, flow_status, terminal_stage, all_of(stage_cols)) %>%
+  truncate_after_terminal(stage_cols = stage_cols, terminal_col = "terminal_stage") %>%
+  select(-terminal_stage) %>%
+  compress_paths(stage_cols = stage_cols, weight_col = "weight_reads", id_prefix = "reads_path")
+
+otu_paths <- swarm_parent_map %>%
+  left_join(pre_mumu_assignment, by = c("query_id" = "query_id")) %>%
+  left_join(
+    post_mumu_assignment,
+    by = c("otu_after_mumu" = "query_id")
+  ) %>%
+  left_join(
+    otu_to_taxon_precontam,
+    by = c("otu_after_mumu" = "query_id")
+  ) %>%
+  left_join(
+    contamination_report %>% select(taxon_id, removal_reason) %>% distinct(),
+    by = "taxon_id"
+  ) %>%
+  mutate(
+    enters_mumu = coalesce(enters_mumu, FALSE),
+    otu_pipeline_endpoint = case_when(
+      removal_reason == "keep" ~ "final_taxon_table",
+      removal_reason %in% c("known_contaminant", "only_in_negatives", "dominant_in_negatives") ~ "contamination_removal",
+      !enters_mumu ~ "taxonomy_unassigned_pre_mumu",
+      is.na(otu_after_mumu) ~ "mumu_no_parent",
+      post_mumu_assignment_category %in% c("unassigned", "unassigned_no_hit") ~ "taxonomy_no_hit",
+      post_mumu_is_nontarget ~ "taxonomy_nontarget",
+      is.na(post_mumu_assignment_category) ~ "taxonomy_no_species",
+      TRUE ~ "excluded_other"
+    ),
+    terminal_stage = terminal_stage_from_endpoint(otu_pipeline_endpoint),
+    flow_status = flow_status_from_endpoint(otu_pipeline_endpoint),
+    alluvium_id = query_id,
+    weight_otus = 1,
+    stage_1_input = "swarm_otus",
+    stage_2_pre_mumu_taxonomy = coalesce(pre_mumu_assignment_category, "no_pre_mumu_assignment"),
+    stage_3_mumu_entry = if_else(enters_mumu, "entered_mumu", "excluded_before_mumu"),
+    stage_4_mumu_outcome = if_else(enters_mumu, coalesce(otu_merge_outcome, "no_mumu_outcome"), NA_character_),
+    stage_5_post_mumu_taxonomy = if_else(enters_mumu, coalesce(post_mumu_assignment_category, "no_post_mumu_assignment"), NA_character_),
+    stage_6_contamination = case_when(
+      otu_pipeline_endpoint == "final_taxon_table" ~ "keep",
+      otu_pipeline_endpoint == "contamination_removal" ~ coalesce(removal_reason, "contamination_removal"),
+      TRUE ~ NA_character_
+    ),
+    stage_7_endpoint = if_else(otu_pipeline_endpoint == "final_taxon_table", "final_taxon_table", NA_character_)
+  ) %>%
+  select(alluvium_id, weight_otus, flow_status, terminal_stage, all_of(stage_cols)) %>%
+  truncate_after_terminal(stage_cols = stage_cols, terminal_col = "terminal_stage") %>%
+  select(-terminal_stage) %>%
+  compress_paths(stage_cols = stage_cols, weight_col = "weight_otus", id_prefix = "otu_path")
+
+alluvial_df <- bind_rows(
+  make_alluvial_lodes(read_paths, stage_cols, "Reads"),
+  make_alluvial_lodes(otu_paths, stage_cols, "OTUs")
+)
+
+ggplot(
+  alluvial_df,
+  aes(
+    x = stage,
+    stratum = category,
+    alluvium = alluvium_id,
+    y = weight,
+    fill = flow_status
+  )
+) +
+  ggalluvial::geom_alluvium(
+    alpha = 0.62,
+    color = NA,
+    curve_type = "sine",
+    na.rm = TRUE
+  ) +
+  ggalluvial::geom_stratum(
+    width = 0.18,
+    fill = "grey94",
+    color = "grey35",
+    na.rm = TRUE
+  ) +
+  ggalluvial::stat_stratum(
+    geom = "text",
+    aes(label = after_stat(stratum)),
+    size = 2.2,
+    color = "black",
+    check_overlap = TRUE,
+    na.rm = TRUE
+  ) +
+  facet_wrap(~ metric, scales = "free_y", ncol = 1) +
+  scale_fill_manual(
+    values = c(
+      retained_final = "#2E7D32",
+      excluded_contamination = "#B71C1C",
+      excluded_pre_mumu = "#C62828",
+      excluded_mumu = "#D84315",
+      excluded_taxonomy = "#EF5350",
+      excluded_other = "#8D4F4F"
+    )
+  ) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(
+    title = paste0("Pipeline Sankey by Decision Step - ", marker),
+    subtitle = "Green flows are retained to final taxon table; red shades are excluded at their decision step",
+    x = "Decision step",
+    y = "Count"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = "none"
+  )
+```
+
+- Export pipeline summary outputs
+
+```{r export-pipeline-summary}
+pipeline_stages %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    stage,
+    stage_code,
+    stage_label,
+    num_units,
+    unit_type,
+    count_definition,
+    num_samples,
+    total_reads,
+    reads_lost,
+    pct_reads_retained,
+    reads_lost_from_input,
+    pct_reads_retained_vs_input,
+    reads_lost_from_previous,
+    pct_reads_retained_from_previous
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_pipeline_summary.tsv")))
+
+otu_taxon_flow %>%
+  mutate(marker = marker) %>%
+  select(marker, step, value, unit_type, delta_from_previous, definition) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_otu_taxon_flow_summary.tsv")))
+
+sample_summary %>%
+  mutate(marker = marker) %>%
+  select(
+    marker,
+    sample,
+    reads_input,
+    reads_after_swarm,
+    reads_after_mumu,
+    reads_after_contaminant_removal,
+    num_otus_final,
+    num_taxa_final,
+    pct_reads_retained
+  ) %>%
+  write_tsv(here("Data", "derived", paste0(marker, "_sample_summary.tsv")))
+```
+
+---
+
+## Section 2.10: Session Information
+
+```{r session-info}
+sessionInfo()
+```

@@ -1,0 +1,2066 @@
+---
+title: "Zambia Airborne eDNA Project - Figure Generation"
+author: "Zambia Air eDNA Team"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 10, fig.height = 8)
+
+
+# Generate Manuscript and Supplementary Figures
+
+## Overview
+
+library(readr)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(patchwork)
+library(iNEXT)
+library(ggh4x)
+library(eulerr)
+library(readxl)
+library(here)
+library(svglite)
+library(scales)
+
+# Set theme for all plots
+theme_set(theme_minimal() +
+  theme(
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.border = element_rect(colour = "black", fill = NA),
+    axis.text = element_text(size = 10, color = "black"),
+    axis.title = element_text(size = 11, face = "bold"),
+    legend.position = "top",
+    legend.text = element_text(size = 10),
+    strip.text = element_text(size = 10, face = "bold")
+  )
+)
+
+# Define consistent color scheme for vertebrate classes
+class_colors <- c(
+  "Mammalia"  = "#C49A00", 
+  "Aves"      = "#8C2D04",  
+  "Reptilia"  = "#5F8A5B",  
+  "Amphibia"  = "#7B6D8D"   
+)
+
+# Discrete read-bin colors (used in supplementary heatmaps)
+discrete_colors <- c(
+  "0" = "white",
+  "1-5" = "#deebf7",
+  "6-12" = "#9ecae1",
+  "13-20" = "#3182bd",
+  ">20" = "#08519c"
+)
+
+# Helper for richness estimates at target sample completeness
+get_coverage_richness <- function(incidence_input, target_coverage = 0.98, conf_level = 0.95) {
+  estimateD(
+    incidence_input,
+    datatype = "incidence_freq",
+    base = "coverage",
+    level = target_coverage,
+    q = 0,
+    conf = conf_level
+  ) %>%
+    filter(Order.q == 0)
+}
+
+# Place right-side mean/CI labels and offset endpoint markers to prevent overlap.
+make_coverage_labels_at_curve_end <- function(
+  inext_obj,
+  coverage_estimates,
+  conf_label = "95%",
+  x_pad_frac = 0.06,
+  x_step_frac = 0.05,
+  label_gap_frac = 0.10,
+  y_jitter_frac = 0.03
+) {
+  curve_end <- inext_obj$iNextEst$size_based %>%
+    filter(Order.q == 0) %>%
+    group_by(Assemblage) %>%
+    slice_max(t, n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    transmute(Assemblage, x_end = t, y_end = qD)
+
+  x_span <- diff(range(inext_obj$iNextEst$size_based$t, na.rm = TRUE))
+  y_span <- diff(range(inext_obj$iNextEst$size_based$qD, na.rm = TRUE))
+  if (!is.finite(x_span) || x_span == 0) x_span <- 1
+  if (!is.finite(y_span) || y_span == 0) y_span <- 1
+
+  curve_end %>%
+    left_join(
+      coverage_estimates %>%
+        transmute(Assemblage, qD_mean = qD, qD_lcl = qD.LCL, qD_ucl = qD.UCL),
+      by = "Assemblage"
+    ) %>%
+    arrange(desc(qD_mean), Assemblage) %>%
+    mutate(
+      rank_id = row_number(),
+      x_point = x_end + x_span * (x_pad_frac + (rank_id - 1) * x_step_frac),
+      y_point = qD_mean,
+      x_label = x_point + x_span * label_gap_frac,
+      y_label = y_point + (rank_id - (n() + 1) / 2) * y_span * y_jitter_frac,
+      label_text = paste0(
+        Assemblage, ": ", sprintf("%.1f", qD_mean),
+        " (", conf_label, " CI ", sprintf("%.1f", qD_lcl), "-", sprintf("%.1f", qD_ucl), ")"
+      )
+    )
+}
+
+cat("Libraries loaded successfully.\n")
+```
+
+---
+
+## Create Output Directory
+
+- Create `Figures_new/` directory if it doesn't exist
+```{r create_figures_dir}
+# NEW base paths
+data_dir <- "C:/Users/dgyga/Desktop/Fabian analysis/Data"
+out_dir  <- "C:/Users/dgyga/Desktop/Fabian analysis"
+
+figures_dir <- file.path(out_dir, "Figures_new")
+
+if (!dir.exists(figures_dir)) {
+  dir.create(figures_dir, recursive = TRUE)
+  cat("Created Figures directory:", figures_dir, "\n")
+} else {
+  cat("Figures directory exists:", figures_dir, "\n")
+}
+```
+
+---
+
+## Load Input Data
+
+- Load combined taxon table, species list, metadata, and marker-specific tables from Script 03
+- Load camera trap data from Excel for accumulation curve comparisons
+- Per-marker tables: drop marker column, sample column becomes first column
+
+## Load Input Data
+```{r load_data}
+# Load derived data files from previous scripts
+combined_taxon_table <- read_tsv(
+  file.path(data_dir, "combined_taxon_table.tsv"),
+  show_col_types = FALSE
+)
+
+combined_species_list <- read_tsv(
+  file.path(data_dir, "combined_species_list.tsv"),
+  show_col_types = FALSE
+)
+
+camera_trap_comparison <- read_tsv(
+  file.path(data_dir, "camera_trap_comparison.tsv"),
+  show_col_types = FALSE
+)
+
+metadata_combined <- read_tsv(
+  file.path(data_dir, "metadata_samples.tsv"),
+  show_col_types = FALSE
+)
+
+# Load marker-specific clean taxon tables for heatmap detail
+taxon_12s_clean <- read_tsv(
+  file.path(data_dir, "12S_taxon_table_clean.tsv"),
+  show_col_types = FALSE
+) %>%
+  dplyr::select(-marker)
+
+taxon_16s_clean <- read_tsv(
+  file.path(data_dir, "16S_taxon_table_clean.tsv"),
+  show_col_types = FALSE
+) %>%
+  dplyr::select(-marker)
+
+# Load camera trap detection data from Excel for accumulation curves
+camera_data_raw <- read_excel(
+  file.path(data_dir, "Supplementary Data 1.xlsx"),
+  sheet = "Camera_detection",
+  col_types = "text"
+)
+
+cat("Input data loaded successfully.\n")
+cat("Combined taxon table dimensions:", nrow(combined_taxon_table), "x", ncol(combined_taxon_table), "\n")
+cat("Species list entries:", nrow(combined_species_list), "\n")
+cat("Camera trap data rows:", nrow(camera_data_raw), "\n")
+```
+
+---
+
+## Canonical Reconciliation Setup
+```{r canonical_reconciliation_setup}
+to_std <- function(x) {
+  x %>%
+    as.character() %>%
+    str_replace_all("\\[local\\]", "") %>%
+    str_replace_all("[()]", "") %>%
+    str_replace_all("[^A-Za-z0-9]+", "_") %>%
+    str_replace_all("_+", "_") %>%
+    str_replace_all("^_|_$", "") %>%
+    na_if("")
+}
+
+allowed_cats <- c(
+  "unambiguous_local",
+  "nonlocal_local_congener_missing",
+  "ambiguous_genus"
+)
+
+drop_species <- to_std(c(
+  "Bos taurus", "Capra hircus", "Canis familiaris", "Cavia porcellus",
+  "Felis catus", "Gallus gallus", "Anas platyrhynchos", "Meleagris gallopavo",
+  "Columba livia", "Equus caballus", "Homo sapiens", "Ovis aries", "Sus scrofa"
+))
+
+meta_lookup <- metadata_combined %>%
+  transmute(
+    base_sample = as.character(sample_id),
+    sample_type = as.character(sample_type),
+    day_meta = suppressWarnings(as.integer(na_if(as.character(day), "NA"))),
+    sampler_meta = suppressWarnings(as.integer(na_if(as.character(sampler_id), "NA")))
+  )
+
+sample_info <- combined_taxon_table %>%
+  transmute(sample_id = as.character(sample_id)) %>%
+  distinct() %>%
+  mutate(
+    primer = case_when(
+      str_starts(sample_id, "12S_") ~ "12S",
+      str_starts(sample_id, "16S_") ~ "16S",
+      TRUE ~ NA_character_
+    ),
+    base_sample = str_remove(sample_id, "^(12S_|16S_)"),
+    sampler = suppressWarnings(as.integer(str_match(base_sample, "^A_(\\d+)_([0-9N]+)$")[, 2])),
+    day = suppressWarnings(as.integer(str_match(base_sample, "^A_(\\d+)_([0-9N]+)$")[, 3]))
+  ) %>%
+  left_join(meta_lookup, by = "base_sample") %>%
+  mutate(
+    sampler = coalesce(sampler_meta, sampler),
+    day = coalesce(day_meta, day)
+  ) %>%
+  filter(!is.na(primer), !is.na(sampler), !is.na(day)) %>%
+  filter(is.na(sample_type) | sample_type == "biological") %>%
+  select(sample_id, base_sample, primer, day, sampler) %>%
+  arrange(day, sampler, primer)
+
+day_levels <- sort(unique(sample_info$day))
+sampler_levels <- sort(unique(sample_info$sampler))
+
+cat("Canonical setup complete.\\n")
+cat("Biological eDNA samples retained:", nrow(sample_info), "\n")
+cat("Day levels:", paste(day_levels, collapse = ", "), "\n")
+cat("Sampler levels:", paste(sampler_levels, collapse = ", "), "\n")
+```
+
+---
+
+## Prepare Data for Figures
+```{r prepare_data}
+# ---------------------------
+# PREP: standardize + apply early removals needed for genus set logic
+# ---------------------------
+tmp_species <- combined_species_list %>%
+  mutate(
+    final_species = to_std(final_species),
+    genus = if ("genus" %in% names(.)) to_std(genus) else NA_character_,
+    order = if ("order" %in% names(.)) to_std(order) else NA_character_,
+    candidate_species = if ("candidate_species" %in% names(.)) candidate_species else NA_character_
+  ) %>%
+  # drop domestics by final_species (species-level assignments)
+  dplyr::filter(!final_species %in% drop_species) %>%
+  # drop if ANY domestic species appears inside candidate_species (robust parsing)
+  mutate(
+    candidate_clean = candidate_species %>%
+      as.character() %>%
+      str_replace_all("\\[local\\]", "") %>%     # remove [local] tags
+      str_replace_all(";", " ") %>%              # treat ';' as separator
+      str_replace_all(",", " ") %>%
+      str_replace_all("\\s+", " ") %>%
+      str_trim() %>%
+      to_std(),                                  # convert spaces -> underscores etc.
+
+    cand_has_domestic = if_else(
+      is.na(candidate_clean) | candidate_clean == "",
+      FALSE,
+      str_detect(
+        candidate_clean,
+        paste0("(^|_)", paste(drop_species, collapse = "|"), "(_|$)")
+      )
+    )
+  ) %>%
+  dplyr::filter(!cand_has_domestic) %>%
+  # keep only the categories we care about (so genus set matches final universe)
+  dplyr::filter(assignment_category %in% allowed_cats)
+
+# Extra safety: remove ambiguous_genus rows for genera that are clearly domestic/commensal in your dataset
+# (this catches cases where candidate_species formatting is odd or incomplete)
+bad_ambiguous_genera <- c("Bos", "Capra", "Canis", "Cavia", "Felis", "Gallus", "Anas", "Meleagris", "Columba", "Homo", "Ovis", "Sus")
+
+tmp_species <- tmp_species %>%
+  dplyr::filter(!(assignment_category == "ambiguous_genus" & genus %in% bad_ambiguous_genera))
+
+# genus list from the two “non-ambiguous” categories (used to remove redundant ambiguous_genus rows)
+other_genus_set <- tmp_species %>%
+  dplyr::filter(assignment_category %in% c("unambiguous_local", "nonlocal_local_congener_missing")) %>%
+  dplyr::filter(!is.na(genus), genus != "") %>%
+  dplyr::distinct(genus) %>%
+  dplyr::pull(genus)
+
+# ---------------------------
+# Canonical species list for plotting (GLOBAL)
+# ---------------------------
+species_for_plot <- tmp_species %>%
+  # ambiguous_genus: keep only if BOTH genus and order are present (non-NA and non-empty)
+  dplyr::filter(
+    assignment_category != "ambiguous_genus" |
+      (
+        !is.na(genus) & genus != "" &
+        !is.na(order) & order != ""
+      )
+  ) %>%
+  # ambiguous_genus: remove if genus already appears in other categories
+  dplyr::filter(!(assignment_category == "ambiguous_genus" & genus %in% other_genus_set)) %>%
+  # keep your original behavior: drop NA class
+  dplyr::filter(!is.na(class)) %>%
+  # Reptilia fix: move Squamata/Crocodylia into Reptilia and write into order if needed
+  mutate(
+    class_original = class,
+    class = case_when(
+      class %in% c("Squamata", "Crocodylia") ~ "Reptilia",
+      TRUE ~ class
+    ),
+    order = case_when(
+      class == "Reptilia" &
+        class_original %in% c("Squamata", "Crocodylia") &
+        (is.na(order) | str_trim(order) == "") ~ class_original,
+      TRUE ~ order
+    )
+  ) %>%
+  dplyr::select(-class_original) %>%
+  mutate(
+    class = if_else(is.na(class), "Unknown", class),
+    order = if_else(is.na(order) | str_trim(order) == "", "Unknown", order)
+  ) %>%
+  dplyr::arrange(class, order, final_species)
+
+# Remove redundant final_species rows (keep one best-supported row per species)
+species_for_plot <- species_for_plot %>%
+  mutate(
+    assignment_rank = case_when(
+      assignment_category == "unambiguous_local" ~ 1L,
+      assignment_category == "nonlocal_local_congener_missing" ~ 2L,
+      assignment_category == "ambiguous_genus" ~ 3L,
+      assignment_category == "unambiguous_nonlocal" ~ 4L,
+      TRUE ~ 99L
+    ),
+    num_samples_num = suppressWarnings(as.numeric(num_samples)),
+    total_reads_num = suppressWarnings(as.numeric(total_reads))
+  ) %>%
+  arrange(
+    final_species,
+    assignment_rank,
+    desc(coalesce(num_samples_num, -Inf)),
+    desc(coalesce(total_reads_num, -Inf)),
+    taxon_id
+  ) %>%
+  group_by(final_species) %>%
+  slice(1) %>%
+  ungroup() %>%
+  dplyr::select(-assignment_rank, -num_samples_num, -total_reads_num)
+
+
+# ---- requested final counts ----
+cat("Species list prepared with", nrow(species_for_plot), "rows.\n")
+cat("Unique taxa (final_species):", dplyr::n_distinct(species_for_plot$final_species), "\n")
+cat("Rows by assignment_category:\n")
+print(species_for_plot %>% dplyr::count(assignment_category), n = Inf)
+
+# Quick check: confirm bad genera are gone from ambiguous_genus
+cat("\nAmbiguous_genus genera remaining (top 30):\n")
+print(
+  species_for_plot %>%
+    dplyr::filter(assignment_category == "ambiguous_genus") %>%
+    dplyr::count(genus, sort = TRUE) %>%
+    head(30),
+  n = Inf
+)
+
+canon_taxa_map <- species_for_plot %>%
+  transmute(
+    taxon_id = as.character(taxon_id),
+    final_species = as.character(final_species),
+    final_species_std = to_std(final_species)
+  ) %>%
+  distinct() %>%
+  filter(!is.na(taxon_id), taxon_id %in% colnames(combined_taxon_table))
+
+canon_taxon_cols <- unique(canon_taxa_map$taxon_id)
+canon_species <- unique(canon_taxa_map$final_species_std)
+
+cat("\nCanonical reconciliation summary:\n")
+cat("Taxon columns retained for eDNA:", length(canon_taxon_cols), "\n")
+cat("Final species labels retained for camera matching:", length(canon_species), "\n")
+cat("Unique species used across all plots (canonical):", length(canon_species), "\n")
+# Detection summaries requested by user:
+# - Unit of detection = species present in a sample (reads > 0)
+# - Negative controls excluded by restricting to sample_info$sample_id (biological samples only)
+detected_species_by_sample <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  select(sample_id, all_of(canon_taxon_cols)) %>%
+  pivot_longer(cols = -sample_id, names_to = "taxon_id", values_to = "reads") %>%
+  mutate(reads = suppressWarnings(as.numeric(reads))) %>%
+  filter(!is.na(reads), reads > 0) %>%
+  left_join(
+    species_for_plot %>% select(taxon_id, final_species, order) %>% distinct(),
+    by = "taxon_id"
+  ) %>%
+  filter(!is.na(final_species), final_species != "") %>%
+  distinct(sample_id, final_species, order)
+
+species_detection_counts <- detected_species_by_sample %>%
+  count(final_species, order, name = "n_detections") %>%
+  arrange(desc(n_detections), final_species)
+
+top10_species_detections <- species_detection_counts %>%
+  slice_head(n = 10)
+
+order_detection_counts <- detected_species_by_sample %>%
+  mutate(order = if_else(is.na(order) | str_trim(order) == "", "Unknown", order)) %>%
+  count(order, name = "total_detections") %>%
+  arrange(desc(total_detections), order)
+
+cat("\nTop 10 species by eDNA detections (biological samples only):\n")
+print(top10_species_detections, n = Inf)
+
+cat("\nOrder-level total eDNA detections (biological samples only):\n")
+print(order_detection_counts, n = Inf)
+if (length(canon_species) != 119) {
+  warning(paste0("Expected 119 unique canonical species, found ", length(canon_species), "."))
+}
+```
+
+---
+
+## Figure 2A: Taxa by Order — Heatmap
+```{r fig_2a_taxa_by_order}
+## Figure 2A: Species by Order — Heatmap (continuous; grouped by class; square tiles; no class text)
+
+# ---- Counts: species per order within each class ----
+order_counts <- species_for_plot %>%
+  filter(class %in% names(class_colors)) %>%
+  group_by(class, order) %>%
+  summarise(n_species = n(), .groups = "drop") %>%
+  rename(ClassName = class, OrderName = order)
+
+# ---- PRINT EXACT DATA USED FOR PLOTTING ----
+cat("\nSpecies/taxa per order (DATA USED IN FIGURE 2A):\n")
+print(order_counts, n = Inf)
+
+cat(
+  "\nTOTAL species/taxa counted (sum of all class-order rows): ",
+  sum(order_counts$n_species, na.rm = TRUE),
+  "\n",
+  sep = ""
+)
+
+cat(
+  "Number of class–order combinations: ",
+  nrow(order_counts),
+  "\n\n",
+  sep = ""
+)
+
+# ---- Class order ----
+class_levels <- c("Amphibia", "Aves", "Mammalia", "Reptilia")
+
+order_counts <- order_counts %>%
+  mutate(ClassName = factor(ClassName, levels = class_levels))
+
+# ---- Order rows grouped by class, within class descending ----
+plot_df <- order_counts %>%
+  arrange(ClassName, desc(n_species), OrderName) %>%
+  mutate(
+    y_id = paste0(as.character(ClassName), "||", OrderName),
+    x = " "
+  )
+
+# Preserve order in plot
+y_levels <- plot_df$y_id
+plot_df <- plot_df %>%
+  mutate(y_id = factor(y_id, levels = rev(y_levels)))
+
+# Axis labels = Order only
+label_map <- setNames(sub("^.*\\|\\|", "", y_levels), y_levels)
+
+# ---- LEGEND: clean aesthetic breaks ----
+max_n <- max(plot_df$n_species, na.rm = TRUE)
+legend_limits <- c(0, max_n)
+legend_breaks <- pretty(plot_df$n_species, n = 6)
+
+# ---- Theme ----
+base_theme <- theme_minimal(base_size = 18) +
+  theme(
+    text = element_text(family = "Arial", face = "bold"),
+    plot.title = element_text(hjust = 0.5, size = 24),
+    panel.grid = element_blank(),
+    axis.text.y = element_text(hjust = 0, size = 15),
+    axis.text.x = element_blank(),
+    axis.ticks = element_blank(),
+    plot.margin = margin(t = 12, r = 38, b = 14, l = 12),
+    legend.title = element_text(size = 13),
+    legend.text  = element_text(size = 12)
+  )
+
+fig_2a <- ggplot(plot_df, aes(x = x, y = y_id, fill = n_species)) +
+  geom_tile(color = "white", linewidth = 0.35) +
+  scale_y_discrete(labels = label_map) +
+  scale_fill_viridis_c(
+    option = "viridis",
+    limits = legend_limits,
+    breaks = legend_breaks
+  ) +
+  labs(
+    title = "Figure 2A: Vertebrate Species by Order",
+    x = NULL, y = NULL,
+    fill = "Number of species"
+  ) +
+  coord_fixed(ratio = 1, clip = "off") +
+  base_theme +
+  theme(
+    legend.position = "bottom",
+    legend.direction = "horizontal"
+  ) +
+  guides(fill = guide_colorbar(
+    title.position = "top",
+    title.hjust = 0.5,
+    frame.colour = "black",
+    frame.linewidth = 0.9,
+    ticks.colour = "black",
+    ticks = TRUE,
+    barwidth  = unit(0.72, "npc"),
+    barheight = unit(0.55, "cm")
+  ))
+
+print(fig_2a)
+
+# ---- Save SVG ----
+n_rows <- nlevels(plot_df$y_id)
+plot_h <- max(7.2, n_rows * 0.32) + 1.3
+plot_w <- 9.0   # extra width prevents legend cutoff
+
+ggsave(
+  plot = fig_2a,
+  filename = file.path(figures_dir, "Figure_2A_taxa_by_order_heatmap.svg"),
+  width = plot_w,
+  height = plot_h,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+cat("Figure 2A taxa plotted:", sum(plot_df$n_species, na.rm = TRUE), "across", n_distinct(plot_df$y_id), "class-order rows.\n")
+cat("Figure 2A heatmap saved.\n")
+```
+
+---
+
+## Figure 2B: Species Accumulation by Sampling Day
+
+- Sample-based rarefaction/extrapolation using iNEXT
+- Compares eDNA and camera trap detection methods
+- X-axis: number of sampling days (1-4)
+- Y-axis: species richness
+- Pooled across all samplers for each day
+- Uses incidence_freq datatype for sample-based analysis
+- Adds endpoint mean values with 95% CIs and right-side labels
+
+```{r fig_2b_accumulation_days}
+# Figure 2B: Species accumulation by sampling day
+# Reconciled to the SAME canonical species universe as all other figures.
+
+# ---------------------------
+# 0) Canonical species set (GLOBAL)
+# ---------------------------
+canon_set_filtered <- canon_species
+
+cat("\n--- Canonical species universe (GLOBAL) ---\n")
+cat("Canonical species count: ", length(canon_set_filtered), "\n\n", sep = "")
+
+# ---------------------------
+# Camera species set for accumulation plots (matches camera_trap_comparison summary)
+camera_species_set <- camera_trap_comparison %>%
+  filter(!is.na(final_species)) %>%
+  mutate(
+    detected_by_camera = detection_method %in% c("Camera only", "Both eDNA and Camera"),
+    Species_std = to_std(final_species)
+  ) %>%
+  filter(detected_by_camera) %>%
+  distinct(Species_std) %>%
+  pull(Species_std)
+
+# 1) Camera trap: long format with day + sampler
+# ---------------------------
+camera_long <- camera_data_raw %>%
+  pivot_longer(cols = -Species, names_to = "day_col", values_to = "detection") %>%
+  filter(!is.na(detection), str_to_upper(str_trim(detection)) %in% c("TRUE", "1", "YES")) %>%
+  mutate(
+    day_num = as.integer(str_extract(day_col, "(?<=Day )\\d+(?=\\.)")),
+    sampler_num = as.integer(str_extract(day_col, "(?<=\\.)\\d+$")),
+    Species_std = to_std(Species),
+    is_sp = str_detect(Species, "\\bsp\\.?\\b")
+  ) %>%
+  filter(!is_sp) %>%                              # strict species only (drop "Genus sp.")
+  filter(Species_std %in% camera_species_set)      # align camera accumulation species with camera summary table
+
+T_cam <- n_distinct(camera_long$day_num)
+
+cam_day_freq_tbl <- camera_long %>%
+  group_by(Species_std) %>%
+  summarise(n_days = n_distinct(day_num), .groups = "drop")
+
+cam_day_input <- c(T_cam, cam_day_freq_tbl$n_days)
+
+# Diagnostics
+cat("--- Camera reconciliation ---\n")
+cat("Camera days (T_cam): ", T_cam, "\n", sep = "")
+cat("Camera species used in accumulation (camera-only universe): ",
+    nrow(cam_day_freq_tbl), "\n\n", sep = "")
+
+# ---------------------------
+# 2) eDNA: keep ONLY species columns that are in canonical set
+# ---------------------------
+taxon_cols_reconciled <- canon_taxon_cols
+
+cat("--- eDNA reconciliation ---\n")
+cat("eDNA columns matching canonical species: ", length(taxon_cols_reconciled), "\n", sep = "")
+
+# Build eDNA day-based incidence frequency:
+edna_day_mat <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  left_join(sample_info, by = "sample_id") %>%
+  group_by(day) %>%
+  summarise(across(all_of(taxon_cols_reconciled), ~ as.integer(sum(.) > 0)), .groups = "drop") %>%
+  dplyr::select(all_of(taxon_cols_reconciled))
+
+T_edna <- nrow(edna_day_mat)
+
+edna_day_freq <- colSums(edna_day_mat)
+edna_day_freq <- edna_day_freq[edna_day_freq > 0]
+
+edna_day_input <- c(T_edna, unname(edna_day_freq))
+
+cat("--- Final incidence inputs ---\n")
+cat("eDNA day-based: T =", T_edna, ", species detected =", length(edna_day_freq), "\n")
+cat("Camera day-based: T =", T_cam, ", species detected =", nrow(cam_day_freq_tbl), "\n\n")
+
+# ---------------------------
+# 3) PRINT THE NUMBERS USED
+# ---------------------------
+cat("eDNA day-detection frequencies (DATA USED FOR FIG 2B):\n")
+print(sort(edna_day_freq, decreasing = TRUE))
+
+cat("\nTOTAL eDNA species included: ",
+    length(edna_day_freq), "\n", sep = "")
+
+cat("\nCamera species day-detection frequencies (DATA USED FOR FIG 2B):\n")
+print(cam_day_freq_tbl %>% arrange(desc(n_days)), n = Inf)
+
+cat("\nTOTAL camera species included: ", nrow(cam_day_freq_tbl), "\n\n", sep = "")
+
+# ---------------------------
+# 4) iNEXT + plotting
+# ---------------------------
+day_inext_input <- list(eDNA = edna_day_input, Camera = cam_day_input)
+
+day_cov98 <- get_coverage_richness(day_inext_input, target_coverage = 0.98, conf_level = 0.95)
+
+day_inext <- iNEXT(
+  day_inext_input,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+day_cov98_labels <- make_coverage_labels_at_curve_end(day_inext, day_cov98, conf_label = "95%")
+
+# ---- Larger text control ----
+base_size <- 18
+
+fig_2b <- ggiNEXT(day_inext, type = 1) +
+  geom_segment(
+    data = day_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.35,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = day_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.45,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = day_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.3,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = day_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 4.2,   # bigger label text inside figure
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.55))) +
+  labs(
+    title = "Figure 2B: Species Accumulation by Sampling Day",
+    x = "Number of sampling days",
+    y = "Species richness"
+  ) +
+  theme_classic(base_size = base_size) +
+  theme(
+    legend.position = "top",
+    plot.title = element_text(size = base_size * 1.1, face = "bold", hjust = 0),
+    axis.title.x = element_text(size = base_size),
+    axis.title.y = element_text(size = base_size),
+    axis.text.x  = element_text(size = base_size * 0.9),
+    axis.text.y  = element_text(size = base_size * 0.9)
+  )
+
+print(fig_2b)
+
+# ---------------------------
+# 5) Save figure (SVG + PNG)
+# ---------------------------
+ggsave(
+  plot = fig_2b,
+  filename = file.path(figures_dir, "Figure_2B_accumulation_days.svg"),
+  width = 8, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2b,
+  filename = file.path(figures_dir, "Figure_2B_accumulation_days.png"),
+  width = 8, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Figure 2B taxa plotted: eDNA =", length(edna_day_freq), ", camera =", nrow(cam_day_freq_tbl), "\n")
+cat("Figure 2B saved (SVG + PNG).\n")
+
+edna_day_mat %>%
+  mutate(day = row_number()) %>%
+  pivot_longer(-day, names_to = "species", values_to = "present") %>%
+  group_by(day, species) %>%
+  summarise(present = max(present), .groups="drop") %>%
+  group_by(day) %>%
+  summarise(cumulative_species = sum(colSums(edna_day_mat[1:day, ]) > 0)) %>%
+  print()
+```
+
+---
+
+## Figure 2C: Species Accumulation by Sampler
+
+- Sample-based rarefaction/extrapolation using iNEXT
+- Compares eDNA and camera trap detection methods
+- X-axis: number of samplers (1-6)
+- Y-axis: species richness
+- Pooled across all days for each sampler
+- Uses incidence_freq datatype for sample-based analysis
+- Adds endpoint mean values with 95% CIs and right-side labels
+
+```{r fig_2c_accumulation_samplers}
+
+cat("Figure 2C saved (sample-based accumulation over samplers).\n")# ---------------------------
+# Figure 2C: Species Accumulation by Sampler
+# Uses SAME canonical reconciliation as Figure 2B so numbers coincide.
+# Saves SVG + PNG and increases axis/figure text.
+# ---------------------------
+
+# IMPORTANT: This script assumes you've already created:
+# - canon_set_filtered
+# - taxon_cols_reconciled
+# - camera_long (with Species_std, sampler_num, day_num, etc.) from Script 1
+# If you run this standalone, run Script 1 above first (or copy those blocks here).
+
+# ---- Larger text control (match Figure 2B) ----
+base_size <- 18
+
+# ---------------------------
+# 1) eDNA sampler-based incidence frequency (reconciled columns)
+# ---------------------------
+edna_sampler_mat <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  left_join(sample_info, by = "sample_id") %>%
+  group_by(sampler) %>%
+  summarise(across(all_of(taxon_cols_reconciled), ~ as.integer(sum(.) > 0)), .groups = "drop") %>%
+  dplyr::select(all_of(taxon_cols_reconciled))
+
+T_edna_sampler <- nrow(edna_sampler_mat)  # should be 6 if you have 6 samplers
+
+edna_sampler_freq <- colSums(edna_sampler_mat)
+edna_sampler_freq <- edna_sampler_freq[edna_sampler_freq > 0]
+edna_sampler_input <- c(T_edna_sampler, unname(edna_sampler_freq))
+
+# ---------------------------
+# 2) Camera sampler-based incidence frequency (reconciled species)
+#    Use Species_std to match canonical universe used in Figure 2B.
+# ---------------------------
+cam_sampler_freq_tbl <- camera_long %>%
+  group_by(Species_std) %>%
+  summarise(n_samplers = n_distinct(sampler_num), .groups = "drop")
+
+T_cam_sampler <- n_distinct(camera_long$sampler_num)  # should be 6 if you have 6 samplers
+
+cam_sampler_input <- c(T_cam_sampler, cam_sampler_freq_tbl$n_samplers)
+
+cat("eDNA sampler-based: T=", T_edna_sampler, ", species detected =", length(edna_sampler_freq), "\n", sep = "")
+cat("Camera sampler-based: T=", T_cam_sampler, ", species detected =", nrow(cam_sampler_freq_tbl), "\n", sep = "")
+
+# ---------------------------
+# 3) Inputs and SC=0.98 richness estimates
+# ---------------------------
+sampler_inext_input <- list(eDNA = edna_sampler_input, Camera = cam_sampler_input)
+sampler_cov98 <- get_coverage_richness(sampler_inext_input, target_coverage = 0.98, conf_level = 0.95)
+
+# Run iNEXT for sampler-based rarefaction/extrapolation
+sampler_inext <- iNEXT(
+  sampler_inext_input,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+sampler_cov98_labels <- make_coverage_labels_at_curve_end(
+  sampler_inext,
+  sampler_cov98,
+  conf_label = "95%"
+)
+
+# ---------------------------
+# 4) Plot using ggiNEXT (larger text + larger in-figure labels)
+# ---------------------------
+fig_2c <- ggiNEXT(sampler_inext, type = 1) +
+  geom_segment(
+    data = sampler_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.35,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = sampler_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.45,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = sampler_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.3,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = sampler_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 4.2,   # bigger label text inside figure
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.55))) +
+  labs(
+    title = "Figure 2C: Species Accumulation by Sampler",
+    x = "Number of samplers",
+    y = "Species richness"
+  ) +
+  theme_classic(base_size = base_size) +
+  theme(
+    legend.position = "top",
+    plot.title = element_text(size = base_size * 1.1, face = "bold", hjust = 0),
+    axis.title.x = element_text(size = base_size),
+    axis.title.y = element_text(size = base_size),
+    axis.text.x  = element_text(size = base_size * 0.9),
+    axis.text.y  = element_text(size = base_size * 0.9)
+  )
+
+print(fig_2c)
+
+# ---------------------------
+# 5) Save figure (SVG + PNG)  [NOT PDF]
+# ---------------------------
+ggsave(
+  plot = fig_2c,
+  filename = file.path(figures_dir, "Figure_2C_accumulation_samplers.svg"),
+  width = 8, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2c,
+  filename = file.path(figures_dir, "Figure_2C_accumulation_samplers.png"),
+  width = 8, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Figure 2C taxa plotted: eDNA =", length(edna_sampler_freq), ", camera =", nrow(cam_sampler_freq_tbl), "\n")
+cat("Figure 2C saved (SVG + PNG).\n")
+
+
+edna_sampler_mat %>%
+  mutate(sampler = row_number()) %>%
+  group_by(sampler) %>%
+  summarise(cumulative_species =
+              sum(colSums(edna_sampler_mat[1:sampler, ]) > 0)) %>%
+  print()
+```
+
+---
+
+## Supplementary Figure 2B: Per-Sampler Day Accumulation Curves
+
+- Unpooled accumulation curves showing individual sampler trajectories
+- Six curves, one per sampler, each with T=4 sampling days
+- Useful for assessing sampler-specific discovery patterns
+- Adds endpoint mean values with 95% CIs and right-side labels
+
+```{r fig_2b_supp_unpooled}
+# ---------------------------
+# Supplementary Figure 2B: Species Accumulation by Sampler (Per-Sampler Days)
+# Consistent inputs with main figures:
+#   - uses taxon_cols_reconciled (canonical species universe)
+#   - uses sample_info$sample_id filter
+# Saves SVG + PNG
+# ---------------------------
+
+# Build per-sampler iNEXT inputs
+inext_per_sampler_day <- list()
+
+for (s in sort(unique(sample_info$sampler))) {
+  sampler_samples <- sample_info %>%
+    filter(sampler == s) %>%
+    pull(sample_id)
+
+  # Use reconciled canonical species columns (same as main figures)
+  s_data <- combined_taxon_table %>%
+    filter(sample_id %in% sampler_samples) %>%
+    dplyr::select(all_of(taxon_cols_reconciled)) %>%   # <-- changed from taxon_cols
+    as.matrix()
+
+  freq <- colSums(s_data > 0)
+  freq <- freq[freq > 0]
+
+  # T = number of samples for that sampler (same logic as your original)
+  inext_per_sampler_day[[paste0("Sampler_", s)]] <- c(length(sampler_samples), freq)
+}
+
+# Run iNEXT for per-sampler curves
+sampler_day_inext <- iNEXT(
+  inext_per_sampler_day,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+sampler_day_cov98 <- get_coverage_richness(
+  inext_per_sampler_day,
+  target_coverage = 0.98,
+  conf_level = 0.95
+)
+
+sampler_day_cov98_labels <- make_coverage_labels_at_curve_end(
+  sampler_day_inext,
+  sampler_day_cov98,
+  conf_label = "95%"
+)
+
+# Plot using ggiNEXT
+fig_2b_supp <- ggiNEXT(sampler_day_inext, type = 1) +
+  geom_segment(
+    data = sampler_day_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.30,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = sampler_day_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.40,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = sampler_day_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.0,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = sampler_day_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 2.5,
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.60))) +
+  labs(
+    title = "Supplementary Figure 2B: Species Accumulation by Sampler (Per-Sampler Days)",
+    x = "Number of sampling days",
+    y = "Species richness"
+  ) +
+  theme(
+    legend.position = "right",
+    legend.title = element_blank(),
+    plot.title = element_text(size = 12, face = "bold", hjust = 0)
+  )
+
+print(fig_2b_supp)
+
+# Save figure (SVG + PNG)
+ggsave(
+  plot = fig_2b_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2B_per_sampler_days.svg"),
+  width = 9, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2b_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2B_per_sampler_days.png"),
+  width = 9, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Supplementary Figure 2B taxa plotted across assemblages:", sum(sapply(inext_per_sampler_day, function(x) length(x) - 1L)), "\n")
+cat("Supplementary Figure 2B saved (per-sampler day accumulation; SVG + PNG).\n")
+```
+
+---
+
+## Supplementary Figure 2C: Per-Day Sampler Accumulation Curves
+
+- Unpooled accumulation curves showing individual day trajectories
+- Four curves, one per day, each with T=6 samplers
+- Useful for assessing temporal variation in discovery patterns
+- Adds endpoint mean values with 95% CIs and right-side labels
+
+```{r fig_2c_supp_unpooled}
+# Figure 2C: Species Accumulation by Sampler
+# Uses SAME canonical reconciliation as Figure 2B so numbers coincide.
+# Saves SVG + PNG and increases axis/figure text.
+
+# ---- Larger text control (match Figure 2B) ----
+base_size <- 18
+
+# Use canonical columns from the shared universe
+taxon_cols_reconciled <- canon_taxon_cols
+
+# ---------------------------
+# 1) eDNA sampler-based incidence frequency (reconciled columns)
+# ---------------------------
+edna_sampler_mat <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  left_join(sample_info, by = "sample_id") %>%
+  group_by(sampler) %>%
+  summarise(across(all_of(taxon_cols_reconciled), ~ as.integer(sum(.) > 0)), .groups = "drop") %>%
+  dplyr::select(all_of(taxon_cols_reconciled))
+
+T_edna_sampler <- nrow(edna_sampler_mat)  # should be 6 if you have 6 samplers
+
+edna_sampler_freq <- colSums(edna_sampler_mat)
+edna_sampler_freq <- edna_sampler_freq[edna_sampler_freq > 0]
+edna_sampler_input <- c(T_edna_sampler, unname(edna_sampler_freq))
+
+# ---------------------------
+# 2) Camera sampler-based incidence frequency (reconciled species)
+# ---------------------------
+cam_sampler_freq_tbl <- camera_long %>%
+  group_by(Species_std) %>%
+  summarise(n_samplers = n_distinct(sampler_num), .groups = "drop")
+
+T_cam_sampler <- n_distinct(camera_long$sampler_num)  # should be 6 if you have 6 samplers
+
+cam_sampler_input <- c(T_cam_sampler, cam_sampler_freq_tbl$n_samplers)
+
+cat("eDNA sampler-based: T=", T_edna_sampler, ", species detected =", length(edna_sampler_freq), "\n", sep = "")
+cat("Camera sampler-based: T=", T_cam_sampler, ", species detected =", nrow(cam_sampler_freq_tbl), "\n", sep = "")
+
+# ---------------------------
+# 3) Inputs and SC=0.98 richness estimates
+# ---------------------------
+sampler_inext_input <- list(eDNA = edna_sampler_input, Camera = cam_sampler_input)
+sampler_cov98 <- get_coverage_richness(sampler_inext_input, target_coverage = 0.98, conf_level = 0.95)
+
+# Run iNEXT for sampler-based rarefaction/extrapolation
+sampler_inext <- iNEXT(
+  sampler_inext_input,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+sampler_cov98_labels <- make_coverage_labels_at_curve_end(
+  sampler_inext,
+  sampler_cov98,
+  conf_label = "95%"
+)
+
+# ---------------------------
+# 4) Plot using ggiNEXT (larger text + larger in-figure labels)
+# ---------------------------
+fig_2c <- ggiNEXT(sampler_inext, type = 1) +
+  geom_segment(
+    data = sampler_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.35,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = sampler_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.45,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = sampler_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.3,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = sampler_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 4.2,   # bigger label text inside figure
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.55))) +
+  labs(
+    title = "Figure 2C: Species Accumulation by Sampler",
+    x = "Number of samplers",
+    y = "Species richness"
+  ) +
+  theme_classic(base_size = base_size) +
+  theme(
+    legend.position = "top",
+    plot.title = element_text(size = base_size * 1.1, face = "bold", hjust = 0),
+    axis.title.x = element_text(size = base_size),
+    axis.title.y = element_text(size = base_size),
+    axis.text.x  = element_text(size = base_size * 0.9),
+    axis.text.y  = element_text(size = base_size * 0.9)
+  )
+
+print(fig_2c)
+
+# ---------------------------
+# 5) Save figure (SVG + PNG)  [NOT PDF]
+# ---------------------------
+ggsave(
+  plot = fig_2c,
+  filename = file.path(figures_dir, "Figure_2C_accumulation_samplers.svg"),
+  width = 8, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2c,
+  filename = file.path(figures_dir, "Figure_2C_accumulation_samplers.png"),
+  width = 8, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Figure 2C taxa plotted: eDNA =", length(edna_sampler_freq), ", camera =", nrow(cam_sampler_freq_tbl), "\n")
+cat("Figure 2C saved (SVG + PNG).\n")
+
+edna_sampler_mat %>%
+  mutate(sampler = row_number()) %>%
+  group_by(sampler) %>%
+  summarise(cumulative_species =
+              sum(colSums(edna_sampler_mat[1:sampler, ]) > 0)) %>%
+  print()
+  
+  # Supplementary Figure 2B: Species Accumulation by Sampler (Per-Sampler Days)
+# Consistent inputs with main figures:
+#   - uses canon_taxon_cols (canonical species universe)
+#   - uses sample_info$sample_id filter
+# Saves SVG + PNG
+
+taxon_cols_reconciled <- canon_taxon_cols
+
+# Build per-sampler iNEXT inputs
+inext_per_sampler_day <- list()
+
+for (s in sort(unique(sample_info$sampler))) {
+  sampler_samples <- sample_info %>%
+    filter(sampler == s) %>%
+    pull(sample_id)
+
+  # Use reconciled canonical species columns (same as main figures)
+  s_data <- combined_taxon_table %>%
+    filter(sample_id %in% sampler_samples) %>%
+    dplyr::select(all_of(taxon_cols_reconciled)) %>%
+    as.matrix()
+
+  freq <- colSums(s_data > 0)
+  freq <- freq[freq > 0]
+
+  # T = number of samples for that sampler
+  inext_per_sampler_day[[paste0("Sampler_", s)]] <- c(length(sampler_samples), freq)
+}
+
+# Run iNEXT for per-sampler curves
+sampler_day_inext <- iNEXT(
+  inext_per_sampler_day,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+sampler_day_cov98 <- get_coverage_richness(
+  inext_per_sampler_day,
+  target_coverage = 0.98,
+  conf_level = 0.95
+)
+
+sampler_day_cov98_labels <- make_coverage_labels_at_curve_end(
+  sampler_day_inext,
+  sampler_day_cov98,
+  conf_label = "95%"
+)
+
+# Plot using ggiNEXT
+fig_2b_supp <- ggiNEXT(sampler_day_inext, type = 1) +
+  geom_segment(
+    data = sampler_day_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.30,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = sampler_day_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.40,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = sampler_day_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.0,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = sampler_day_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 2.5,
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.60))) +
+  labs(
+    title = "Supplementary Figure 2B: Species Accumulation by Sampler (Per-Sampler Days)",
+    x = "Number of sampling days",
+    y = "Species richness"
+  ) +
+  theme(
+    legend.position = "right",
+    legend.title = element_blank(),
+    plot.title = element_text(size = 12, face = "bold", hjust = 0)
+  )
+
+print(fig_2b_supp)
+
+# Save figure (SVG + PNG)
+ggsave(
+  plot = fig_2b_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2B_per_sampler_days.svg"),
+  width = 9, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2b_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2B_per_sampler_days.png"),
+  width = 9, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Supplementary Figure 2B taxa plotted across assemblages:", sum(sapply(inext_per_sampler_day, function(x) length(x) - 1L)), "\n")
+cat("Supplementary Figure 2B saved (per-sampler day accumulation; SVG + PNG).\n")
+
+# Supplementary Figure 2C: Species Accumulation by Day (Per-Day Samplers)
+# Consistent inputs with main figures:
+#   - uses canon_taxon_cols (canonical species universe)
+# Saves SVG + PNG
+
+taxon_cols_reconciled <- canon_taxon_cols
+
+# Build per-day iNEXT inputs
+inext_per_day_sampler <- list()
+
+for (d in sort(unique(sample_info$day))) {
+  day_samples <- sample_info %>% filter(day == d) %>% pull(sample_id)
+
+  # Use reconciled canonical species columns (same as main figures)
+  d_data <- combined_taxon_table %>%
+    filter(sample_id %in% day_samples) %>%
+    dplyr::select(all_of(taxon_cols_reconciled)) %>%
+    as.matrix()
+
+  freq <- colSums(d_data > 0)
+  freq <- freq[freq > 0]
+  inext_per_day_sampler[[paste0("Day_", d)]] <- c(length(day_samples), freq)
+}
+
+# Run iNEXT for per-day curves
+day_sampler_inext <- iNEXT(
+  inext_per_day_sampler,
+  datatype = "incidence_freq",
+  q = 0,
+  conf = 0.95
+)
+
+day_sampler_cov98 <- get_coverage_richness(
+  inext_per_day_sampler,
+  target_coverage = 0.98,
+  conf_level = 0.95
+)
+
+day_sampler_cov98_labels <- make_coverage_labels_at_curve_end(
+  day_sampler_inext,
+  day_sampler_cov98,
+  conf_label = "95%"
+)
+
+# Plot using ggiNEXT
+fig_2c_supp <- ggiNEXT(day_sampler_inext, type = 1) +
+  geom_segment(
+    data = day_sampler_cov98_labels,
+    aes(x = x_end, xend = x_point, y = y_end, yend = y_point, color = Assemblage),
+    linewidth = 0.30,
+    linetype = "dashed",
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = day_sampler_cov98_labels,
+    aes(x = x_point, ymin = qD_lcl, ymax = qD_ucl, color = Assemblage),
+    width = 0.05,
+    linewidth = 0.40,
+    inherit.aes = FALSE
+  ) +
+  geom_point(
+    data = day_sampler_cov98_labels,
+    aes(x = x_point, y = y_point, color = Assemblage),
+    size = 2.0,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = day_sampler_cov98_labels,
+    aes(x = x_label, y = y_label, color = Assemblage, label = label_text),
+    size = 2.5,
+    hjust = 0,
+    show.legend = FALSE,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.60))) +
+  labs(
+    title = "Supplementary Figure 2C: Species Accumulation by Day (Per-Day Samplers)",
+    x = "Number of samplers",
+    y = "Species richness"
+  ) +
+  theme(
+    legend.position = "right",
+    legend.title = element_blank(),
+    plot.title = element_text(size = 12, face = "bold", hjust = 0)
+  )
+
+print(fig_2c_supp)
+
+# Save figure (SVG + PNG)
+ggsave(
+  plot = fig_2c_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2C_per_day_samplers.svg"),
+  width = 9, height = 5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2c_supp,
+  filename = file.path(figures_dir, "Supplementary_Figure_2C_per_day_samplers.png"),
+  width = 9, height = 5,
+  dpi = 300, device = "png",
+  bg = "white"
+)
+
+cat("Supplementary Figure 2C taxa plotted: eDNA =", length(edna_sampler_freq), ", camera =", nrow(cam_sampler_freq_tbl), "\n")
+cat("Supplementary Figure 2C saved (per-day sampler accumulation; SVG + PNG).\n")
+```
+
+---
+
+## Figure 2D: Species Detection Frequency by Class
+
+- Stacked bar chart showing detection frequency distribution per vertebrate class
+- X-axis: vertebrate class
+- Y-axis: number of taxa per detection frequency bin
+- Bins: 1 sample, 2-5 samples, 6-10 samples, 11-20 samples, >20 samples
+- Colored by detection frequency
+
+```{r fig_2d_class_detection}
+
+# Figure 2D: Detection frequency by class (STACKED VERTICAL bars, binned)
+
+# ---------------------------
+# 1) Rename classes for plotting
+# ---------------------------
+species_for_plot_mod <- species_for_plot %>%
+  mutate(
+    class = case_when(
+      class == "Aves" ~ "Birds",
+      class == "Mammalia" ~ "Mammals",
+      TRUE ~ class
+    )
+  )
+
+# ---------------------------
+# 2) Detection bins (extended)
+# ---------------------------
+detection_bins <- species_for_plot_mod %>%
+  mutate(
+    detection_bin = case_when(
+      num_samples == 1 ~ "1 sample",
+      num_samples <= 5 ~ "2-5 samples",
+      num_samples <= 10 ~ "6-10 samples",
+      num_samples <= 20 ~ "11-20 samples",
+      num_samples <= 30 ~ "21-30 samples",
+      num_samples <= 40 ~ "31-40 samples",
+      TRUE ~ ">40 samples"
+    ),
+    detection_bin = factor(
+      detection_bin,
+      levels = c(
+        "1 sample",
+        "2-5 samples",
+        "6-10 samples",
+        "11-20 samples",
+        "21-30 samples",
+        "31-40 samples",
+        ">40 samples"
+      )
+    )
+  ) %>%
+  group_by(class, detection_bin) %>%
+  summarise(n_taxa = n(), .groups = "drop")
+
+# FIGURE 2D — CLASS STACKED BARPLOT (VERTICAL, TALL)
+fig_2d <- ggplot(
+  detection_bins,
+  aes(x = reorder(class, -n_taxa, FUN = sum), y = n_taxa, fill = detection_bin)
+) +
+  geom_col(position = "stack", color = "black", linewidth = 0.25) +
+  scale_fill_brewer(palette = "YlOrRd", name = "Detection frequency") +
+  labs(
+    title = "Figure 2D: Species Detection Frequency by Class",
+    x = "Vertebrate Class",
+    y = "Number of Taxa"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(size = 12, face = "bold", hjust = 0),
+
+    axis.text.x = element_text(size = 10.5, face = "bold", angle = 30, hjust = 1),
+    axis.text.y = element_text(size = 10),
+
+    legend.position = "top",
+    legend.direction = "horizontal",
+    legend.box = "vertical",
+    legend.justification = "left",
+
+    legend.title = element_text(size = 12, face = "bold"),
+    legend.text  = element_text(size = 11),
+
+    legend.key.size = unit(0.65, "lines"),
+    legend.spacing.x = unit(0.6, "lines"),
+    legend.margin = margin(4, 4, 4, 4),
+
+    plot.margin = margin(t = 28, r = 18, b = 10, l = 10)
+  ) +
+  guides(
+    fill = guide_legend(
+      title.position = "top",
+      nrow = 3,
+      byrow = TRUE
+    )
+  )
+
+print(fig_2d)
+
+# Save Figure 2D (Tall panel)
+ggsave(
+  plot = fig_2d,
+  filename = file.path(figures_dir, "Figure_2D_detection_frequency_by_class.svg"),
+  width = 4.8, height = 8.4,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2d,
+  filename = file.path(figures_dir, "Figure_2D_detection_frequency_by_class.png"),
+  width = 4.8, height = 8.4,
+  dpi = 600,
+  device = "png",
+  bg = "white"
+)
+
+# COMBINED PLOT — OVERALL DETECTION FREQUENCY (NO BINNING)
+fig_2d_combined <- ggplot(
+  species_for_plot_mod,
+  aes(x = num_samples)
+) +
+  geom_histogram(
+    binwidth = 1,
+    fill = "#08306B",
+    color = "black",
+    linewidth = 0.25
+  ) +
+  labs(
+    title = "Overall Species Detection Frequency",
+    x = "Number of Samples Detected",
+    y = "Number of Taxa"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(size = 12, face = "bold", hjust = 0),
+    axis.text = element_text(size = 10),
+    plot.margin = margin(t = 10, r = 10, b = 10, l = 10)
+  )
+
+print(fig_2d_combined)
+
+# Save combined plot (Wide)
+ggsave(
+  plot = fig_2d_combined,
+  filename = file.path(figures_dir, "Figure_2D_detection_frequency_overall.svg"),
+  width = 8.6, height = 4.6,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = fig_2d_combined,
+  filename = file.path(figures_dir, "Figure_2D_detection_frequency_overall.png"),
+  width = 8.6, height = 4.6,
+  dpi = 600,
+  device = "png",
+  bg = "white"
+)
+
+cat("Figure 2D taxa plotted:", n_distinct(species_for_plot_mod$final_species), "\n")
+cat("Saved Figure 2D (legend improved) and overall histogram.\n")
+```
+
+---
+
+## Figure 3: Species × Sample Heatmap (Main Figure)
+
+- Day-level prevalence heatmap for taxa with ≥5 detections
+- Fill shows prevalence per day as number of positive samplers (`n/6`)
+- Species on y-axis, class/order facets on the left
+- Day facets on top; prevalence category on x-axis
+
+```{r fig_3_heatmap_main, eval=TRUE}
+# FULL SCRIPT (Manuscript-page ready heatmap)
+# Uses species_for_plot (canonical) so the species universe matches Figures 2A–D.
+
+library(ggh4x)
+
+# ---------------------------
+# 1) Species metadata from species_for_plot (CANONICAL)
+# ---------------------------
+species_meta <- species_for_plot %>%
+  mutate(
+    display_species = case_when(
+      assignment_category == "nonlocal_local_congener_missing" ~
+        paste0(str_extract(final_species, "^[^_]+"), " sp."),
+      TRUE ~ str_replace_all(final_species, "_", " ")
+    )
+  ) %>%
+  transmute(
+    taxon_id = as.character(taxon_id),
+    final_species   = as.character(final_species),
+    display_species = as.character(display_species),
+    family = as.character(family),
+    order  = as.character(order),
+    class  = as.character(class),
+    assignment_category = as.character(assignment_category)
+  ) %>%
+  filter(!is.na(final_species), final_species != "") %>%
+  distinct()
+
+# Species columns present in combined_taxon_table (restricted to canonical)
+species_cols <- intersect(colnames(combined_taxon_table), unique(species_meta$taxon_id))
+
+# ---------------------------
+# 2) Map eDNA sample_id -> base_sample + day/sampler + primer
+# ---------------------------
+sample_map <- sample_info %>%
+  transmute(
+    sample_id = as.character(sample_id),
+    day = as.integer(day),
+    sampler = as.integer(sampler),
+    base_sample = str_replace(sample_id, "^(12S_|16S_)", ""),
+    primer = case_when(
+      str_starts(sample_id, "12S_") ~ "12S",
+      str_starts(sample_id, "16S_") ~ "16S",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(primer))
+
+base_samples <- sample_map %>%
+  distinct(base_sample, day, sampler) %>%
+  arrange(day, sampler, base_sample)
+
+# ---------------------------
+# 3) eDNA detections (>0 reads): species x base_sample -> code {0,1,2}
+# ---------------------------
+edna_long <- combined_taxon_table %>%
+  select(sample_id, all_of(species_cols)) %>%
+  pivot_longer(
+    cols = -sample_id,
+    names_to = "taxon_id",
+    values_to = "reads"
+  ) %>%
+  filter(!is.na(reads), reads > 0) %>%
+  mutate(sample_id = as.character(sample_id)) %>%
+  inner_join(species_meta %>% select(taxon_id, final_species), by = "taxon_id") %>%
+  inner_join(sample_map %>% select(sample_id, base_sample, primer), by = "sample_id") %>%
+  distinct(final_species, base_sample, primer)
+
+edna_code <- edna_long %>%
+  mutate(flag = 1L) %>%
+  pivot_wider(
+    names_from = primer,
+    values_from = flag,
+    values_fill = 0
+  ) %>%
+  mutate(
+    code = case_when(
+      `12S` == 1 & `16S` == 0 ~ 0L,
+      `12S` == 0 & `16S` == 1 ~ 1L,
+      `12S` == 1 & `16S` == 1 ~ 2L,
+      TRUE ~ NA_integer_
+    )
+  ) %>%
+  select(final_species, base_sample, code)
+
+# ---------------------------
+# 4) Camera detections: TRUE/FALSE per (species, day, sampler)
+# ---------------------------
+camera_long_hm <- camera_data_raw %>%
+  pivot_longer(cols = -Species, names_to = "day_col", values_to = "detection") %>%
+  filter(!is.na(detection), str_to_upper(str_trim(detection)) %in% c("TRUE", "1", "YES")) %>%
+  mutate(
+    day_num = as.integer(str_extract(day_col, "(?<=Day )\\d+(?=\\.)")),
+    sampler_num = as.integer(str_extract(day_col, "(?<=\\.)\\d+$")),
+    final_species = to_std(Species),
+    is_sp = str_detect(Species, "\\bsp\\.?\\b")
+  ) %>%
+  filter(!is_sp) %>%
+  filter(final_species %in% species_meta$final_species)
+
+camera_presence <- camera_long_hm %>%
+  distinct(final_species, day = day_num, sampler = sampler_num) %>%
+  mutate(camera_detected = TRUE)
+
+# ---------------------------
+# 5) Build FULL grid: species x base_samples + code + camera
+# ---------------------------
+plot_grid <- tidyr::crossing(species_meta, base_samples) %>%
+  left_join(edna_code, by = c("final_species", "base_sample")) %>%
+  left_join(camera_presence, by = c("final_species", "day", "sampler")) %>%
+  mutate(
+    camera_detected = ifelse(is.na(camera_detected), FALSE, camera_detected),
+    symbol = case_when(
+      is.na(code) ~ "",
+      code == 0 ~ "●",
+      code == 1 ~ "▲",
+      code == 2 ~ "◆",   # BOTH markers = diamond
+      TRUE ~ ""
+    )
+  )
+
+# ---------------------------
+# 6) Save CSV only
+# ---------------------------
+species_primer_table <- plot_grid %>%
+  distinct(final_species, family, order, class, base_sample, code) %>%
+  pivot_wider(
+    names_from = base_sample,
+    values_from = code
+  ) %>%
+  arrange(class, order, family, final_species) %>%
+  mutate(
+    across(
+      -c(final_species, family, order, class),
+      ~ ifelse(is.na(.), "", as.character(.))
+    )
+  )
+
+write.csv(
+  species_primer_table,
+  file = file.path(data_dir, "species_primer_detection_by_sample.csv"),
+  row.names = FALSE,
+  na = ""
+)
+
+cat("Saved table: species_primer_detection_by_sample.csv\n")
+
+# ---------------------------
+# 7) Heatmap (manuscript-page ready: taller than wide, no legend)
+# ---------------------------
+
+# Row order
+species_order <- species_meta %>%
+  arrange(class, order, family, display_species) %>%
+  pull(display_species)
+
+# Column order and S1..S6 labels
+base_samples_ordered <- base_samples %>%
+  arrange(day, sampler, base_sample) %>%
+  mutate(
+    sample_short = paste0("S", sampler),
+    col_index = row_number()
+  )
+
+sample_order <- base_samples_ordered$base_sample
+
+# Separator lines after each S6
+separator_positions <- base_samples_ordered %>%
+  filter(sample_short == "S6") %>%
+  transmute(xintercept = col_index + 0.5)
+
+plot_grid_plot <- plot_grid %>%
+  mutate(
+    display_species = factor(display_species, levels = rev(unique(species_order))),
+    base_sample     = factor(base_sample, levels = sample_order)
+  )
+
+heatmap_plot <- ggplot(plot_grid_plot, aes(x = base_sample, y = display_species)) +
+  geom_tile(
+    aes(fill = camera_detected),
+    color = "grey88",
+    linewidth = 0.2
+  ) +
+  geom_vline(
+    data = separator_positions,
+    aes(xintercept = xintercept),
+    linewidth = 0.8,
+    color = "grey40"
+  ) +
+  scale_fill_manual(
+    values = c(`TRUE` = "#CFE8FF", `FALSE` = "white"),
+    guide = "none"   # remove legend
+  ) +
+  geom_text(
+    aes(label = symbol),
+    size = 2.6,
+    lineheight = 0.8,
+    color = "black",
+    fontface = "bold"
+  ) +
+  coord_cartesian(clip = "on") +
+  scale_x_discrete(
+    labels = setNames(base_samples_ordered$sample_short, base_samples_ordered$base_sample)
+  ) +
+  labs(
+    x = "Sampler within day (S1–S6 repeated)",
+    y = "Species"
+  ) +
+  theme_classic(base_size = 11) +
+  theme(
+    plot.title = element_blank(),
+    axis.text.y = element_text(
+      size = 7.6,
+      hjust = 0,
+      face = "bold.italic",
+      lineheight = 0.9
+    ),
+    axis.text.x = element_text(
+      size = 6.5,
+      face = "bold",
+      angle = 0
+    ),
+    axis.title.x = element_text(size = 9),
+    axis.title.y = element_text(size = 9),
+    plot.margin = margin(t = 6, r = 6, b = 6, l = 16)
+  )
+
+print(heatmap_plot)
+
+# SAVE: Manuscript page-friendly (taller than wide)
+ggsave(
+  plot = heatmap_plot,
+  filename = file.path(figures_dir, "Heatmap_manuscript_ready.svg"),
+  width = 6.5,
+  height = 10.5,
+  device = svglite::svglite,
+  bg = "white"
+)
+
+ggsave(
+  plot = heatmap_plot,
+  filename = file.path(figures_dir, "Heatmap_manuscript_ready.png"),
+  width = 6.5,
+  height = 10.5,
+  dpi = 600,
+  device = "png",
+  bg = "white"
+)
+
+cat("Figure 3 main taxa plotted:", n_distinct(plot_grid_plot$final_species), "\n")
+cat("Saved manuscript-ready heatmap: Heatmap_manuscript_ready.svg and .png\n")
+```
+
+
+
+
+---
+
+## Plot Statistics
+
+- Consolidated counts used across figures
+
+```{r plot_statistics, results="markup"}
+cat("\n=== PLOT STATISTICS SUMMARY ===\n")
+
+print_df <- function(title, x) {
+  cat("\n", title, "\n", sep = "")
+  print(as.data.frame(x), row.names = FALSE)
+}
+
+cat("Unique species in species_for_plot:", n_distinct(species_for_plot$final_species), "\n")
+
+print_df(
+  "Species per assignment category:",
+  species_for_plot %>%
+    count(assignment_category, name = "n_species") %>%
+    arrange(desc(n_species), assignment_category)
+)
+
+print_df(
+  "Species per class:",
+  species_for_plot %>%
+    count(class, name = "n_species") %>%
+    arrange(desc(n_species), class)
+)
+
+print_df(
+  "Species per order:",
+  species_for_plot %>%
+    count(order, name = "n_species") %>%
+    arrange(desc(n_species), order)
+)
+
+print_df(
+  "Species per marker_source (species metadata):",
+  species_for_plot %>%
+    mutate(marker_source = coalesce(as.character(marker_source), "Unknown")) %>%
+    count(marker_source, name = "n_species") %>%
+    arrange(desc(n_species), marker_source)
+)
+
+print_df(
+  "Species per class x marker_source (species metadata):",
+  species_for_plot %>%
+    mutate(marker_source = coalesce(as.character(marker_source), "Unknown")) %>%
+    count(class, marker_source, name = "n_species") %>%
+    arrange(class, marker_source)
+)
+
+print_df(
+  "Canonical taxa per marker (taxon_id prefix):",
+  canon_taxa_map %>%
+    mutate(marker = case_when(
+      str_starts(taxon_id, "12S_") ~ "12S",
+      str_starts(taxon_id, "16S_") ~ "16S",
+      TRUE ~ "Other"
+    )) %>%
+    count(marker, name = "n_taxa") %>%
+    arrange(desc(n_taxa), marker)
+)
+
+print_df(
+  "Canonical taxa per class x marker (taxon_id prefix):",
+  canon_taxa_map %>%
+    left_join(species_for_plot %>% select(taxon_id, class) %>% distinct(), by = "taxon_id") %>%
+    mutate(
+      marker = case_when(
+        str_starts(taxon_id, "12S_") ~ "12S",
+        str_starts(taxon_id, "16S_") ~ "16S",
+        TRUE ~ "Other"
+      ),
+      class = coalesce(class, "Unknown")
+    ) %>%
+    count(class, marker, name = "n_taxa") %>%
+    arrange(class, marker)
+)
+
+# eDNA species/day and species/sampler using EXACT same logic as accumulation curves
+edna_day_mat_stats <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  left_join(sample_info, by = "sample_id") %>%
+  group_by(day) %>%
+  summarise(across(all_of(canon_taxon_cols), ~ as.integer(sum(.) > 0)), .groups = "drop")
+
+edna_sampler_mat_stats <- combined_taxon_table %>%
+  filter(sample_id %in% sample_info$sample_id) %>%
+  left_join(sample_info, by = "sample_id") %>%
+  group_by(sampler) %>%
+  summarise(across(all_of(canon_taxon_cols), ~ as.integer(sum(.) > 0)), .groups = "drop")
+
+print_df(
+  "[eDNA] Species per day (exactly used for accumulation):",
+  edna_day_mat_stats %>%
+    transmute(day, n_species = rowSums(across(all_of(canon_taxon_cols)))) %>%
+    arrange(day)
+)
+
+print_df(
+  "[eDNA] Species per sampler (exactly used for accumulation):",
+  edna_sampler_mat_stats %>%
+    transmute(sampler, n_species = rowSums(across(all_of(canon_taxon_cols)))) %>%
+    arrange(sampler)
+)
+
+# Camera species/day and species/sampler using EXACT same camera object as accumulation curves
+camera_long_stats <- camera_long %>%
+  transmute(day = day_num, sampler = sampler_num, Species_std) %>%
+  distinct()
+
+print_df(
+  "[Camera] Species per day (exactly used for accumulation):",
+  camera_long_stats %>% count(day, name = "n_species") %>% arrange(day)
+)
+
+print_df(
+  "[Camera] Species per sampler (exactly used for accumulation):",
+  camera_long_stats %>% count(sampler, name = "n_species") %>% arrange(sampler)
+)
+
+
+# Cumulative percentages by day/sampler (accumulation context)
+edna_day_mat_only <- edna_day_mat_stats %>% arrange(day) %>% select(all_of(canon_taxon_cols)) %>% as.matrix()
+edna_day_curve <- tibble(day = sort(edna_day_mat_stats$day)) %>%
+  mutate(
+    cumulative_species = sapply(seq_len(n()), function(i) sum(colSums(edna_day_mat_only[seq_len(i), , drop = FALSE]) > 0)),
+    total_species = sum(colSums(edna_day_mat_only) > 0),
+    cumulative_pct = round(100 * cumulative_species / total_species, 1)
+  )
+
+edna_sampler_mat_only <- edna_sampler_mat_stats %>% arrange(sampler) %>% select(all_of(canon_taxon_cols)) %>% as.matrix()
+edna_sampler_curve <- tibble(sampler = sort(edna_sampler_mat_stats$sampler)) %>%
+  mutate(
+    cumulative_species = sapply(seq_len(n()), function(i) sum(colSums(edna_sampler_mat_only[seq_len(i), , drop = FALSE]) > 0)),
+    total_species = sum(colSums(edna_sampler_mat_only) > 0),
+    cumulative_pct = round(100 * cumulative_species / total_species, 1)
+  )
+
+camera_day_curve <- tibble(day = sort(unique(camera_long_stats$day))) %>%
+  mutate(
+    cumulative_species = sapply(day, function(d) n_distinct(camera_long_stats$Species_std[camera_long_stats$day <= d])),
+    total_species = n_distinct(camera_long_stats$Species_std),
+    cumulative_pct = round(100 * cumulative_species / total_species, 1)
+  )
+
+camera_sampler_curve <- tibble(sampler = sort(unique(camera_long_stats$sampler))) %>%
+  mutate(
+    cumulative_species = sapply(sampler, function(s) n_distinct(camera_long_stats$Species_std[camera_long_stats$sampler <= s])),
+    total_species = n_distinct(camera_long_stats$Species_std),
+    cumulative_pct = round(100 * cumulative_species / total_species, 1)
+  )
+
+print_df("[eDNA] Cumulative species percentage by day:", edna_day_curve)
+print_df("[eDNA] Cumulative species percentage by sampler:", edna_sampler_curve)
+print_df("[Camera] Cumulative species percentage by day:", camera_day_curve)
+print_df("[Camera] Cumulative species percentage by sampler:", camera_sampler_curve)
+
+# Rarefaction/accumulation estimates (95% CI)
+if (exists("day_cov98")) {
+  print_df(
+    "[Fig 2B] Estimated richness at target coverage (95% CI):",
+    day_cov98 %>% transmute(Assemblage, Estimate = qD, LCL_95 = qD.LCL, UCL_95 = qD.UCL)
+  )
+}
+
+if (exists("sampler_cov98")) {
+  print_df(
+    "[Fig 2C] Estimated richness at target coverage (95% CI):",
+    sampler_cov98 %>% transmute(Assemblage, Estimate = qD, LCL_95 = qD.LCL, UCL_95 = qD.UCL)
+  )
+}
+
+if (exists("sampler_day_cov98")) {
+  print_df(
+    "[Supp Fig 2B] Per-sampler day accumulation estimates (95% CI):",
+    sampler_day_cov98 %>% transmute(Assemblage, Estimate = qD, LCL_95 = qD.LCL, UCL_95 = qD.UCL)
+  )
+}
+
+if (exists("day_sampler_cov98")) {
+  print_df(
+    "[Supp Fig 2C] Per-day sampler accumulation estimates (95% CI):",
+    day_sampler_cov98 %>% transmute(Assemblage, Estimate = qD, LCL_95 = qD.LCL, UCL_95 = qD.UCL)
+  )
+}
+
+cat("\n=== END PLOT STATISTICS ===\n")
+```
+
+## Session Information
+
+- Record R session details for reproducibility
+
+```{r session_info}
+sessionInfo()
+```
+
+
+
+
+
+
+

@@ -1,0 +1,16 @@
+---
+title: "03 - Merge Markers"
+author: "Zambia eDNA Vertebrate Metabarcoding Project"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Merge Markers
+
+This source `.Rmd` file was missing in the workspace while `03_Merge_Markers.html` existed.
+
+Use the existing HTML file for the current report output:
+
+- `03_Merge_Markers.html`
+
+If you want, we can rebuild this R Markdown source from the HTML report structure and code in a follow-up step.

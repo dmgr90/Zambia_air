@@ -1,0 +1,528 @@
+---
+title: "01 - Prepare Curated Reference Databases"
+author: "Zambia eDNA Vertebrate Metabarcoding Project"
+date: "`r Sys.Date()`"
+output: github_document
+---
+
+# Reference Database Preparation
+
+Prepare curated reference databases for both markers (12S and 16S) from MIDORI2 SINTAX files with GBIF taxonomy harmonization.
+
+## Setup
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = TRUE, warning = TRUE)
+```
+
+## Load libraries
+
+```{r load-libraries}
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(purrr)
+library(Biostrings)
+library(rgbif)
+library(here)
+
+# Session info
+message("Starting reference database preparation...")
+message("Working directory: ", getwd())
+```
+
+## Define processing parameters
+
+```{r params}
+# Quality filtering parameters
+MAX_AMBIGUOUS <- 10  # Maximum ambiguous bases (N)
+MAX_N_PERCENT <- 5   # Maximum percentage of N in sequence
+
+# GBIF harmonization parameters
+CHUNK_SIZE <- 500    # Chunk size for GBIF API processing
+MAX_RETRIES <- 5     # Maximum retries for failed API calls
+WAIT_SECONDS <- 10   # Wait time between retries
+
+# External tools
+VSEARCH_PATH <- "/Applications/vsearch/bin/vsearch"
+
+# Marker definitions
+markers <- list(
+  list(
+    name = "12S",
+    type = "srRNA",
+    input_file = here("Data/12S/MIDORI2_LONGEST_NUC_GB269_srRNA_SINTAX.fasta"),
+    output_fasta = here("Data/derived/refdb_12S_gbif.fa"),
+    output_udb = here("Data/derived/refdb_12S_gbif.udb"),
+    output_taxonomy = here("Data/derived/refdb_12S_taxonomy.tsv")
+  ),
+  list(
+    name = "16S",
+    type = "lrRNA",
+    input_file = here("Data/16S/MIDORI2_LONGEST_NUC_GB269_lrRNA_SINTAX.fasta"),
+    output_fasta = here("Data/derived/refdb_16S_gbif.fa"),
+    output_udb = here("Data/derived/refdb_16S_gbif.udb"),
+    output_taxonomy = here("Data/derived/refdb_16S_taxonomy.tsv")
+  )
+)
+
+message("Processing parameters:")
+message("  Max ambiguous bases: ", MAX_AMBIGUOUS)
+message("  Max N percent: ", MAX_N_PERCENT, "%")
+message("  GBIF chunk size: ", CHUNK_SIZE)
+```
+
+## Helper functions
+
+### SINTAX name parsing function
+
+```{r sintax-parser}
+parse_sintax_names <- function(seqnames) {
+  # Parse SINTAX-formatted sequence names
+  # Format: ACCESSION;tax=k:Kingdom,p:Phylum,c:Class,o:Order,f:Family,g:Genus,s:Species;
+
+  tax_df <- tibble(seqname = seqnames) %>%
+    mutate(
+      TaxonomyString = str_extract(seqname, "tax=.*"),
+      TaxonomyString = str_remove(TaxonomyString, "^tax="),
+      TaxonomyString = str_remove(TaxonomyString, "[;,]?$")
+    ) %>%
+    # Remove numeric suffixes from taxonomy ranks (e.g., _123)
+    mutate(TaxonomyString = gsub("_\\d+", "", TaxonomyString)) %>%
+    mutate(TaxaPairs = str_split(TaxonomyString, ","))
+
+  # Process key-value pairs
+  process_taxa_pairs <- function(taxa_pairs) {
+    pairs_list <- str_split(taxa_pairs, ":")
+    taxa_list <- sapply(pairs_list, function(x) {
+      key <- x[1]
+      value <- ifelse(length(x) > 1, x[2], NA)
+      names(value) <- key
+      return(value)
+    })
+    return(taxa_list)
+  }
+
+  tax_df <- tax_df %>%
+    mutate(TaxaList = lapply(TaxaPairs, process_taxa_pairs)) %>%
+    unnest_wider(TaxaList)
+
+  return(tax_df)
+}
+```
+
+### Quality filtering function
+
+```{r quality-filter}
+filter_sequences <- function(seqs, max_ambiguous = 10, max_n_percent = 5) {
+  # Filter sequences based on quality criteria
+  # Input: DNAStringSet from Biostrings
+  # Output: filtered DNAStringSet with quality metrics
+
+  seq_lengths <- width(seqs)
+  # Use letterFrequency to count canonical nucleotides
+  letter_freq <- letterFrequency(seqs, letters = "ACTG")
+  # Count Ns separately
+  seq_Ns <- vcountPattern("N", seqs, fixed = TRUE)
+  # Total ambiguous = anything not A, C, T, G
+  total_ambig <- seq_lengths - rowSums(letter_freq)
+  n_percent <- (seq_Ns / seq_lengths) * 100
+
+  quality_df <- tibble(
+    seqname = names(seqs),
+    length = seq_lengths,
+    N_count = seq_Ns,
+    total_ambig = total_ambig,
+    n_percent = n_percent,
+    pass_filter = (total_ambig <= max_ambiguous) & (n_percent <= max_n_percent)
+  )
+
+  # Filter sequences
+  passing_idx <- quality_df$pass_filter
+  filtered_seqs <- seqs[passing_idx]
+
+  return(list(
+    sequences = filtered_seqs,
+    quality_df = quality_df,
+    n_pass = sum(passing_idx),
+    n_fail = sum(!passing_idx)
+  ))
+}
+```
+
+### GBIF chunked processing function
+
+```{r gbif-processor}
+split_dataframe <- function(df, chunk_size) {
+  split(df, ceiling(seq_along(1:nrow(df)) / chunk_size))
+}
+
+process_chunk_with_retry <- function(chunk, max_retries = 5, wait_seconds = 10) {
+  attempt <- 1
+  success <- FALSE
+  result <- NULL
+
+  while (attempt <= max_retries && !success) {
+    tryCatch({
+      result <- name_backbone_checklist(name_data = chunk)
+      success <- TRUE
+    }, error = function(e) {
+      message("  Attempt ", attempt, " failed: ", e$message)
+      attempt <<- attempt + 1
+      if (attempt <= max_retries) {
+        message("  Retrying in ", wait_seconds, " seconds...")
+        Sys.sleep(wait_seconds)
+      }
+    })
+  }
+
+  if (!success) {
+    stop("Failed to process chunk after ", max_retries, " attempts")
+  }
+
+  return(result)
+}
+
+process_dataframe_in_chunks <- function(df, chunk_size, cache_dir, marker_name) {
+  # Create cache directory if it doesn't exist
+  if (!dir.exists(cache_dir)) {
+    dir.create(cache_dir, recursive = TRUE)
+  }
+
+  chunks <- split_dataframe(df, chunk_size)
+  total_chunks <- length(chunks)
+
+  message("Processing ", nrow(df), " records in ", total_chunks, " chunks...")
+
+  results <- purrr::map2(
+    chunks,
+    seq_along(chunks),
+    function(chunk, i) {
+      save_file <- file.path(cache_dir, paste0(marker_name, "_chunk_", i, ".rds"))
+
+      if (file.exists(save_file)) {
+        message("  Chunk ", i, "/", total_chunks, " (cached)")
+        return(readRDS(save_file))
+      }
+
+      message("  Chunk ", i, "/", total_chunks, " (processing ", nrow(chunk), " records)...")
+      # Preserve original sequence IDs before sending to GBIF
+      chunk_with_id <- chunk %>% mutate(original_id = ID)
+      result <- process_chunk_with_retry(chunk_with_id, max_retries = MAX_RETRIES, wait_seconds = WAIT_SECONDS)
+      # Map results back to original sequence IDs
+      result$original_id <- chunk$ID[result$verbatim_index]
+      saveRDS(result, save_file)
+      return(result)
+    }
+  )
+
+  all_results <- bind_rows(results)
+  message("  GBIF harmonization complete: ", nrow(all_results), " records processed")
+
+  return(all_results)
+}
+```
+
+### SINTAX name rebuilding function
+
+```{r sintax-rebuilder}
+rebuild_sintax_names <- function(merged_df) {
+  # Rebuild SINTAX-formatted sequence names with GBIF-harmonized taxonomy
+
+  # Identify GBIF taxonomy columns
+  gbif_cols <- names(merged_df) %>% str_subset("^gbif_")
+  
+  if (length(gbif_cols) == 0) {
+    stop("No GBIF columns found in merged_df. Check that GBIF harmonization produced results.")
+  }
+
+  newseqname_df <- merged_df %>%
+    select(seqname, ID, all_of(gbif_cols)) %>%
+    # Replace spaces with underscores in species names
+    mutate(across(all_of(gbif_cols), ~gsub(" ", "_", .x, fixed = TRUE))) %>%
+    # Pivot to long format
+    pivot_longer(
+      cols = all_of(gbif_cols),
+      names_to = "taxlev",
+      values_to = "tax"
+    ) %>%
+    # Extract taxonomy level abbreviation (k, p, c, o, f, g, s)
+    mutate(taxlev = gsub("gbif_(\\w).+", "\\1", taxlev)) %>%
+    # Remove rows with NA taxonomy
+    filter(!is.na(tax)) %>%
+    # Create key:value pairs
+    mutate(taxp = paste(taxlev, tax, sep = ":")) %>%
+    select(seqname, ID, taxp) %>%
+    group_by(seqname, ID) %>%
+    summarise(taxs = paste(taxp, collapse = ","), .groups = "drop") %>%
+    # Create new SINTAX-formatted sequence names
+    mutate(newSeqname = paste(ID, ";tax=", taxs, ";", sep = ""))
+  
+  if (is.null(newseqname_df) || nrow(newseqname_df) == 0) {
+    stop("No sequences with valid GBIF taxonomy found after rebuilding SINTAX names.")
+  }
+
+  newseqname_df
+}
+```
+
+## Process each marker
+
+```{r process-markers}
+# Create cache directory for GBIF chunks
+gbif_cache_dir <- here("Data/derived/.gbif_cache")
+
+# Process each marker
+for (marker in markers) {
+
+  message("\n", rep("=", 70))
+  message("Processing marker: ", marker$name, " (", marker$type, ")")
+  message(rep("=", 70))
+
+  # Load sequences
+  message("\n1. Loading sequences...")
+  seqs <- readDNAStringSet(marker$input_file)
+  n_total <- length(seqs)
+  message("  Loaded ", n_total, " sequences")
+
+  # Parse SINTAX names
+  message("\n2. Parsing SINTAX taxonomy...")
+  tax_df <- parse_sintax_names(names(seqs))
+  message("  Parsed ", nrow(tax_df), " taxonomy records")
+
+  # Filter to Chordata (vertebrates)
+  message("\n3. Filtering to Chordata (vertebrates)...")
+  if ("p" %in% names(tax_df)) {
+    chordata_idx <- tax_df$p == "Chordata"
+    seqs <- seqs[chordata_idx]
+    tax_df <- tax_df[chordata_idx, ]
+    n_chordata <- length(seqs)
+    message("  Retained ", n_chordata, " Chordata sequences")
+    message("  Removed ", n_total - n_chordata, " non-Chordata sequences")
+  } else {
+    n_chordata <- length(seqs)
+    message("  Warning: Phylum column not found in parsed taxonomy")
+  }
+
+  # Quality filter sequences
+  message("\n4. Quality filtering...")
+  quality_result <- filter_sequences(seqs, max_ambiguous = MAX_AMBIGUOUS, max_n_percent = MAX_N_PERCENT)
+  seqs <- quality_result$sequences
+  quality_df <- quality_result$quality_df
+  n_quality <- quality_result$n_pass
+  message("  Retained ", n_quality, " sequences")
+  message("  Removed ", quality_result$n_fail, " low-quality sequences")
+  message("  Quality summary:")
+  print(
+    quality_df %>%
+      summarise(
+        mean_length = mean(length),
+        mean_N_count = mean(N_count),
+        mean_n_percent = mean(n_percent),
+        max_ambig = max(total_ambig)
+      )
+  )
+
+  # Update taxonomy dataframe to match filtered sequences
+  tax_df <- tax_df %>%
+    filter(seqname %in% names(seqs))
+
+  # Add sequence ID and prepare for GBIF harmonization
+  message("\n5. Preparing GBIF taxonomy harmonization...")
+  tax_df <- tax_df %>%
+    mutate(ID = str_extract(seqname, "^[^;]+")) %>%
+    select(seqname, ID, everything())
+
+  # Create GBIF query dataframe
+  gbif_query <- tax_df %>%
+    select(ID, kingdom = k, phylum = p, class = c, order = o, family = f, genus = g, species = s)
+
+  # Harmonize taxonomy against GBIF backbone
+  message("\n6. Harmonizing taxonomy against GBIF backbone...")
+  gbif_results <- process_dataframe_in_chunks(
+    gbif_query,
+    chunk_size = CHUNK_SIZE,
+    cache_dir = gbif_cache_dir,
+    marker_name = marker$name
+  )
+
+  # Merge GBIF results with original data
+  message("\n7. Merging GBIF taxonomy with sequence data...")
+  # Rename GBIF columns and use original_id for joining
+  gbif_results <- gbif_results %>%
+    select(
+      ID = original_id,
+      gbif_kingdom = kingdom,
+      gbif_phylum = phylum,
+      gbif_class = class,
+      gbif_order = order,
+      gbif_family = family,
+      gbif_genus = genus,
+      gbif_species = species
+    )
+
+  merged_df <- tax_df %>%
+    left_join(
+      gbif_results,
+      by = "ID"
+    )
+
+  n_harmonized <- merged_df %>%
+    select(starts_with("gbif_")) %>%
+    apply(1, function(x) !all(is.na(x))) %>%
+    sum()
+
+  message("  Harmonized ", n_harmonized, " / ", nrow(merged_df), " sequences")
+
+  # Rebuild SINTAX names with GBIF taxonomy
+  message("\n8. Rebuilding SINTAX sequence names with GBIF taxonomy...")
+  newseqname_df <- rebuild_sintax_names(merged_df)
+
+  # Create taxonomy lookup table
+  message("\n9. Creating taxonomy lookup table...")
+  taxonomy_lookup <- newseqname_df %>%
+    select(newSeqname, ID) %>%
+    # Extract individual taxonomy levels from newSeqname
+    mutate(
+      taxonomy_string = str_extract(newSeqname, "tax=.*"),
+      taxonomy_string = str_remove(taxonomy_string, "^tax="),
+      taxonomy_string = str_remove(taxonomy_string, ";$")
+    ) %>%
+    # Parse into separate columns
+    separate_rows(taxonomy_string, sep = ",") %>%
+    separate(taxonomy_string, into = c("level", "value"), sep = ":") %>%
+    pivot_wider(names_from = level, values_from = value, values_fill = NA_character_) %>%
+    select(newSeqname, ID, k, p, c, o, f, g, s) %>%
+    dplyr::rename(
+      seq_id = newSeqname,
+      kingdom = k,
+      phylum = p,
+      class = c,
+      order = o,
+      family = f,
+      genus = g,
+      species = s
+    ) %>%
+    distinct()
+
+  message("  Created lookup table with ", nrow(taxonomy_lookup), " entries")
+
+  # Export filtered fasta file with new sequence names
+  message("\n10. Exporting curated fasta file...")
+  # Update sequence names
+  names(seqs) <- newseqname_df$newSeqname[match(names(seqs), newseqname_df$seqname)]
+  writeXStringSet(seqs, filepath = marker$output_fasta, format = "fasta", width = 80)
+  message("  Written to: ", marker$output_fasta)
+  message("  Sequences: ", length(seqs))
+
+  # Export taxonomy lookup table
+  message("\n11. Exporting taxonomy lookup table...")
+  write_tsv(taxonomy_lookup, file = marker$output_taxonomy)
+  message("  Written to: ", marker$output_taxonomy)
+
+  # Build vsearch UDB index
+  message("\n12. Building vsearch UDB index...")
+  udb_cmd <- paste(
+    VSEARCH_PATH,
+    "--makeudb_usearch", shQuote(marker$output_fasta),
+    "-output", shQuote(marker$output_udb)
+  )
+  system(udb_cmd)
+
+  if (file.exists(marker$output_udb)) {
+    message("  Written to: ", marker$output_udb)
+  } else {
+    warning("vsearch UDB index creation may have failed - check vsearch installation")
+  }
+
+  # Summary statistics
+  message("\n", rep("-", 70))
+  message("SUMMARY FOR MARKER ", marker$name)
+  message(rep("-", 70))
+  message("Sequences loaded:           ", n_total)
+  message("After Chordata filter:      ", n_chordata)
+  message("After quality filter:       ", n_quality)
+  message("After GBIF harmonization:   ", n_harmonized)
+  message("Final sequences:            ", length(seqs))
+  message("Outputs:")
+  message("  - Fasta:    ", marker$output_fasta)
+  message("  - UDB:      ", marker$output_udb)
+  message("  - Taxonomy: ", marker$output_taxonomy)
+}
+```
+
+## Local Species Coverage Check
+
+- Cross-reference the Zambia species list against the curated reference database
+- Harmonize local species list through GBIF before comparison
+- Report how many local species are represented at species and genus level
+- This is informational only — no filtering applied
+
+```{r local-species-coverage}
+# Load Zambia species list
+zambia_species <- read_tsv(here("Data", "derived", "zambia_species_list.tsv"), show_col_types = FALSE)
+local_species <- zambia_species$species
+
+# Harmonize local species list through GBIF
+message("\nHarmonizing local species list through GBIF...")
+local_species_for_gbif <- tibble(
+  kingdom = "Animalia",
+  phylum = "Chordata",
+  species = local_species
+)
+
+local_species_harmonized <- name_backbone_checklist(name_data = local_species_for_gbif)
+
+# Extract harmonized species names
+local_species_gbif_df <- local_species_harmonized %>%
+  filter(!is.na(species), species != "") %>%
+  select(kingdom, phylum, class, order, family, genus, species) %>%
+  # Replace spaces with underscores to match SINTAX format
+  mutate(species = gsub(" ", "_", species, fixed = TRUE),
+         genus = gsub(" ", "_", genus, fixed = TRUE)) %>%
+  distinct()
+
+local_species_gbif <- local_species_gbif_df %>%
+  pull(species) %>%
+  unique()
+
+message("Local species list: ", length(local_species), " species")
+message("After GBIF harmonization: ", length(local_species_gbif), " unique species")
+
+# Export harmonized local species list
+write_tsv(local_species_gbif_df, here("Data", "derived", "zambia_species_list_gbif_harmonized.tsv"))
+message("  Exported harmonized species list to: Data/derived/zambia_species_list_gbif_harmonized.tsv")
+
+# Check species-level coverage
+species_in_refdb <- local_species_gbif[local_species_gbif %in% taxonomy_lookup$species]
+
+# Check genus-level coverage
+local_genera <- local_species_gbif_df %>%
+  pull(genus) %>%
+  unique()
+genera_in_refdb <- local_genera[local_genera %in% taxonomy_lookup$genus]
+
+coverage_df <- zambia_species %>%
+  mutate(
+    genus = str_extract(species, "^\\S+"),
+    in_refdb = species %in% taxonomy_lookup$species,
+    genus_in_refdb = genus %in% taxonomy_lookup$genus
+  )
+
+write_tsv(coverage_df, here("Data", "derived", paste0("refdb_", marker$name, "_local_coverage.tsv")))
+
+cat("Local species coverage for", marker$name, "reference database:\n")
+cat("  Species in list:", length(local_species), "\n")
+cat("  Species in refdb:", length(species_in_refdb),
+    "(", round(length(species_in_refdb)/length(local_species_gbif)*100, 1), "%)\n")
+cat("  Genera in list:", length(local_genera), "\n")
+cat("  Genera in refdb:", length(genera_in_refdb),
+    "(", round(length(genera_in_refdb)/length(local_genera)*100, 1), "%)\n")
+```
+
+## Session information
+
+```{r session-info}
+sessionInfo()
+```

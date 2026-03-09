@@ -1,0 +1,59 @@
+Sample	Tag	Marker	
+A_1_1	aacgattac	12S rRNA	
+A_1_2	tatgtcact	12S rRNA	
+A_1_3	ctgcctacc	12S rRNA	
+A_1_4	agttaacta	12S rRNA	
+A_2_1	acgaggcga	12S rRNA	
+A_2_2	gccttggca	12S rRNA	
+A_2_3	tagcagtac	12S rRNA	
+A_2_4	agctcgagt	12S rRNA	
+A_3_1	tccggttgg	12S rRNA	
+A_3_2	cgcttgccg	12S rRNA	
+A_3_3	taagtgtac	12S rRNA	
+A_3_4	ttacttcga	12S rRNA	
+A_4_1	ttgagcaca	12S rRNA	
+A_4_2	tcgcgatta	12S rRNA	
+A_4_3	gataaccgt	12S rRNA	
+A_4_4	gtaatcctt	12S rRNA	
+A_5_1	aatcttgtc	12S rRNA	
+A_5_2	cgtgatact	12S rRNA	
+A_5_3	caccatgat	12S rRNA	
+A_5_4	agcagcctc	12S rRNA	
+A_6_1	ctgatggtg	12S rRNA	
+A_6_2	agcgacgac	12S rRNA	
+A_6_3	taccgacct	12S rRNA	
+A_6_4	tcgctgagc	12S rRNA	
+A_N_1	attgatggc	12S rRNA	*Neg1
+A_N_2	ctatacaga	12S rRNA	*Neg2
+A_N_3	ggtcacaag	12S rRNA	*Neg3
+A_N_4	attcacatt	12S rRNA	*Neg4
+A_P_N	tatgataga	12S rRNA	*PCR neg
+A_1_1	tgtattgaa	16S rRNA	
+A_1_2	ctatgattg	16S rRNA	
+A_1_3	ccgttggtc	16S rRNA	
+A_1_4	cggttatca	16S rRNA	
+A_2_1	gaatgagat	16S rRNA	
+A_2_2	ggcgagtga	16S rRNA	
+A_2_3	tggctgctc	16S rRNA	
+A_2_4	accggccat	16S rRNA	
+A_3_1	gctatcaac	16S rRNA	
+A_3_2	gacttattc	16S rRNA	
+A_3_3	gctaggata	16S rRNA	
+A_3_4	aatcggtat	16S rRNA	
+A_4_1	tagttgcga	16S rRNA	
+A_4_2	gattatctg	16S rRNA	
+A_4_3	tcacagctt	16S rRNA	
+A_4_4	acgacactc	16S rRNA	
+A_5_1	ggtagtcaa	16S rRNA	
+A_5_2	gaataatcg	16S rRNA	
+A_5_3	ctgtgtgcc	16S rRNA	
+A_5_4	caaggtatc	16S rRNA	
+A_6_1	catacgagg	16S rRNA	
+A_6_2	ccgactcta	16S rRNA	
+A_6_3	cggcggatt	16S rRNA	
+A_6_4	gtacgaggt	16S rRNA	
+A_N_1	acgtggttg	16S rRNA	*Neg1
+A_N_2	tgaggatga	16S rRNA	*Neg2
+A_N_3	agagtgaga	16S rRNA	*Neg3
+A_N_4	ccgatcagg	16S rRNA	*Neg4
+A_P_N	tatgcgctt	16S rRNA	*PCR neg
