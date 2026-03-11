@@ -1,16 +1,467 @@
 ---
-title: "03 - Merge Markers"
-author: "Zambia eDNA Vertebrate Metabarcoding Project"
+title: "Zambia Airborne eDNA Project - Merge 12S and 16S Markers"
+author: "Zambia Air eDNA Team"
 date: "`r Sys.Date()`"
 output: html_document
 ---
 
-# Merge Markers
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
 
-This source `.Rmd` file was missing in the workspace while `03_Merge_Markers.html` existed.
+# Merge 12S and 16S Markers into Unified Dataset
 
-Use the existing HTML file for the current report output:
+## Overview
 
-- `03_Merge_Markers.html`
+This script integrates 12S and 16S metabarcoding results into a unified vertebrate species dataset. It identifies shared taxa detected by both markers, merges abundance matrices, compares findings with camera trap data, and produces manuscript-ready summary statistics.
 
-If you want, we can rebuild this R Markdown source from the HTML report structure and code in a follow-up step.
+---
+
+## Load Required Libraries
+
+- Import packages for data manipulation, Excel I/O, visualization, and file management
+
+```{r load_libraries}
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(here)
+
+cat("Libraries loaded successfully.\n")
+```
+
+---
+
+## Load Data from Both Markers
+
+- Import clean taxon tables and taxa lists produced by 02_Seq_Analysis
+- The taxon tables have columns: marker, sample, then one column per taxon_id
+- The taxa lists have columns: marker, taxon_id, final_species, taxonomy, assignment metadata
+- taxon_id is the species name for species-level assignments, or the OTU id for genus-level-only assignments
+
+```{r load_marker_data}
+path_12S_taxon <- here("Data", "derived", "12S_taxon_table_clean.tsv")
+path_12S_taxa  <- here("Data", "derived", "12S_taxa_list.tsv")
+path_16S_taxon <- here("Data", "derived", "16S_taxon_table_clean.tsv")
+path_16S_taxa  <- here("Data", "derived", "16S_taxa_list.tsv")
+
+required_files <- c(path_12S_taxon, path_12S_taxa, path_16S_taxon, path_16S_taxa)
+missing <- !file.exists(required_files)
+if (any(missing)) {
+  cat("WARNING: Missing files:\n")
+  print(required_files[missing])
+  stop("Cannot proceed without all required input files.")
+}
+
+# Load taxa lists (marker, taxon_id, final_species, taxonomy, stats)
+taxa_12S <- read_tsv(path_12S_taxa, show_col_types = FALSE)
+taxa_16S <- read_tsv(path_16S_taxa, show_col_types = FALSE)
+
+# Load taxon tables (marker, sample, then one column per taxon_id)
+# Drop the marker column; keep sample + taxon columns
+taxon_12S <- read_tsv(path_12S_taxon, show_col_types = FALSE) %>%
+  select(-marker)
+taxon_16S <- read_tsv(path_16S_taxon, show_col_types = FALSE) %>%
+  select(-marker)
+
+# Basic schema checks to fail early if upstream outputs change
+required_taxon_cols <- c("sample")
+required_taxa_cols <- c("taxon_id", "final_species")
+stopifnot(all(required_taxon_cols %in% names(taxon_12S)))
+stopifnot(all(required_taxon_cols %in% names(taxon_16S)))
+stopifnot(all(required_taxa_cols %in% names(taxa_12S)))
+stopifnot(all(required_taxa_cols %in% names(taxa_16S)))
+
+cat("12S taxon table:", ncol(taxon_12S) - 1, "taxa,", nrow(taxon_12S), "samples\n")
+cat("16S taxon table:", ncol(taxon_16S) - 1, "taxa,", nrow(taxon_16S), "samples\n")
+cat("12S taxa list:", nrow(taxa_12S), "entries\n")
+cat("16S taxa list:", nrow(taxa_16S), "entries\n")
+```
+
+---
+
+## Identify Shared and Marker-Specific Taxa
+
+- Species-level taxa (taxon_id = species name) can match across markers
+- Genus-level taxa (taxon_id = OTU id) are always marker-specific
+- Annotate each taxon with marker source: "12S", "16S", or "both"
+
+```{r identify_shared_taxa}
+taxa_ids_12S <- taxa_12S$taxon_id
+taxa_ids_16S <- taxa_16S$taxon_id
+
+shared_taxa   <- intersect(taxa_ids_12S, taxa_ids_16S)
+unique_to_12S <- setdiff(taxa_ids_12S, taxa_ids_16S)
+unique_to_16S <- setdiff(taxa_ids_16S, taxa_ids_12S)
+
+cat("Total taxa in 12S:", length(taxa_ids_12S), "\n")
+cat("Total taxa in 16S:", length(taxa_ids_16S), "\n")
+cat("Shared taxa (both markers):", length(shared_taxa), "\n")
+cat("Unique to 12S:", length(unique_to_12S), "\n")
+cat("Unique to 16S:", length(unique_to_16S), "\n")
+cat("Overlap:",
+    round(100 * length(shared_taxa) / length(union(taxa_ids_12S, taxa_ids_16S)), 1),
+    "%\n")
+```
+
+- Shared taxa by taxonomic class
+
+```{r shared_taxa_by_class}
+if (length(shared_taxa) > 0) {
+  taxa_12S %>%
+    filter(taxon_id %in% shared_taxa) %>%
+    group_by(class) %>%
+    summarise(n_shared = n(), .groups = "drop") %>%
+    arrange(desc(n_shared))
+}
+```
+
+---
+
+## Annotate Taxa Lists with Marker Source
+
+- Add marker_source column before merging
+
+```{r add_marker_source}
+taxa_12S_annotated <- taxa_12S %>%
+  mutate(marker_source = if_else(taxon_id %in% shared_taxa, "both", "12S"))
+
+taxa_16S_annotated <- taxa_16S %>%
+  mutate(marker_source = if_else(taxon_id %in% shared_taxa, "both", "16S"))
+```
+
+---
+
+## Merge Taxon-by-Sample Tables
+
+- Pivot both tables to long format, combine, and sum reads for shared taxa
+- This handles the case where 12S and 16S may have different sample sets
+
+```{r merge_taxon_tables}
+long_12S <- taxon_12S %>%
+  pivot_longer(cols = -sample, names_to = "taxon_id", values_to = "reads") %>%
+  mutate(source_marker = "12S")
+
+long_16S <- taxon_16S %>%
+  pivot_longer(cols = -sample, names_to = "taxon_id", values_to = "reads") %>%
+  mutate(source_marker = "16S")
+
+# Combine and sum reads per sample x taxon_id
+# For shared species-level taxa this sums reads across markers
+# For marker-specific taxa the other marker contributes 0
+combined_long <- bind_rows(long_12S, long_16S) %>%
+  filter(reads > 0) %>%
+  group_by(sample, taxon_id) %>%
+  summarise(reads = sum(reads, na.rm = TRUE), .groups = "drop") %>%
+  dplyr::rename(sample_id = sample)
+
+# Pivot back to wide format
+combined_taxon_table <- combined_long %>%
+  pivot_wider(names_from = taxon_id, values_from = reads, values_fill = 0)
+
+cat("Combined taxon table:", ncol(combined_taxon_table) - 1, "taxa,",
+    nrow(combined_taxon_table), "samples\n")
+```
+
+---
+
+## Build Combined Species List with Metadata
+
+- Merge taxa lists from both markers
+- For shared taxa, keep 12S metadata as representative (same taxonomy expected)
+- Recalculate detection statistics from the combined abundance table
+
+```{r build_combined_species_list}
+# For shared taxa: keep 12S row (taxonomy should match); for unique taxa: keep as-is
+combined_taxa_list <- bind_rows(
+  taxa_12S_annotated %>% filter(taxon_id %in% unique_to_12S),
+  taxa_16S_annotated %>% filter(taxon_id %in% unique_to_16S),
+  taxa_12S_annotated %>% filter(taxon_id %in% shared_taxa) %>%
+    mutate(marker_source = "both")
+) %>%
+  # Drop per-marker read stats — will recalculate from combined table
+  select(-any_of(c("marker", "total_reads", "num_samples", "num_otus",
+                    "mean_reads_per_sample")))
+
+# Recalculate detection statistics from the combined abundance table
+detection_stats <- combined_long %>%
+  filter(reads > 0) %>%
+  group_by(taxon_id) %>%
+  summarise(
+    total_reads = sum(reads),
+    num_samples = n_distinct(sample_id),
+    mean_reads_per_sample = round(mean(reads), 2),
+    .groups = "drop"
+  )
+
+combined_species_list <- combined_taxa_list %>%
+  left_join(detection_stats, by = "taxon_id") %>%
+  mutate(
+    total_reads = coalesce(total_reads, 0L),
+    num_samples = coalesce(num_samples, 0L)
+  )
+```
+
+- Parse sampler and day from sample_id pattern (A_{sampler}_{day}) to count detection across days and samplers
+
+```{r add_detection_details}
+# Parse sampler and day directly from sample_id pattern (A_{sampler}_{day})
+# This avoids dependency on metadata columns which may be incomplete
+detection_details <- combined_long %>%
+  filter(reads > 0) %>%
+  mutate(
+    sampler = as.integer(str_extract(sample_id, "(?<=A_)\\d+")),
+    day = as.integer(str_extract(sample_id, "\\d+$"))
+  ) %>%
+  filter(!is.na(sampler)) %>%   # exclude negative controls
+  group_by(taxon_id) %>%
+  summarise(
+    num_days_detected = n_distinct(day),
+    num_samplers_detected = n_distinct(sampler),
+    .groups = "drop"
+  )
+
+combined_species_list <- combined_species_list %>%
+  left_join(detection_details, by = "taxon_id") %>%
+  mutate(
+    num_days_detected = replace_na(num_days_detected, 0L),
+    num_samplers_detected = replace_na(num_samplers_detected, 0L)
+  )
+
+combined_species_list <- combined_species_list %>%
+  arrange(desc(total_reads))
+
+cat("Combined species list:", nrow(combined_species_list), "taxa\n")
+cat("Mean reads per taxon:", round(mean(combined_species_list$total_reads), 1), "\n")
+cat("Median reads per taxon:", median(combined_species_list$total_reads), "\n")
+```
+
+---
+
+## Load and Parse Camera Trap Data
+
+- Extract camera trap detections from Supplementary Data 1.xlsx
+- Identify detected species and comparison with eDNA
+
+```{r load_camera_trap_data}
+camera_trap_file <- here("Data", "Supplementary Data 1.xlsx")
+
+# Read the Camera_detection sheet
+camera_data_raw <- read_excel(
+  camera_trap_file,
+  col_types = "text",
+  sheet = "Camera_detection",
+  skip = 0
+)
+
+# Reshape from wide (day columns) to long format
+# Column names are like "Day X.Y" where X = day number, Y = sampler number
+# Cell values: filled square (▪), open square (▫), both (▪▫), TRUE, or NA/empty
+camera_detections_long <- 
+  camera_data_raw %>%
+  pivot_longer(
+    cols = -Species,
+    names_to = "day_col",
+    values_to = "detection"
+  ) %>%
+  # Filter to detected records (any non-NA value = detected)
+  filter(!is.na(detection))
+
+# Parse day column to extract day number and sampler number
+# Format is "Day X.Y" → day = X, sampler = Y → sample_id = "A_Y_X"
+camera_detections_long <- 
+  camera_detections_long %>%
+  mutate(
+    # Extract the two numbers from "Day X.Y"
+    day_num = as.integer(str_extract(day_col, "(?<=Day )\\d+(?=\\.)")),
+    sampler_num = as.integer(str_extract(day_col, "(?<=\\.)\\d+$")),
+    sample_id = paste0("A_", sampler_num, "_", day_num)
+  ) %>%
+  dplyr::select(-day_col, -day_num, -sampler_num)
+
+# Harmonize species names: convert space-separated to underscore-separated
+# to match eDNA pipeline format (e.g., "Panthera leo" → "Panthera_leo")
+camera_species_lookup <- camera_detections_long %>%
+  dplyr::select(Species) %>%
+  distinct() %>%
+  dplyr::rename(raw_species = Species) %>%
+  mutate(
+    camera_species = str_replace_all(raw_species, " ", "_")
+  )
+
+# Add harmonized species name to detection records
+camera_detections_long <- camera_detections_long %>%
+  left_join(camera_species_lookup, by = c("Species" = "raw_species")) %>%
+  mutate(detected_by_camera = TRUE)
+
+cat("Camera trap data loaded.\n")
+cat("Species detected:", n_distinct(camera_detections_long$Species), "\n")
+cat("Detection records:", nrow(camera_detections_long), "\n")
+```
+
+---
+
+## Create eDNA vs Camera Trap Comparison Table
+
+- Compare eDNA detections with camera trap observations
+- Match on final_species (the resolved species name) for species-level taxa
+- Genus-level OTUs are not expected to match camera trap records
+
+```{r camera_trap_comparison}
+# Prepare eDNA species data for comparison
+comparison_data <- combined_species_list %>%
+  dplyr::select(taxon_id, final_species, class, order, family, genus, species,marker_source, total_reads, num_samples)
+
+# Get unique camera-detected species (harmonized underscore-format names)
+camera_detected_unique <- camera_detections_long %>%
+  dplyr::select(camera_species, detected_by_camera) %>%
+  distinct()
+
+# Join eDNA species with camera trap detections
+# Match on final_species (eDNA format) = camera_species (underscore format)
+camera_trap_comparison <- comparison_data %>%
+  left_join(
+    camera_detected_unique,
+    by = c("final_species" = "camera_species")
+  ) %>%
+  mutate(
+    detected_by_camera = coalesce(detected_by_camera, FALSE),
+    detected_by_edna = TRUE,
+    detection_method = case_when(
+      detected_by_camera ~ "Both eDNA and Camera",
+      TRUE ~ "eDNA only"
+    )
+  )
+
+# Identify camera-only species (detected by camera but not eDNA)
+edna_species <- comparison_data %>%
+  filter(!is.na(final_species)) %>%
+  pull(final_species) %>%
+  unique()
+
+camera_only_species <- camera_detected_unique %>%
+  filter(!camera_species %in% edna_species) %>%
+  transmute(
+    taxon_id = camera_species,
+    final_species = camera_species,
+    class = NA_character_,
+    order = NA_character_,
+    family = NA_character_,
+    genus = NA_character_,
+    species = NA_character_,
+    marker_source = NA_character_,
+    total_reads = 0L,
+    num_samples = 0L,
+    detected_by_camera = TRUE,
+    detected_by_edna = FALSE,
+    detection_method = "Camera only"
+  )
+
+# Combine eDNA and camera comparisons
+camera_trap_comparison_full <- bind_rows(
+  camera_trap_comparison,
+  camera_only_species
+) %>%
+  arrange(detection_method, desc(total_reads))
+
+cat("Detected by eDNA only:",
+    sum(camera_trap_comparison_full$detection_method == "eDNA only"), "\n")
+cat("Detected by Camera only:",
+    sum(camera_trap_comparison_full$detection_method == "Camera only"), "\n")
+cat("Detected by Both:",
+    sum(camera_trap_comparison_full$detection_method == "Both eDNA and Camera"), "\n")
+```
+
+- Detection summary by taxonomic class
+
+```{r camera_comparison_by_class}
+camera_trap_comparison_full %>%
+  filter(!is.na(class)) %>%
+  group_by(class, detection_method) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  arrange(class, detection_method)
+```
+
+---
+
+## Summary Statistics by Taxonomic Class
+
+- Count unique taxa and reads per vertebrate class
+- Report detection method distribution
+
+```{r summary_statistics}
+class_summary <- combined_species_list %>%
+  group_by(class) %>%
+  summarise(
+    num_taxa = n(),
+    total_reads = sum(total_reads, na.rm = TRUE),
+    mean_reads_per_taxon = round(mean(total_reads, na.rm = TRUE), 1),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(num_taxa))
+
+cat("### Summary by Taxonomic Class\n")
+print(class_summary)
+
+marker_summary <- combined_species_list %>%
+  group_by(marker_source) %>%
+  summarise(
+    num_taxa = n(),
+    total_reads = sum(total_reads, na.rm = TRUE),
+    mean_reads_per_taxon = round(mean(total_reads, na.rm = TRUE), 1),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(num_taxa))
+
+cat("\n### Summary by Marker Source\n")
+print(marker_summary)
+
+# Overall
+sample_cols <- setdiff(names(combined_taxon_table), "sample_id")
+cat("\n### Overall Statistics\n")
+cat("Total unique taxa (combined):", ncol(combined_taxon_table) - 1, "\n")
+cat("Total reads:", sum(combined_taxon_table[sample_cols], na.rm = TRUE), "\n")
+cat("Total samples:", nrow(combined_taxon_table), "\n")
+```
+
+---
+
+## Export Combined Results
+
+- Write merged taxon-by-sample table
+- Write combined species list with metadata
+- Write camera trap comparison table
+
+```{r export_results}
+output_dir <- here("Data", "derived")
+dir.create(output_dir, showWarnings = FALSE)
+
+write_tsv(combined_taxon_table,
+          file.path(output_dir, "combined_taxon_table.tsv"))
+
+write_tsv(combined_species_list,
+          file.path(output_dir, "combined_species_list.tsv"))
+
+write_tsv(camera_trap_comparison_full,
+          file.path(output_dir, "camera_trap_comparison.tsv"))
+
+cat("Exported combined_taxon_table.tsv:",
+    ncol(combined_taxon_table) - 1, "taxa x",
+    nrow(combined_taxon_table), "samples\n")
+cat("Exported combined_species_list.tsv:",
+    nrow(combined_species_list), "taxa\n")
+cat("Exported camera_trap_comparison.tsv:",
+    nrow(camera_trap_comparison_full), "entries\n")
+```
+
+---
+
+## Session Information
+
+- Record R environment for reproducibility
+
+```{r session_info}
+sessionInfo()
+```
