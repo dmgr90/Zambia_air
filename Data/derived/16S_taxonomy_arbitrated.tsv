@@ -1,0 +1,368 @@
+marker	query_id	pct_identity	query_cov	bit_score	kingdom	phylum	class	order	family	genus	species	final_species	final_taxonomy_note	assignment_category	is_contaminant	is_vertebrate	is_human	is_nontarget	n_hits	n_local_hits	n_species_matched	candidate_species	local_congener_missing	missing_local_species	n_swarm_otus_collapsed	is_species_level_assignment
+16S	swarm_1	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	14	FALSE
+16S	swarm_10	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_100	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_101	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_102	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_103	100	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Elephas	Elephas_maximus	Elephas_maximus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Elephas_maximus	FALSE	NA	1	TRUE
+16S	swarm_104	98.9	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	NA	Capra sp.	Genus-level unresolved among non-local species; candidates: Capra_caucasica; Capra_nubiana	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Capra_caucasica; Capra_nubiana	FALSE	NA	1	FALSE
+16S	swarm_105	100	100	0	Animalia	Chordata	Mammalia	Chiroptera	Molossidae	Chaerephon	Chaerephon_pusillus	Chaerephon_pusillus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Chaerephon_pusillus	FALSE	NA	1	TRUE
+16S	swarm_106	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_107	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_108	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_109	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_11	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_110	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Taurotragus	Taurotragus_oryx	Taurotragus_oryx	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Taurotragus_oryx [local]	FALSE	NA	2	TRUE
+16S	swarm_111	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_112	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_113	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_114	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_115	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	Capra_hircus	Capra_hircus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	2	0	1	Capra_hircus	FALSE	NA	1	TRUE
+16S	swarm_116	100	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Mus	Mus_minutoides	Mus_minutoides	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mus_minutoides [local]	FALSE	Mus indutus; Mus minutoides; Mus musculus; Mus neavei; Mus setzeri; Mus triton	1	TRUE
+16S	swarm_117	100	100	0	Animalia	Chordata	Mammalia	Chiroptera	Pteropodidae	Epomophorus	NA	Epomophorus sp.	Genus-level unresolved among mixed local/non-local species; local genus preferred; candidates: Epomophorus_gambianus [local]; Epomophorus_minor [local]; Epomophorus_pusillus	arbitrated_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	3	2	3	Epomophorus_gambianus [local]; Epomophorus_minor [local]; Epomophorus_pusillus	FALSE	NA	1	FALSE
+16S	swarm_118	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_119	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_12	98.9	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Giraffidae	Giraffa	Giraffa_tippelskirchi	Giraffa_tippelskirchi	Local-priority species arbitration; candidates: Giraffa_tippelskirchi [local]; Giraffa_reticulata	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Giraffa_tippelskirchi [local]; Giraffa_reticulata	FALSE	Giraffa giraffa; Giraffa tippelskirchi; Giraffa camelopardalis	5	TRUE
+16S	swarm_120	98.9	100	0	Animalia	Chordata	Mammalia	Rodentia	Sciuridae	Heliosciurus	Heliosciurus_mutabilis	Heliosciurus_mutabilis	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Heliosciurus_mutabilis [local]	FALSE	Heliosciurus gambianus; Heliosciurus mutabilis	1	TRUE
+16S	swarm_121	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_122	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_123	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_124	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_125	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_126	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_127	100	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Gerbilliscus	Gerbilliscus_leucogaster	Gerbilliscus_leucogaster	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Gerbilliscus_leucogaster [local]	FALSE	Gerbilliscus boehmi; Gerbilliscus brantsii; Gerbilliscus leucogaster; Gerbilliscus validus	1	TRUE
+16S	swarm_128	100	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Rattus	Rattus_rattus	Rattus_rattus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Rattus_rattus [local]	FALSE	Rattus rattus	1	TRUE
+16S	swarm_129	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_13	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_130	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_131	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_132	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Ovis	Ovis_aries	Ovis_aries	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	6	0	4	Ovis_aries; Ovis_canadensis; Ovis_dalli; Ovis_nivicola	FALSE	NA	1	TRUE
+16S	swarm_133	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_134	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_135	100	100	0	Animalia	Chordata	Mammalia	Perissodactyla	Equidae	Equus	Equus_asinus	Equus_asinus	Non-local; local congener missing from refdb: Equus grevyi; Equus quagga	nonlocal_local_congener_missing	FALSE	TRUE	FALSE	FALSE	1	0	1	Equus_asinus	TRUE	Equus grevyi; Equus quagga	1	TRUE
+16S	swarm_136	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_137	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_139	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_14	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_140	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_141	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Viverridae	Civettictis	Civettictis_civetta	Civettictis_civetta	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Civettictis_civetta [local]	FALSE	Civettictis civetta	1	TRUE
+16S	swarm_143	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_144	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_145	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Bos	Bos_taurus	Bos_taurus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	3	0	1	Bos_taurus	FALSE	NA	1	TRUE
+16S	swarm_147	99	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Loxodonta	Loxodonta_africana	Loxodonta_africana	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Loxodonta_africana [local]	FALSE	Loxodonta africana	1	TRUE
+16S	swarm_149	97.8	101.08695652173914	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Tragelaphus	Tragelaphus_spekii	Tragelaphus_spekii	Local-priority species arbitration; candidates: Tragelaphus_spekii [local]; Tragelaphus_angasii; Tragelaphus_buxtoni; Tragelaphus_imberbis	arbitrated_local	FALSE	TRUE	FALSE	FALSE	4	1	4	Tragelaphus_spekii [local]; Tragelaphus_angasii; Tragelaphus_buxtoni; Tragelaphus_imberbis	FALSE	Tragelaphus oryx; Tragelaphus scriptus; Tragelaphus spekei; Tragelaphus strepsiceros	1	TRUE
+16S	swarm_15	97.8	100	0	Animalia	Chordata	Mammalia	Carnivora	Viverridae	Genetta	Genetta_maculata	Genetta_maculata	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Genetta_maculata [local]	FALSE	Genetta angolensis; Genetta genetta; Genetta maculata	1	TRUE
+16S	swarm_150	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_151	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_152	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_153	97.8	100	0	Animalia	Chordata	Mammalia	Perissodactyla	Equidae	Equus	Equus_alaskae	Equus_alaskae	Non-local; local congener missing from refdb: Equus grevyi; Equus quagga	nonlocal_local_congener_missing	FALSE	TRUE	FALSE	FALSE	2	0	1	Equus_alaskae	TRUE	Equus grevyi; Equus quagga	1	TRUE
+16S	swarm_154	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_155	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_156	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_157	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_158	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_159	98.9	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Kobus	Kobus_leche	Kobus_leche	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Kobus_leche [local]	FALSE	Kobus ellipsiprymnus; Kobus leche; Kobus vardonii	1	TRUE
+16S	swarm_16	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Suidae	Sus	Sus_barbatus	Sus_barbatus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	2	0	1	Sus_barbatus	FALSE	NA	2	TRUE
+16S	swarm_160	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_161	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_162	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_163	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_164	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_165	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_166	98.9	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	1	FALSE
+16S	swarm_167	97.8	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	1	FALSE
+16S	swarm_169	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_17	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_171	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_172	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	NA	Capra sp.	Genus-level unresolved among non-local species; candidates: Capra_caucasica; Capra_falconeri; Capra_nubiana	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	3	0	3	Capra_caucasica; Capra_falconeri; Capra_nubiana	FALSE	NA	1	FALSE
+16S	swarm_173	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_174	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_175	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_176	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_177	98.1	100	0	Animalia	Chordata	Amphibia	Anura	Rhacophoridae	Chiromantis	Chiromantis_xerampelina	Chiromantis_xerampelina	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Chiromantis_xerampelina [local]	FALSE	Chiromantis xerampelina	1	TRUE
+16S	swarm_178	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	NA	Capra sp.	Genus-level unresolved among non-local species; candidates: Capra_caucasica; Capra_nubiana	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Capra_caucasica; Capra_nubiana	FALSE	NA	1	FALSE
+16S	swarm_179	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_18	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Aepyceros	Aepyceros_melampus	Aepyceros_melampus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Aepyceros_melampus [local]	FALSE	Aepyceros melampus	2	TRUE
+16S	swarm_180	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_183	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_184	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_185	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_186	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_19	97.9	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Suidae	Sus	Sus_barbatus	Sus_barbatus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	2	0	1	Sus_barbatus	FALSE	NA	1	TRUE
+16S	swarm_190	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_191	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_192	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_193	97.9	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Mus	Mus_minutoides	Mus_minutoides	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mus_minutoides [local]	FALSE	Mus indutus; Mus minutoides; Mus musculus; Mus neavei; Mus setzeri; Mus triton	1	TRUE
+16S	swarm_194	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_196	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_197	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_199	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_2	100	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	7	FALSE
+16S	swarm_20	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Syncerus	Syncerus_caffer	Syncerus_caffer	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Syncerus_caffer [local]	FALSE	Syncerus caffer	3	TRUE
+16S	swarm_202	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_203	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_204	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_205	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Herpestidae	Galerella	Galerella_sanguinea	Galerella_sanguinea	Local-priority species arbitration; candidates: Galerella_sanguinea [local]; Herpestes_javanicus	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Galerella_sanguinea [local]; Herpestes_javanicus	FALSE	NA	1	TRUE
+16S	swarm_208	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_209	99	100	0	Animalia	Chordata	Aves	Passeriformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Camarhynchus_heliobates; Camarhynchus_pallidus; Camarhynchus_parvulus; Camarhynchus_psittacula; Piranga_hepatica; Piranga_lutea; Piranga_olivacea	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	7	0	7	Camarhynchus_heliobates; Camarhynchus_pallidus; Camarhynchus_parvulus; Camarhynchus_psittacula; Piranga_hepatica; Piranga_lutea; Piranga_olivacea	FALSE	NA	1	FALSE
+16S	swarm_21	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Hippopotamidae	Hippopotamus	Hippopotamus_amphibius	Hippopotamus_amphibius	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Hippopotamus_amphibius [local]	FALSE	Hippopotamus amphibius	1	TRUE
+16S	swarm_210	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_211	97.8	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Loxodonta	Loxodonta_africana	Loxodonta_africana	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Loxodonta_africana [local]	FALSE	Loxodonta africana	1	TRUE
+16S	swarm_213	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Suidae	Potamochoerus	Potamochoerus_larvatus	Potamochoerus_larvatus	Local-priority species arbitration; candidates: Potamochoerus_larvatus [local]; Potamochoerus_porcus	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Potamochoerus_larvatus [local]; Potamochoerus_porcus	FALSE	Potamochoerus larvatus	1	TRUE
+16S	swarm_214	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_215	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_216	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_217	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_22	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_220	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_221	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_222	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_225	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_229	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Tragelaphus	Tragelaphus_strepsiceros	Tragelaphus_strepsiceros	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Tragelaphus_strepsiceros [local]	FALSE	Tragelaphus oryx; Tragelaphus scriptus; Tragelaphus spekei; Tragelaphus strepsiceros	1	TRUE
+16S	swarm_23	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Herpestidae	Mungos	Mungos_mungo	Mungos_mungo	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mungos_mungo [local]	FALSE	Mungos mungo	3	TRUE
+16S	swarm_230	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_231	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_233	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_234	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_236	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_237	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_238	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_239	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_24	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Hippotragus	Hippotragus_equinus	Hippotragus_equinus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Hippotragus_equinus [local]	FALSE	Hippotragus equinus; Hippotragus niger	3	TRUE
+16S	swarm_240	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_241	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_243	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_246	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_25	98.9	100	0	Animalia	Chordata	Mammalia	Carnivora	Canidae	Canis	Canis_lupus	Canis_lupus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	4	0	4	Canis_aureus; Canis_latrans; Canis_lupus; Canis_simensis	FALSE	Canis adustus	3	TRUE
+16S	swarm_250	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_253	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_254	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_255	97.8	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Thallomys	Thallomys_paedulcus	Thallomys_paedulcus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Thallomys_paedulcus [local]	FALSE	Thallomys paedulcus	1	TRUE
+16S	swarm_258	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_259	100	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Loxodonta	Loxodonta_africana	Loxodonta_africana	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Loxodonta_africana [local]	FALSE	Loxodonta africana	1	TRUE
+16S	swarm_26	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_263	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_265	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_266	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_267	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_268	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_269	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_27	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	3	FALSE
+16S	swarm_271	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_272	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_273	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_275	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Suidae	Sus	Sus_barbatus	Sus_barbatus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	2	0	1	Sus_barbatus	FALSE	NA	1	TRUE
+16S	swarm_276	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_277	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_278	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_279	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_28	97.9	101.05263157894737	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Mus	Mus_minutoides	Mus_minutoides	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mus_minutoides [local]	FALSE	Mus indutus; Mus minutoides; Mus musculus; Mus neavei; Mus setzeri; Mus triton	1	TRUE
+16S	swarm_280	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_282	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_283	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_285	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_287	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_288	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_289	100	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Loxodonta	Loxodonta_africana	Loxodonta_africana	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Loxodonta_africana [local]	FALSE	Loxodonta africana	1	TRUE
+16S	swarm_29	98.9	100	0	Animalia	Chordata	Mammalia	Soricomorpha	Soricidae	Crocidura	Crocidura_fuscomurina	Crocidura_fuscomurina	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Crocidura_fuscomurina [local]	FALSE	Crocidura fuscomurina; Crocidura ansellorum; Crocidura cyanea; Crocidura hirta; Crocidura luna; Crocidura mariquensis; Crocidura nigrofusca; Crocidura olivieri; Crocidura parvipes; Crocidura pitmani; Crocidura turba	1	TRUE
+16S	swarm_290	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_294	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_296	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_297	97.9	100	0	Animalia	Chordata	Mammalia	Primates	Cercopithecidae	Chlorocebus	NA	Chlorocebus sp.	Genus-level unresolved among non-local species; candidates: Chlorocebus_aethiops_x_Chlorocebus_pygerythrus; Chlorocebus_cynosuros; Chlorocebus_djamdjamensis	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	3	0	3	Chlorocebus_aethiops_x_Chlorocebus_pygerythrus; Chlorocebus_cynosuros; Chlorocebus_djamdjamensis	FALSE	NA	1	FALSE
+16S	swarm_299	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_3	100	100	0	Animalia	Chordata	Mammalia	Proboscidea	Elephantidae	Loxodonta	Loxodonta_africana	Loxodonta_africana	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Loxodonta_africana [local]	FALSE	Loxodonta africana	7	TRUE
+16S	swarm_30	98.9	100	0	Animalia	Chordata	Mammalia	Carnivora	Felidae	Leopardus	Leopardus_pardalis	Leopardus_pardalis	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Leopardus_pardalis	FALSE	NA	2	TRUE
+16S	swarm_300	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_301	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_302	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_304	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_305	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_306	100	100	0	Animalia	Chordata	Mammalia	Perissodactyla	Equidae	Equus	Equus_alaskae	Equus_alaskae	Non-local; local congener missing from refdb: Equus grevyi; Equus quagga	nonlocal_local_congener_missing	FALSE	TRUE	FALSE	FALSE	2	0	1	Equus_alaskae	TRUE	Equus grevyi; Equus quagga	1	TRUE
+16S	swarm_307	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_308	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_309	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Bos	Bos_taurus	Bos_taurus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	3	0	1	Bos_taurus	FALSE	NA	1	TRUE
+16S	swarm_31	97.8	100	0	Animalia	Chordata	Mammalia	Macroscelidea	Macroscelididae	Petrodromus	Petrodromus_tetradactylus	Petrodromus_tetradactylus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Petrodromus_tetradactylus [local]	FALSE	Petrodromus tetradactylus	1	TRUE
+16S	swarm_310	100	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	1	FALSE
+16S	swarm_311	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_313	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_314	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_315	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Felidae	Neofelis	Neofelis_diardi	Neofelis_diardi	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Neofelis_diardi	FALSE	NA	1	TRUE
+16S	swarm_316	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_317	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_318	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_319	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_32	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Connochaetes	Connochaetes_taurinus	Connochaetes_taurinus	Local-priority species arbitration; candidates: Connochaetes_taurinus [local]; Connochaetes_gnou	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Connochaetes_taurinus [local]; Connochaetes_gnou	FALSE	NA	2	TRUE
+16S	swarm_320	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_321	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_322	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_323	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_324	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_325	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_326	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_328	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_329	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_33	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Felidae	Panthera	Panthera_leo	Panthera_leo	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Panthera_leo [local]	FALSE	Panthera leo; Panthera pardus	1	TRUE
+16S	swarm_331	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_333	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_334	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_336	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_337	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_338	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_339	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_34	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_341	99	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	1	FALSE
+16S	swarm_342	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_343	97.8	100	0	Animalia	Chordata	Mammalia	Carnivora	Viverridae	Genetta	Genetta_maculata	Genetta_maculata	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Genetta_maculata [local]	FALSE	Genetta angolensis; Genetta genetta; Genetta maculata	1	TRUE
+16S	swarm_344	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_345	97.8	100	0	Animalia	Chordata	Mammalia	Carnivora	Herpestidae	Mungos	Mungos_mungo	Mungos_mungo	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mungos_mungo [local]	FALSE	Mungos mungo	1	TRUE
+16S	swarm_346	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_348	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_349	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Kobus	Kobus_ellipsiprymnus	Kobus_ellipsiprymnus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Kobus_ellipsiprymnus [local]	FALSE	Kobus ellipsiprymnus; Kobus leche; Kobus vardonii	1	TRUE
+16S	swarm_35	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_350	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_352	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_353	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_356	97.8	100	0	Animalia	Chordata	Squamata	Perciformes	NA	NA	NA	NA	Genus-level unresolved among non-local species; candidates: Cnemaspis_nilagirica; Pinjalo_pinjalo	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	2	0	2	Cnemaspis_nilagirica; Pinjalo_pinjalo	FALSE	NA	1	FALSE
+16S	swarm_357	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_359	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_36	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_361	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Canidae	Lycaon	Lycaon_pictus	Lycaon_pictus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Lycaon_pictus [local]	FALSE	Lycaon pictus	1	TRUE
+16S	swarm_362	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_364	97.8	100	0	Animalia	Chordata	Mammalia	Erinaceomorpha	Erinaceidae	Atelerix	Atelerix_albiventris	Atelerix_albiventris	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Atelerix_albiventris [local]	FALSE	Atelerix albiventris	1	TRUE
+16S	swarm_365	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_368	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_369	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_37	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_370	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_371	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_373	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_374	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_376	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_378	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_38	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_383	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_384	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_385	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_386	97.6	100	0	Animalia	Chordata	Mammalia	Soricomorpha	Soricidae	Crocidura	Crocidura_fuscomurina	Crocidura_fuscomurina	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Crocidura_fuscomurina [local]	FALSE	Crocidura fuscomurina; Crocidura ansellorum; Crocidura cyanea; Crocidura hirta; Crocidura luna; Crocidura mariquensis; Crocidura nigrofusca; Crocidura olivieri; Crocidura parvipes; Crocidura pitmani; Crocidura turba	1	TRUE
+16S	swarm_389	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_39	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_391	98.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Hippopotamidae	Hippopotamus	Hippopotamus_amphibius	Hippopotamus_amphibius	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Hippopotamus_amphibius [local]	FALSE	Hippopotamus amphibius	1	TRUE
+16S	swarm_392	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_393	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_394	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_395	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_398	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_399	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Syncerus	Syncerus_caffer	Syncerus_caffer	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Syncerus_caffer [local]	FALSE	Syncerus caffer	1	TRUE
+16S	swarm_4	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	3	FALSE
+16S	swarm_40	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_400	97.7	100	0	Animalia	Chordata	Mammalia	Carnivora	Mustelidae	Mellivora	Mellivora_capensis	Mellivora_capensis	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mellivora_capensis [local]	FALSE	Mellivora capensis	1	TRUE
+16S	swarm_401	99.1	100	0	Animalia	Chordata	Amphibia	Anura	Ptychadenidae	Ptychadena	Ptychadena_mossambica	Ptychadena_mossambica	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Ptychadena_mossambica [local]	FALSE	Ptychadena anchietae; Ptychadena ansorgii; Ptychadena bunoderma; Ptychadena grandisonae; Ptychadena guibei; Ptychadena keilingi; Ptychadena mascareniensis; Ptychadena mossambica; Ptychadena obscura; Ptychadena oxyrhynchus; Ptychadena perplicata; Ptychadena porosissima; Ptychadena subpunctata; Ptychadena taenioscelis; Ptychadena upembae; Ptychadena uzungwensis	1	TRUE
+16S	swarm_402	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_403	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_404	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_406	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_407	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_409	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_41	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_410	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_412	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_413	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_414	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_415	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_416	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_417	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_418	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_419	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_42	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_420	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_421	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_422	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_423	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_424	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_425	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_426	97.9	100	0	Animalia	Chordata	Mammalia	Carnivora	Viverridae	Genetta	Genetta_maculata	Genetta_maculata	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Genetta_maculata [local]	FALSE	Genetta angolensis; Genetta genetta; Genetta maculata	1	TRUE
+16S	swarm_427	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_428	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_429	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_43	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_430	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_431	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_432	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_433	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_434	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_435	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_436	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_437	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_438	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_439	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_44	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Hyaenidae	Crocuta	Crocuta_crocuta	Crocuta_crocuta	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Crocuta_crocuta [local]	FALSE	Crocuta crocuta	3	TRUE
+16S	swarm_440	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_441	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_442	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_443	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_444	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_445	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_446	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_447	97.8	100	0	Animalia	Chordata	Mammalia	Primates	Cercopithecidae	Papio	Papio_ursinus	Papio_ursinus	Local-priority species arbitration; candidates: Papio_ursinus [local]; Papio_kindae	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Papio_ursinus [local]; Papio_kindae	FALSE	Papio cynocephalus; Papio ursinus	1	TRUE
+16S	swarm_448	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_449	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_45	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_450	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_451	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_46	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Kobus	Kobus_ellipsiprymnus	Kobus_ellipsiprymnus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Kobus_ellipsiprymnus [local]	FALSE	Kobus ellipsiprymnus; Kobus leche; Kobus vardonii	3	TRUE
+16S	swarm_47	98.9	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Suidae	Phacochoerus	Phacochoerus_africanus	Phacochoerus_africanus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Phacochoerus_africanus [local]	FALSE	Phacochoerus africanus	1	TRUE
+16S	swarm_48	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_49	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_5	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	5	FALSE
+16S	swarm_50	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_51	97.8	100	0	Animalia	Chordata	Mammalia	Rodentia	Muridae	Mastomys	Mastomys_natalensis	Mastomys_natalensis	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mastomys_natalensis [local]	FALSE	Mastomys natalensis	2	TRUE
+16S	swarm_52	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_53	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_54	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_55	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_56	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Hippotragus	Hippotragus_niger	Hippotragus_niger	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Hippotragus_niger [local]	FALSE	Hippotragus equinus; Hippotragus niger	2	TRUE
+16S	swarm_57	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_58	98.9	100	0	Animalia	Chordata	Mammalia	Proboscidea	Mammutidae	Mammut	Mammut_pacificus	Mammut_pacificus	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Mammut_pacificus	FALSE	NA	2	TRUE
+16S	swarm_59	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	NA	Capra sp.	Genus-level unresolved among non-local species; candidates: Capra_caucasica; Capra_falconeri; Capra_nubiana	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	3	0	3	Capra_caucasica; Capra_falconeri; Capra_nubiana	FALSE	NA	2	FALSE
+16S	swarm_6	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capra	Capra_hircus	Capra_hircus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	2	0	1	Capra_hircus	FALSE	NA	2	TRUE
+16S	swarm_60	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_61	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_62	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_63	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Tragelaphus	Tragelaphus_scriptus	Tragelaphus_scriptus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Tragelaphus_scriptus [local]	FALSE	Tragelaphus oryx; Tragelaphus scriptus; Tragelaphus spekei; Tragelaphus strepsiceros	1	TRUE
+16S	swarm_64	97.9	100	0	Animalia	Chordata	Mammalia	Primates	Cercopithecidae	Papio	Papio_ursinus	Papio_ursinus	Local-priority species arbitration; candidates: Papio_ursinus [local]; Papio_kindae	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Papio_ursinus [local]; Papio_kindae	FALSE	Papio cynocephalus; Papio ursinus	1	TRUE
+16S	swarm_65	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_66	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_69	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_7	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Bos	Bos_taurus	Bos_taurus	Known contaminant	contaminant	TRUE	TRUE	FALSE	FALSE	3	0	1	Bos_taurus	FALSE	NA	4	TRUE
+16S	swarm_70	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Mustelidae	Mellivora	Mellivora_capensis	Mellivora_capensis	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Mellivora_capensis [local]	FALSE	Mellivora capensis	3	TRUE
+16S	swarm_71	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_72	100	100	0	Animalia	Chordata	Mammalia	Soricomorpha	Soricidae	Crocidura	Crocidura_hirta	Crocidura_hirta	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Crocidura_hirta [local]	FALSE	Crocidura fuscomurina; Crocidura ansellorum; Crocidura cyanea; Crocidura hirta; Crocidura luna; Crocidura mariquensis; Crocidura nigrofusca; Crocidura olivieri; Crocidura parvipes; Crocidura pitmani; Crocidura turba	2	TRUE
+16S	swarm_73	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_74	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_75	97.9	100	0	Animalia	Chordata	Mammalia	Erinaceomorpha	Erinaceidae	Atelerix	Atelerix_albiventris	Atelerix_albiventris	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Atelerix_albiventris [local]	FALSE	Atelerix albiventris	1	TRUE
+16S	swarm_76	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_77	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_78	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_79	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_8	98.9	100	0	Animalia	Chordata	Mammalia	Perissodactyla	Equidae	Equus	Equus_alaskae	Equus_alaskae	Non-local; local congener missing from refdb: Equus grevyi; Equus quagga	nonlocal_local_congener_missing	FALSE	TRUE	FALSE	FALSE	2	0	1	Equus_alaskae	TRUE	Equus grevyi; Equus quagga	2	TRUE
+16S	swarm_80	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Tragelaphus	Tragelaphus_scriptus	Tragelaphus_scriptus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Tragelaphus_scriptus [local]	FALSE	Tragelaphus oryx; Tragelaphus scriptus; Tragelaphus spekei; Tragelaphus strepsiceros	1	TRUE
+16S	swarm_81	100	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Kobus	Kobus_vardonii	Kobus_vardonii	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Kobus_vardonii [local]	FALSE	Kobus ellipsiprymnus; Kobus leche; Kobus vardonii	1	TRUE
+16S	swarm_82	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_83	100	100	0	Animalia	Chordata	Mammalia	Carnivora	Herpestidae	Rhynchogale	Rhynchogale_melleri	Rhynchogale_melleri	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Rhynchogale_melleri [local]	FALSE	Rhynchogale melleri	1	TRUE
+16S	swarm_84	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_85	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_86	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_87	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_88	97.8	100	0	Animalia	Chordata	Mammalia	Carnivora	Felidae	Felis	Felis_chaus	Felis_chaus	Non-local; local congener missing from refdb: Felis silvestris	nonlocal_local_congener_missing	FALSE	TRUE	FALSE	FALSE	1	0	1	Felis_chaus	TRUE	Felis silvestris	1	TRUE
+16S	swarm_89	100	100	0	Animalia	Chordata	Mammalia	Primates	Cercopithecidae	Papio	Papio_ursinus	Papio_ursinus	Local-priority species arbitration; candidates: Papio_ursinus [local]; Papio_kindae	arbitrated_local	FALSE	TRUE	FALSE	FALSE	2	1	2	Papio_ursinus [local]; Papio_kindae	FALSE	Papio cynocephalus; Papio ursinus	1	TRUE
+16S	swarm_9	98.9	100	0	Animalia	Chordata	Mammalia	Primates	Cercopithecidae	Chlorocebus	NA	Chlorocebus sp.	Genus-level unresolved among non-local species; candidates: Chlorocebus_aethiops_x_Chlorocebus_pygerythrus; Chlorocebus_cynosuros; Chlorocebus_sabaeus	nonlocal_ambiguous_genus	FALSE	TRUE	FALSE	FALSE	3	0	3	Chlorocebus_aethiops_x_Chlorocebus_pygerythrus; Chlorocebus_cynosuros; Chlorocebus_sabaeus	FALSE	NA	5	FALSE
+16S	swarm_90	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	2	FALSE
+16S	swarm_91	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_92	97.8	100	0	Animalia	Chordata	Mammalia	Artiodactyla	Bovidae	Capricornis	Capricornis_swinhoei	Capricornis_swinhoei	Not in local species list	unambiguous_nonlocal	FALSE	TRUE	FALSE	FALSE	1	0	1	Capricornis_swinhoei	FALSE	NA	1	TRUE
+16S	swarm_93	98.9	100	0	Animalia	Chordata	Mammalia	Tubulidentata	Orycteropodidae	Orycteropus	Orycteropus_afer	Orycteropus_afer	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Orycteropus_afer [local]	FALSE	Orycteropus afer	1	TRUE
+16S	swarm_94	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_95	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_96	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_97	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE
+16S	swarm_98	97.8	100	0	Animalia	Chordata	Mammalia	Chiroptera	Vespertilionidae	Afronycteris	Afronycteris_nanus	Afronycteris_nanus	NA	unambiguous_local	FALSE	TRUE	FALSE	FALSE	1	1	1	Afronycteris_nanus [local]	FALSE	NA	1	TRUE
+16S	swarm_99	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	No vsearch hit at >=97% id / >=90% qcov	unassigned_no_hit	FALSE	FALSE	FALSE	FALSE	0	0	0	NA	FALSE	NA	1	FALSE

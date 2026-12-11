@@ -1,0 +1,233 @@
+marker	query_id	taxon_id	final_species	assignment_category	total_reads	reads_in_negatives	reads_in_biological	num_neg_samples	num_bio_samples	max_reads_per_neg	removal_reason
+12S	Xenopus_muelleri	Xenopus_muelleri	Xenopus_muelleri	arbitrated_local	50783	19754	31029	2	6	18760	keep
+12S	Homo_sapiens	Homo_sapiens	Homo_sapiens	domestic	285417	4832	280585	4	24	3177	keep
+12S	Cairina_moschata	Cairina_moschata	Cairina_moschata	domestic	12770	2366	10404	3	8	1808	keep
+12S	Sus_scrofa	Sus_scrofa	Sus_scrofa	domestic	12693	1637	11056	3	18	1531	keep
+12S	Alopochen_aegyptiaca	Alopochen_aegyptiaca	Alopochen_aegyptiaca	unambiguous_local	25839	788	25051	2	9	435	keep
+12S	Clarias_gariepinus	Clarias_gariepinus	Clarias_gariepinus	unambiguous_nonlocal	8563	689	7874	2	10	641	keep
+12S	Streptopelia_capicola	Streptopelia_capicola	Streptopelia_capicola	unambiguous_local	258725	447	258278	1	22	447	keep
+12S	Gallus_gallus	Gallus_gallus	Gallus_gallus	domestic	744291	436	743855	3	24	415	keep
+12S	Gallinula_tenebrosa	Gallinula_tenebrosa	Gallinula_tenebrosa	nonlocal_local_congener_missing	253	253	0	1	0	253	only_in_negatives
+12S	Columba_livia	Columba_livia	Columba_livia	domestic	108869	188	108681	1	11	188	keep
+12S	Numida_meleagris	Numida_meleagris	Numida_meleagris	unambiguous_local	1929847	159	1929688	3	24	144	keep
+12S	Oreochromis_tanganicae	Oreochromis_tanganicae	Oreochromis_tanganicae	unambiguous_nonlocal	540	149	391	2	1	137	fewer_bio_than_neg_samples
+12S	Tropheus_duboisi	Tropheus_duboisi	Tropheus_duboisi	unambiguous_nonlocal	285	37	248	2	3	30	keep
+12S	Myocastor_coypus	Myocastor_coypus	Myocastor_coypus	unambiguous_nonlocal	3284	28	3256	1	1	28	fewer_bio_than_neg_samples
+12S	Abramis_brama	Abramis_brama	Abramis_brama	unambiguous_nonlocal	26	26	0	1	0	26	only_in_negatives
+12S	12S_swarm_1235	12S_swarm_1235	Xenopus sp.	nonlocal_ambiguous_genus	10	5	5	1	1	5	dominant_in_negatives
+12S	Geranospiza_caerulescens	Geranospiza_caerulescens	Geranospiza_caerulescens	unambiguous_nonlocal	202702	3	202699	1	21	3	keep
+12S	12S_swarm_3021	12S_swarm_3021	Accipitridae (unresolved)	nonlocal_ambiguous_genus	3	3	0	1	0	3	only_in_negatives
+12S	Anas_melleri	Anas_melleri	Anas_melleri	nonlocal_local_congener_missing	3	3	0	1	0	3	only_in_negatives
+12S	Pternistis_erckelii	Pternistis_erckelii	Pternistis_erckelii	nonlocal_local_congener_missing	291351	2	291349	1	23	2	keep
+12S	Anser_anser	Anser_anser	Anser_anser	domestic	4	2	2	1	1	2	dominant_in_negatives
+12S	Tockus_erythrorhynchus	Tockus_erythrorhynchus	Tockus_erythrorhynchus	unambiguous_local	216753	0	216753	0	21	0	keep
+12S	Plocepasser_mahali	Plocepasser_mahali	Plocepasser_mahali	unambiguous_local	160628	0	160628	0	23	0	keep
+12S	Passer_domesticus	Passer_domesticus	Passer_domesticus	arbitrated_local	150886	0	150886	0	20	0	keep
+12S	12S_swarm_11	12S_swarm_11	Vidua sp.	arbitrated_ambiguous_genus	128213	0	128213	0	22	0	keep
+12S	Amblyospiza_albifrons	Amblyospiza_albifrons	Amblyospiza_albifrons	unambiguous_local	120236	0	120236	0	23	0	keep
+12S	12S_swarm_19	12S_swarm_19	Hirundinidae (unresolved)	nonlocal_ambiguous_genus	114742	0	114742	0	23	0	keep
+12S	Pternistis_swainsonii	Pternistis_swainsonii	Pternistis_swainsonii	unambiguous_local	112004	0	112004	0	16	0	keep
+12S	Ardea_cinerea	Ardea_cinerea	Ardea_cinerea	unambiguous_local	95351	0	95351	0	19	0	keep
+12S	12S_swarm_17	12S_swarm_17	Agapornis sp.	arbitrated_ambiguous_genus	90641	0	90641	0	20	0	keep
+12S	12S_swarm_14	12S_swarm_14	Symposiachrus sp.	nonlocal_ambiguous_genus	87825	0	87825	0	18	0	keep
+12S	Eurillas_virens	Eurillas_virens	Eurillas_virens	unambiguous_local	65685	0	65685	0	16	0	keep
+12S	Erythrura_gouldiae	Erythrura_gouldiae	Erythrura_gouldiae	unambiguous_nonlocal	58573	0	58573	0	23	0	keep
+12S	Hedydipna_collaris	Hedydipna_collaris	Hedydipna_collaris	unambiguous_local	58408	0	58408	0	8	0	keep
+12S	Accipiter_badius	Accipiter_badius	Accipiter_badius	unambiguous_local	58330	0	58330	0	11	0	keep
+12S	Thallomys_paedulcus	Thallomys_paedulcus	Thallomys_paedulcus	unambiguous_local	57044	0	57044	0	9	0	keep
+12S	Sitta_carolinensis	Sitta_carolinensis	Sitta_carolinensis	unambiguous_nonlocal	54061	0	54061	0	19	0	keep
+12S	12S_swarm_24	12S_swarm_24	Giraffa sp.	arbitrated_ambiguous_genus	53423	0	53423	0	13	0	keep
+12S	Otolemur_crassicaudatus	Otolemur_crassicaudatus	Otolemur_crassicaudatus	unambiguous_local	51625	0	51625	0	5	0	keep
+12S	Hippopotamus_amphibius	Hippopotamus_amphibius	Hippopotamus_amphibius	unambiguous_local	51191	0	51191	0	21	0	keep
+12S	Quelea_quelea	Quelea_quelea	Quelea_quelea	unambiguous_local	48929	0	48929	0	20	0	keep
+12S	Lonchura_cucullata	Lonchura_cucullata	Lonchura_cucullata	arbitrated_local	48328	0	48328	0	14	0	keep
+12S	Urocolius_indicus	Urocolius_indicus	Urocolius_indicus	unambiguous_local	46656	0	46656	0	10	0	keep
+12S	Sclerophrys_pusilla	Sclerophrys_pusilla	Sclerophrys_pusilla	unambiguous_local	39425	0	39425	0	1	0	keep
+12S	Paraxerus_cepapi	Paraxerus_cepapi	Paraxerus_cepapi	arbitrated_local	35501	0	35501	0	23	0	keep
+12S	Mus_minutoides	Mus_minutoides	Mus_minutoides	unambiguous_local	34332	0	34332	0	8	0	keep
+12S	Turdus_olivaceofuscus	Turdus_olivaceofuscus	Turdus_olivaceofuscus	nonlocal_local_congener_missing	31532	0	31532	0	9	0	keep
+12S	Cypsiurus_parvus	Cypsiurus_parvus	Cypsiurus_parvus	unambiguous_local	31320	0	31320	0	13	0	keep
+12S	Dendropicos_fuscescens	Dendropicos_fuscescens	Dendropicos_fuscescens	unambiguous_local	31304	0	31304	0	5	0	keep
+12S	Tachybaptus_ruficollis	Tachybaptus_ruficollis	Tachybaptus_ruficollis	unambiguous_local	29464	0	29464	0	2	0	keep
+12S	Actophilornis_africanus	Actophilornis_africanus	Actophilornis_africanus	unambiguous_local	28555	0	28555	0	8	0	keep
+12S	Ploceus_philippinus	Ploceus_philippinus	Ploceus_philippinus	nonlocal_local_congener_missing	26314	0	26314	0	12	0	keep
+12S	Syncerus_caffer	Syncerus_caffer	Syncerus_caffer	unambiguous_local	24989	0	24989	0	9	0	keep
+12S	Galago_moholi	Galago_moholi	Galago_moholi	unambiguous_local	24920	0	24920	0	5	0	keep
+12S	Turtur_chalcospilos	Turtur_chalcospilos	Turtur_chalcospilos	unambiguous_local	23124	0	23124	0	20	0	keep
+12S	Laniarius_ferrugineus	Laniarius_ferrugineus	Laniarius_ferrugineus	nonlocal_local_congener_missing	22137	0	22137	0	15	0	keep
+12S	Veniliornis_callonotus	Veniliornis_callonotus	Veniliornis_callonotus	unambiguous_nonlocal	21347	0	21347	0	5	0	keep
+12S	Aepyceros_melampus	Aepyceros_melampus	Aepyceros_melampus	unambiguous_local	21281	0	21281	0	14	0	keep
+12S	Aquila_nipalensis	Aquila_nipalensis	Aquila_nipalensis	arbitrated_local	19653	0	19653	0	5	0	keep
+12S	12S_swarm_63	12S_swarm_63	Seicercus sp.	nonlocal_ambiguous_genus	19637	0	19637	0	14	0	keep
+12S	Ploceus_nelicourvi	Ploceus_nelicourvi	Ploceus_nelicourvi	nonlocal_local_congener_missing	19038	0	19038	0	10	0	keep
+12S	Corythaixoides_concolor	Corythaixoides_concolor	Corythaixoides_concolor	unambiguous_local	18409	0	18409	0	6	0	keep
+12S	Butorides_striata	Butorides_striata	Butorides_striata	unambiguous_local	18073	0	18073	0	16	0	keep
+12S	Mellivora_capensis	Mellivora_capensis	Mellivora_capensis	unambiguous_local	16503	0	16503	0	3	0	keep
+12S	Estrilda_astrild	Estrilda_astrild	Estrilda_astrild	unambiguous_local	15664	0	15664	0	10	0	keep
+12S	Mastomys_natalensis	Mastomys_natalensis	Mastomys_natalensis	arbitrated_local	14487	0	14487	0	9	0	keep
+12S	Lophoceros_nasutus	Lophoceros_nasutus	Lophoceros_nasutus	unambiguous_local	14343	0	14343	0	9	0	keep
+12S	Treron_calvus	Treron_calvus	Treron_calvus	arbitrated_local	14236	0	14236	0	4	0	keep
+12S	Leucopternis_lacernulatus	Leucopternis_lacernulatus	Leucopternis_lacernulatus	unambiguous_nonlocal	13916	0	13916	0	4	0	keep
+12S	Lanius_collaris	Lanius_collaris	Lanius_collaris	arbitrated_local	13807	0	13807	0	7	0	keep
+12S	Varanus_niloticus	Varanus_niloticus	Varanus_niloticus	unambiguous_local	13394	0	13394	0	4	0	keep
+12S	Bubulcus_ibis	Bubulcus_ibis	Bubulcus_ibis	unambiguous_local	13377	0	13377	0	4	0	keep
+12S	Petrodromus_tetradactylus	Petrodromus_tetradactylus	Petrodromus_tetradactylus	unambiguous_local	13352	0	13352	0	4	0	keep
+12S	12S_swarm_79	12S_swarm_79	Mohoua sp.	nonlocal_ambiguous_genus	13066	0	13066	0	4	0	keep
+12S	Capra_hircus	Capra_hircus	Capra_hircus	domestic	12599	0	12599	0	18	0	keep
+12S	Dryoscopus_gambensis	Dryoscopus_gambensis	Dryoscopus_gambensis	nonlocal_local_congener_missing	11701	0	11701	0	7	0	keep
+12S	Hypargos_niveoguttatus	Hypargos_niveoguttatus	Hypargos_niveoguttatus	unambiguous_local	11628	0	11628	0	10	0	keep
+12S	Ovis_aries	Ovis_aries	Ovis_aries	domestic	11619	0	11619	0	7	0	keep
+12S	Tyto_alba	Tyto_alba	Tyto_alba	unambiguous_local	10813	0	10813	0	2	0	keep
+12S	Turnix_sylvaticus	Turnix_sylvaticus	Turnix_sylvaticus	unambiguous_local	10055	0	10055	0	6	0	keep
+12S	Bos_taurus	Bos_taurus	Bos_taurus	domestic	9474	0	9474	0	19	0	keep
+12S	Phoeniculus_purpureus	Phoeniculus_purpureus	Phoeniculus_purpureus	unambiguous_local	8813	0	8813	0	2	0	keep
+12S	Anthus_richardi	Anthus_richardi	Anthus_richardi	arbitrated_local	7765	0	7765	0	6	0	keep
+12S	12S_swarm_110	12S_swarm_110	Dendrocopos sp.	nonlocal_ambiguous_genus	7262	0	7262	0	3	0	keep
+12S	Chiromantis_xerampelina	Chiromantis_xerampelina	Chiromantis_xerampelina	unambiguous_local	6982	0	6982	0	2	0	keep
+12S	Ploceus_ocularis	Ploceus_ocularis	Ploceus_ocularis	arbitrated_local	6923	0	6923	0	6	0	keep
+12S	Heimyscus_fumosus	Heimyscus_fumosus	Heimyscus_fumosus	unambiguous_nonlocal	6130	0	6130	0	3	0	keep
+12S	Kakamega_poliothorax	Kakamega_poliothorax	Kakamega_poliothorax	unambiguous_nonlocal	5903	0	5903	0	5	0	keep
+12S	12S_swarm_111	12S_swarm_111	Accipitridae (unresolved)	nonlocal_ambiguous_genus	5384	0	5384	0	4	0	keep
+12S	12S_swarm_114	12S_swarm_114	Buteo sp.	nonlocal_ambiguous_genus	4840	0	4840	0	4	0	keep
+12S	Graphiurus_ocularis	Graphiurus_ocularis	Graphiurus_ocularis	nonlocal_local_congener_missing	4785	0	4785	0	1	0	keep
+12S	Pternistis_natalensis	Pternistis_natalensis	Pternistis_natalensis	arbitrated_local	4462	0	4462	0	23	0	keep
+12S	Heliophobius_argenteocinereus	Heliophobius_argenteocinereus	Heliophobius_argenteocinereus	unambiguous_local	4304	0	4304	0	1	0	keep
+12S	Poicephalus_senegalus	Poicephalus_senegalus	Poicephalus_senegalus	nonlocal_local_congener_missing	3493	0	3493	0	5	0	keep
+12S	Dioptrornis_chocolatinus	Dioptrornis_chocolatinus	Dioptrornis_chocolatinus	nonlocal_local_congener_missing	3254	0	3254	0	2	0	keep
+12S	12S_swarm_129	12S_swarm_129	Graphiurus sp.	local_ambiguous_genus	3128	0	3128	0	1	0	keep
+12S	Loxodonta_africana	Loxodonta_africana	Loxodonta_africana	arbitrated_local	2936	0	2936	0	21	0	keep
+12S	Cercopithecus_pogonias	Cercopithecus_pogonias	Cercopithecus_pogonias	nonlocal_local_congener_missing	2656	0	2656	0	5	0	keep
+12S	Cavia_porcellus	Cavia_porcellus	Cavia_porcellus	domestic	2469	0	2469	0	1	0	keep
+12S	Coturnix_delegorguei	Coturnix_delegorguei	Coturnix_delegorguei	unambiguous_local	2075	0	2075	0	4	0	keep
+12S	Luscinia_cyane	Luscinia_cyane	Luscinia_cyane	nonlocal_local_congener_missing	1993	0	1993	0	3	0	keep
+12S	Corvus_albus	Corvus_albus	Corvus_albus	arbitrated_local	1923	0	1923	0	4	0	keep
+12S	Butastur_liventer	Butastur_liventer	Butastur_liventer	unambiguous_nonlocal	1782	0	1782	0	2	0	keep
+12S	Pelomys_fallax	Pelomys_fallax	Pelomys_fallax	unambiguous_local	1741	0	1741	0	1	0	keep
+12S	Mirafra_hova	Mirafra_hova	Mirafra_hova	nonlocal_local_congener_missing	1633	0	1633	0	2	0	keep
+12S	Dicrurus_forficatus	Dicrurus_forficatus	Dicrurus_forficatus	nonlocal_local_congener_missing	1604	0	1604	0	2	0	keep
+12S	Muscicapa_latirostris	Muscicapa_latirostris	Muscicapa_latirostris	nonlocal_local_congener_missing	1476	0	1476	0	1	0	keep
+12S	Nicator_chloris	Nicator_chloris	Nicator_chloris	nonlocal_local_congener_missing	1454	0	1454	0	2	0	keep
+12S	12S_swarm_177	12S_swarm_177	Acrocephalus sp.	arbitrated_ambiguous_genus	1405	0	1405	0	2	0	keep
+12S	Cryptospiza_reichenovii	Cryptospiza_reichenovii	Cryptospiza_reichenovii	arbitrated_local	1395	0	1395	0	1	0	keep
+12S	Coracias_caudatus	Coracias_caudatus	Coracias_caudatus	unambiguous_local	1377	0	1377	0	1	0	keep
+12S	Canis_lupus	Canis_lupus	Canis_lupus	domestic	1181	0	1181	0	9	0	keep
+12S	12S_swarm_185	12S_swarm_185	Accipitridae (unresolved)	nonlocal_ambiguous_genus	1117	0	1117	0	2	0	keep
+12S	Haplochromis_nyererei	Haplochromis_nyererei	Haplochromis_nyererei	unambiguous_nonlocal	1071	0	1071	0	1	0	keep
+12S	Crocuta_crocuta	Crocuta_crocuta	Crocuta_crocuta	unambiguous_local	1050	0	1050	0	4	0	keep
+12S	12S_swarm_180	12S_swarm_180	Genetta sp.	nonlocal_ambiguous_genus	1014	0	1014	0	8	0	keep
+12S	12S_swarm_200	12S_swarm_200	Cercopithecidae (unresolved)	nonlocal_ambiguous_genus	955	0	955	0	3	0	keep
+12S	Hippotragus_equinus	Hippotragus_equinus	Hippotragus_equinus	unambiguous_local	583	0	583	0	3	0	keep
+12S	Cinnyris_venustus	Cinnyris_venustus	Cinnyris_venustus	unambiguous_local	564	0	564	0	8	0	keep
+12S	12S_swarm_207	12S_swarm_207	Suidae (unresolved)	nonlocal_ambiguous_genus	511	0	511	0	3	0	keep
+12S	Papio_ursinus	Papio_ursinus	Papio_ursinus	arbitrated_local	461	0	461	0	9	0	keep
+12S	Pelecanus_onocrotalus	Pelecanus_onocrotalus	Pelecanus_onocrotalus	arbitrated_local	459	0	459	0	2	0	keep
+12S	Kobus_ellipsiprymnus	Kobus_ellipsiprymnus	Kobus_ellipsiprymnus	unambiguous_local	456	0	456	0	6	0	keep
+12S	Scopus_umbretta	Scopus_umbretta	Scopus_umbretta	unambiguous_local	430	0	430	0	12	0	keep
+12S	Hystrix_africaeaustralis	Hystrix_africaeaustralis	Hystrix_africaeaustralis	arbitrated_local	377	0	377	0	2	0	keep
+12S	Ciconia_nigra	Ciconia_nigra	Ciconia_nigra	unambiguous_local	373	0	373	0	5	0	keep
+12S	Centropus_superciliosus	Centropus_superciliosus	Centropus_superciliosus	arbitrated_local	369	0	369	0	1	0	keep
+12S	Tragelaphus_spekii	Tragelaphus_spekii	Tragelaphus_spekii	unambiguous_local	345	0	345	0	6	0	keep
+12S	Sarcogyps_calvus	Sarcogyps_calvus	Sarcogyps_calvus	unambiguous_nonlocal	325	0	325	0	1	0	keep
+12S	Lophocebus_aterrimus	Lophocebus_aterrimus	Lophocebus_aterrimus	unambiguous_nonlocal	323	0	323	0	1	0	keep
+12S	Terpsiphone_viridis	Terpsiphone_viridis	Terpsiphone_viridis	arbitrated_local	311	0	311	0	1	0	keep
+12S	Sylvietta_virens	Sylvietta_virens	Sylvietta_virens	nonlocal_local_congener_missing	284	0	284	0	1	0	keep
+12S	Trachylepis_irregularis	Trachylepis_irregularis	Trachylepis_irregularis	nonlocal_local_congener_missing	278	0	278	0	1	0	keep
+12S	Hyperolius_adspersus	Hyperolius_adspersus	Hyperolius_adspersus	nonlocal_local_congener_missing	275	0	275	0	1	0	keep
+12S	Giraffa_tippelskirchi	Giraffa_tippelskirchi	Giraffa_tippelskirchi	unambiguous_local	268	0	268	0	10	0	keep
+12S	Barbus_barbus	Barbus_barbus	Barbus_barbus	unambiguous_nonlocal	238	0	238	0	1	0	keep
+12S	Bostrychia_hagedash	Bostrychia_hagedash	Bostrychia_hagedash	unambiguous_local	215	0	215	0	4	0	keep
+12S	Kobus_leche	Kobus_leche	Kobus_leche	unambiguous_local	195	0	195	0	1	0	keep
+12S	Nycticorax_nycticorax	Nycticorax_nycticorax	Nycticorax_nycticorax	unambiguous_local	189	0	189	0	1	0	keep
+12S	Threskiornis_aethiopicus	Threskiornis_aethiopicus	Threskiornis_aethiopicus	unambiguous_local	176	0	176	0	1	0	keep
+12S	Otomys_laminatus	Otomys_laminatus	Otomys_laminatus	nonlocal_local_congener_missing	166	0	166	0	4	0	keep
+12S	12S_swarm_317	12S_swarm_317	Bovidae (unresolved)	nonlocal_ambiguous_genus	157	0	157	0	2	0	keep
+12S	Hippotragus_niger	Hippotragus_niger	Hippotragus_niger	unambiguous_local	140	0	140	0	1	0	keep
+12S	12S_swarm_319	12S_swarm_319	Sciuridae (unresolved)	nonlocal_ambiguous_genus	139	0	139	0	2	0	keep
+12S	12S_swarm_368	12S_swarm_368	Fulvetta sp.	nonlocal_ambiguous_genus	135	0	135	0	2	0	keep
+12S	Merops_nubicus	Merops_nubicus	Merops_nubicus	nonlocal_local_congener_missing	130	0	130	0	3	0	keep
+12S	Glauconycteris_egeria	Glauconycteris_egeria	Glauconycteris_egeria	nonlocal_local_congener_missing	127	0	127	0	1	0	keep
+12S	Ardeotis_kori	Ardeotis_kori	Ardeotis_kori	unambiguous_local	121	0	121	0	1	0	keep
+12S	Anthoscopus_musculus	Anthoscopus_musculus	Anthoscopus_musculus	nonlocal_local_congener_missing	113	0	113	0	1	0	keep
+12S	Cercopithecus_ascanius	Cercopithecus_ascanius	Cercopithecus_ascanius	unambiguous_local	113	0	113	0	6	0	keep
+12S	12S_swarm_367	12S_swarm_367	Crocidura sp.	local_ambiguous_genus	110	0	110	0	2	0	keep
+12S	Lepus_victoriae	Lepus_victoriae	Lepus_victoriae	arbitrated_local	108	0	108	0	1	0	keep
+12S	12S_swarm_371	12S_swarm_371	Accipitridae (unresolved)	nonlocal_ambiguous_genus	97	0	97	0	7	0	keep
+12S	Mastomys_huberti	Mastomys_huberti	Mastomys_huberti	nonlocal_local_congener_missing	89	0	89	0	1	0	keep
+12S	Callaeas_cinereus	Callaeas_cinereus	Callaeas_cinereus	unambiguous_nonlocal	84	0	84	0	2	0	keep
+12S	12S_swarm_405	12S_swarm_405	Accipitridae (unresolved)	nonlocal_ambiguous_genus	82	0	82	0	4	0	keep
+12S	12S_swarm_580	12S_swarm_580	Seicercus sp.	nonlocal_ambiguous_genus	75	0	75	0	15	0	keep
+12S	Canis_familiaris	Canis_familiaris	Canis_familiaris	domestic	69	0	69	0	1	0	keep
+12S	Spilornis_cheela	Spilornis_cheela	Spilornis_cheela	unambiguous_nonlocal	68	0	68	0	4	0	keep
+12S	12S_swarm_445	12S_swarm_445	Epomophorus sp.	arbitrated_ambiguous_genus	67	0	67	0	1	0	keep
+12S	Gerbilliscus_leucogaster	Gerbilliscus_leucogaster	Gerbilliscus_leucogaster	arbitrated_local	67	0	67	0	4	0	keep
+12S	Mungos_mungo	Mungos_mungo	Mungos_mungo	unambiguous_local	65	0	65	0	5	0	keep
+12S	Emberiza_flaviventris	Emberiza_flaviventris	Emberiza_flaviventris	arbitrated_local	48	0	48	0	3	0	keep
+12S	12S_swarm_525	12S_swarm_525	Certhia sp.	nonlocal_ambiguous_genus	46	0	46	0	4	0	keep
+12S	Thamnomys_kempi	Thamnomys_kempi	Thamnomys_kempi	unambiguous_nonlocal	39	0	39	0	1	0	keep
+12S	Pterodroma_heraldica	Pterodroma_heraldica	Pterodroma_heraldica	unambiguous_nonlocal	38	0	38	0	3	0	keep
+12S	Potamochoerus_larvatus	Potamochoerus_larvatus	Potamochoerus_larvatus	unambiguous_local	37	0	37	0	1	0	keep
+12S	Burhinus_vermiculatus	Burhinus_vermiculatus	Burhinus_vermiculatus	unambiguous_local	36	0	36	0	2	0	keep
+12S	Vidua_macroura	Vidua_macroura	Vidua_macroura	unambiguous_local	33	0	33	0	7	0	keep
+12S	Chlorocebus_aethiops	Chlorocebus_aethiops	Chlorocebus_aethiops	arbitrated_local	30	0	30	0	3	0	keep
+12S	12S_swarm_699	12S_swarm_699	Equus sp.	local_ambiguous_genus	27	0	27	0	1	0	keep
+12S	12S_swarm_875	12S_swarm_875	Cercopithecidae (unresolved)	nonlocal_ambiguous_genus	27	0	27	0	1	0	keep
+12S	Hirundo_rustica	Hirundo_rustica	Hirundo_rustica	unambiguous_local	27	0	27	0	3	0	keep
+12S	Ptilorrhoa_leucosticta	Ptilorrhoa_leucosticta	Ptilorrhoa_leucosticta	unambiguous_nonlocal	26	0	26	0	3	0	keep
+12S	12S_swarm_728	12S_swarm_728	Cercopithecidae (unresolved)	nonlocal_ambiguous_genus	25	0	25	0	2	0	keep
+12S	Turtur_tympanistria	Turtur_tympanistria	Turtur_tympanistria	unambiguous_local	24	0	24	0	1	0	keep
+12S	Hypositta_corallirostris	Hypositta_corallirostris	Hypositta_corallirostris	unambiguous_nonlocal	22	0	22	0	4	0	keep
+12S	Agapornis_nigrigenis	Agapornis_nigrigenis	Agapornis_nigrigenis	unambiguous_local	21	0	21	0	3	0	keep
+12S	Tachycineta_stolzmanni	Tachycineta_stolzmanni	Tachycineta_stolzmanni	unambiguous_nonlocal	19	0	19	0	6	0	keep
+12S	12S_swarm_894	12S_swarm_894	Muridae (unresolved)	nonlocal_ambiguous_genus	18	0	18	0	2	0	keep
+12S	Felis_nigripes	Felis_nigripes	Felis_nigripes	nonlocal_local_congener_missing	18	0	18	0	1	0	keep
+12S	Lemniscomys_striatus	Lemniscomys_striatus	Lemniscomys_striatus	unambiguous_local	18	0	18	0	3	0	keep
+12S	Sitta_magna	Sitta_magna	Sitta_magna	unambiguous_nonlocal	17	0	17	0	3	0	keep
+12S	Phylloscopus_cebuensis	Phylloscopus_cebuensis	Phylloscopus_cebuensis	nonlocal_local_congener_missing	16	0	16	0	3	0	keep
+12S	Bycanistes_brevis	Bycanistes_brevis	Bycanistes_brevis	unambiguous_local	14	0	14	0	3	0	keep
+12S	Ploceus_bicolor	Ploceus_bicolor	Ploceus_bicolor	arbitrated_local	14	0	14	0	3	0	keep
+12S	12S_swarm_1349	12S_swarm_1349	Buteo sp.	nonlocal_ambiguous_genus	13	0	13	0	4	0	keep
+12S	Capricornis_crispus	Capricornis_crispus	Capricornis_crispus	unambiguous_nonlocal	13	0	13	0	1	0	keep
+12S	12S_swarm_1433	12S_swarm_1433	Vidua sp.	arbitrated_ambiguous_genus	12	0	12	0	3	0	keep
+12S	Baeopogon_indicator	Baeopogon_indicator	Baeopogon_indicator	unambiguous_local	12	0	12	0	3	0	keep
+12S	Bubalornis_albirostris	Bubalornis_albirostris	Bubalornis_albirostris	unambiguous_nonlocal	12	0	12	0	3	0	keep
+12S	Cardinalis_cardinalis	Cardinalis_cardinalis	Cardinalis_cardinalis	unambiguous_nonlocal	12	0	12	0	2	0	keep
+12S	12S_swarm_2322	12S_swarm_2322	Agapornis sp.	arbitrated_ambiguous_genus	11	0	11	0	1	0	keep
+12S	Apalis_flavida	Apalis_flavida	Apalis_flavida	unambiguous_local	11	0	11	0	5	0	keep
+12S	12S_swarm_1244	12S_swarm_1244	Laridae (unresolved)	nonlocal_ambiguous_genus	10	0	10	0	1	0	keep
+12S	Helogale_parvula	Helogale_parvula	Helogale_parvula	unambiguous_local	10	0	10	0	1	0	keep
+12S	Delichon_urbicum	Delichon_urbicum	Delichon_urbicum	unambiguous_local	9	0	9	0	4	0	keep
+12S	Newtonia_amphichroa	Newtonia_amphichroa	Newtonia_amphichroa	unambiguous_nonlocal	9	0	9	0	1	0	keep
+12S	Sylvia_borin	Sylvia_borin	Sylvia_borin	unambiguous_local	9	0	9	0	1	0	keep
+12S	Tauraco_livingstonii	Tauraco_livingstonii	Tauraco_livingstonii	nonlocal_local_congener_missing	9	0	9	0	2	0	keep
+12S	12S_swarm_1507	12S_swarm_1507	Anatidae (unresolved)	nonlocal_ambiguous_genus	8	0	8	0	2	0	keep
+12S	12S_swarm_2307	12S_swarm_2307	Diomedea sp.	nonlocal_ambiguous_genus	8	0	8	0	3	0	keep
+12S	12S_swarm_2349	12S_swarm_2349	Symposiachrus sp.	nonlocal_ambiguous_genus	8	0	8	0	2	0	keep
+12S	Calicalicus_madagascariensis	Calicalicus_madagascariensis	Calicalicus_madagascariensis	unambiguous_nonlocal	8	0	8	0	2	0	keep
+12S	Civettictis_civetta	Civettictis_civetta	Civettictis_civetta	unambiguous_local	8	0	8	0	1	0	keep
+12S	Otolemur_garnettii	Otolemur_garnettii	Otolemur_garnettii	nonlocal_local_congener_missing	8	0	8	0	2	0	keep
+12S	12S_swarm_1619	12S_swarm_1619	Certhia sp.	nonlocal_ambiguous_genus	7	0	7	0	1	0	keep
+12S	12S_swarm_1646	12S_swarm_1646	Amazona sp.	nonlocal_ambiguous_genus	7	0	7	0	2	0	keep
+12S	12S_swarm_1652	12S_swarm_1652	Grammomys sp.	local_ambiguous_genus	7	0	7	0	1	0	keep
+12S	Egretta_garzetta	Egretta_garzetta	Egretta_garzetta	unambiguous_local	7	0	7	0	2	0	keep
+12S	12S_swarm_2461	12S_swarm_2461	Accipitridae (unresolved)	nonlocal_ambiguous_genus	6	0	6	0	1	0	keep
+12S	Accipiter_nisus	Accipiter_nisus	Accipiter_nisus	nonlocal_local_congener_missing	6	0	6	0	1	0	keep
+12S	Giraffa_giraffa	Giraffa_giraffa	Giraffa_giraffa	unambiguous_local	6	0	6	0	1	0	keep
+12S	Mus_musculus	Mus_musculus	Mus_musculus	domestic	6	0	6	0	1	0	keep
+12S	Sylvicapra_grimmia	Sylvicapra_grimmia	Sylvicapra_grimmia	unambiguous_local	6	0	6	0	2	0	keep
+12S	Crocodylus_niloticus	Crocodylus_niloticus	Crocodylus_niloticus	unambiguous_local	5	0	5	0	1	0	keep
+12S	Nyctereutes_procyonoides	Nyctereutes_procyonoides	Nyctereutes_procyonoides	unambiguous_nonlocal	5	0	5	0	1	0	keep
+12S	12S_swarm_2279	12S_swarm_2279	Columbidae (unresolved)	nonlocal_ambiguous_genus	4	0	4	0	2	0	keep
+12S	Galago_gallarum	Galago_gallarum	Galago_gallarum	nonlocal_local_congener_missing	4	0	4	0	1	0	keep
+12S	Grammomys_macmillani	Grammomys_macmillani	Grammomys_macmillani	nonlocal_local_congener_missing	4	0	4	0	1	0	keep
+12S	Ortygospiza_atricollis	Ortygospiza_atricollis	Ortygospiza_atricollis	unambiguous_local	4	0	4	0	2	0	keep
+12S	Tichodroma_muraria	Tichodroma_muraria	Tichodroma_muraria	unambiguous_nonlocal	4	0	4	0	1	0	keep
+12S	Trachypithecus_hatinhensis	Trachypithecus_hatinhensis	Trachypithecus_hatinhensis	unambiguous_nonlocal	4	0	4	0	1	0	keep
+12S	12S_swarm_2740	12S_swarm_2740	Corvidae (unresolved)	nonlocal_ambiguous_genus	3	0	3	0	1	0	keep
+12S	12S_swarm_3098	12S_swarm_3098	Motacillidae (unresolved)	nonlocal_ambiguous_genus	3	0	3	0	1	0	keep
+12S	Acrocephalus_scirpaceus	Acrocephalus_scirpaceus	Acrocephalus_scirpaceus	unambiguous_local	3	0	3	0	1	0	keep
+12S	Anomalospiza_imberbis	Anomalospiza_imberbis	Anomalospiza_imberbis	unambiguous_local	3	0	3	0	1	0	keep
+12S	Euplectes_macroura	Euplectes_macroura	Euplectes_macroura	unambiguous_local	3	0	3	0	1	0	keep
+12S	12S_swarm_3180	12S_swarm_3180	Giraffa sp.	arbitrated_ambiguous_genus	2	0	2	0	1	0	keep
+12S	12S_swarm_3366	12S_swarm_3366	Symposiachrus sp.	nonlocal_ambiguous_genus	2	0	2	0	1	0	keep
+12S	12S_swarm_3410	12S_swarm_3410	Chlidonias sp.	arbitrated_ambiguous_genus	2	0	2	0	1	0	keep
+12S	Felis_catus	Felis_catus	Felis_catus	domestic	2	0	2	0	1	0	keep

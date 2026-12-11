@@ -1,8 +1,18 @@
-# Data are distributed via public repositories, not git
-Data/
+# Large or public inputs, distributed elsewhere (see README)
+Data/raw/
+Data/demultiplex/
+Data/*/preprocess/
+Data/12S/MIDORI*
+Data/16S/MIDORI*
 *.fastq
 *.fastq.gz
 *.udb
+# Regenerated outputs
+manuscript_revision/figures/*.pdf
+manuscript_revision/figures/*.svg
+manuscript_revision/figures/*.png
+*.bak
+*.PRE137.bak
 # R / RStudio
 .Rproj.user/
 .Rhistory

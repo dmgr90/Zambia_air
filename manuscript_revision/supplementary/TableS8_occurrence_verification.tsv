@@ -1,0 +1,138 @@
+taxon	rank	class	order	reads	n_samples	on_luambe_checklist	confirmation
+Chiromantis_xerampelina	species	Amphibia	Anura	7068	4	no	Luambe (site)
+Hyperolius	genus	Amphibia	Anura	275	1	no	Luambe (site)
+Ptychadena_mossambica	species	Amphibia	Anura	2	1	no	Luambe (site)
+Sclerophrys_pusilla	species	Amphibia	Anura	39425	1	no	Luambe (site)
+Xenopus_muelleri	species	Amphibia	Anura	50776	6	no	Luambe (site)
+Accipiter_badius	species	Aves	Accipitriformes	58330	11	yes	Luambe (site)
+Aquila_nipalensis	species	Aves	Accipitriformes	19653	5	yes	Luambe (site)
+Alopochen_aegyptiaca	species	Aves	Anseriformes	25839	9	yes	Luambe (site)
+Cypsiurus_parvus	species	Aves	Apodiformes	31320	13	yes	Luambe (site)
+Lophoceros_nasutus	species	Aves	Bucerotiformes	14343	9	no	Luambe (site)
+Phoeniculus_purpureus	species	Aves	Bucerotiformes	8813	2	yes	Luambe (site)
+Tockus_erythrorhynchus	species	Aves	Bucerotiformes	216753	21	yes	Luambe (site)
+Actophilornis_africanus	species	Aves	Charadriiformes	28555	8	yes	Luambe (site)
+Burhinus_vermiculatus	species	Aves	Charadriiformes	36	2	yes	Luambe (site)
+Chlidonias	genus	Aves	Charadriiformes	2	1	yes	Luambe (site)
+Turnix_sylvaticus	species	Aves	Charadriiformes	10055	6	yes	Luambe (site)
+Ciconia_nigra	species	Aves	Ciconiiformes	373	5	no	Luangwa Valley
+Urocolius_indicus	species	Aves	Coliiformes	46656	10	yes	Luambe (site)
+Streptopelia_capicola	species	Aves	Columbiformes	258725	22	yes	Luambe (site)
+Treron_calvus	species	Aves	Columbiformes	14236	4	yes	Luambe (site)
+Turtur_chalcospilos	species	Aves	Columbiformes	23124	20	yes	Luambe (site)
+Turtur_tympanistria	species	Aves	Columbiformes	24	1	no	Luangwa Valley
+Coracias_caudatus	species	Aves	Coraciiformes	1377	1	yes	Luambe (site)
+Merops	genus	Aves	Coraciiformes	130	3	yes	Luambe (site)
+Centropus_superciliosus	species	Aves	Cuculiformes	369	1	yes	Luambe (site)
+Coturnix_delegorguei	species	Aves	Galliformes	2075	4	yes	Luambe (site)
+Numida_meleagris	species	Aves	Galliformes	1929847	24	yes	Luambe (site)
+Pternistis_natalensis	species	Aves	Galliformes	4462	23	no	Luambe (site)
+Pternistis_swainsonii	species	Aves	Galliformes	112004	16	yes	Luambe (site)
+Corythaixoides_concolor	species	Aves	Musophagiformes	18409	6	yes	Luambe (site)
+Tauraco	genus	Aves	Musophagiformes	9	2	yes	Luambe (site)
+Acrocephalus_scirpaceus	species	Aves	Passeriformes	3	1	no	Luangwa Valley
+Anomalospiza_imberbis	species	Aves	Passeriformes	3	1	no	Luangwa Valley
+Anthoscopus	genus	Aves	Passeriformes	113	1	no	Luambe (site)
+Anthus_richardi	species	Aves	Passeriformes	7765	6	no	Luangwa Valley
+Apalis_flavida	species	Aves	Passeriformes	11	5	yes	Luambe (site)
+Cinnyris_venustus	species	Aves	Passeriformes	564	8	yes	Luambe (site)
+Corvus_albus	species	Aves	Passeriformes	1923	4	no	Luangwa Valley
+Delichon_urbicum	species	Aves	Passeriformes	9	4	yes	Luambe (site)
+Dicrurus	genus	Aves	Passeriformes	1604	2	yes	Luambe (site)
+Dryoscopus	genus	Aves	Passeriformes	11701	7	yes	Luambe (site)
+Emberiza_flaviventris	species	Aves	Passeriformes	48	3	yes	Luambe (site)
+Estrilda_astrild	species	Aves	Passeriformes	15664	10	no	Luambe (site)
+Euplectes_macroura	species	Aves	Passeriformes	3	1	no	Luangwa Valley
+Eurillas_virens	species	Aves	Passeriformes	65685	16	no	Luangwa Valley
+Hedydipna_collaris	species	Aves	Passeriformes	58408	8	yes	Luambe (site)
+Hirundo_rustica	species	Aves	Passeriformes	27	3	yes	Luambe (site)
+Hypargos_niveoguttatus	species	Aves	Passeriformes	11628	10	yes	Luambe (site)
+Laniarius	genus	Aves	Passeriformes	22137	15	yes	Luambe (site)
+Lanius_collaris	species	Aves	Passeriformes	13807	7	no	Luangwa Valley
+Lonchura_cucullata	species	Aves	Passeriformes	48328	14	yes	Luambe (site)
+Luscinia	genus	Aves	Passeriformes	1993	3	no	Luambe (site)
+Mirafra	genus	Aves	Passeriformes	1633	2	yes	Luambe (site)
+Muscicapa	genus	Aves	Passeriformes	1476	1	yes	Luambe (site)
+Nicator	genus	Aves	Passeriformes	1454	2	yes	Luambe (site)
+Passer_domesticus	species	Aves	Passeriformes	150886	20	no	Luambe (site)
+Phylloscopus	genus	Aves	Passeriformes	16	3	yes	Luambe (site)
+Plocepasser_mahali	species	Aves	Passeriformes	160628	23	yes	Luambe (site)
+Ploceus_bicolor	species	Aves	Passeriformes	14	3	no	Luangwa Valley
+Ploceus_ocularis	species	Aves	Passeriformes	6923	6	yes	Luambe (site)
+Quelea_quelea	species	Aves	Passeriformes	48929	20	yes	Luambe (site)
+Sylvia_borin	species	Aves	Passeriformes	9	1	no	Luangwa Valley
+Sylvietta	genus	Aves	Passeriformes	284	1	yes	Luambe (site)
+Terpsiphone_viridis	species	Aves	Passeriformes	311	1	yes	Luambe (site)
+Turdus	genus	Aves	Passeriformes	31532	9	yes	Luambe (site)
+Vidua_macroura	species	Aves	Passeriformes	33	7	no	Luangwa Valley
+Ardea_cinerea	species	Aves	Pelecaniformes	95351	19	yes	Luambe (site)
+Bostrychia_hagedash	species	Aves	Pelecaniformes	215	4	yes	Luambe (site)
+Bubulcus_ibis	species	Aves	Pelecaniformes	13377	4	yes	Luambe (site)
+Butorides_striata	species	Aves	Pelecaniformes	18073	16	yes	Luambe (site)
+Egretta_garzetta	species	Aves	Pelecaniformes	7	2	yes	Luambe (site)
+Nycticorax_nycticorax	species	Aves	Pelecaniformes	189	1	no	Luambe (site)
+Pelecanus_onocrotalus	species	Aves	Pelecaniformes	459	2	yes	Luambe (site)
+Scopus_umbretta	species	Aves	Pelecaniformes	430	12	yes	Luambe (site)
+Threskiornis_aethiopicus	species	Aves	Pelecaniformes	176	1	yes	Luambe (site)
+Dendropicos_fuscescens	species	Aves	Piciformes	31304	5	yes	Luambe (site)
+Tachybaptus_ruficollis	species	Aves	Podicipediformes	29464	2	no	Luangwa Valley
+Agapornis	genus	Aves	Psittaciformes	90652	20	no	Luambe (site)
+Poicephalus	genus	Aves	Psittaciformes	3493	5	yes	Luambe (site)
+Tyto_alba	species	Aves	Strigiformes	10813	2	yes	Luambe (site)
+Aepyceros_melampus	species	Mammalia	Artiodactyla	31723	21	no	Luambe (site)
+Connochaetes_taurinus	species	Mammalia	Artiodactyla	3931	7	no	Literature
+Giraffa_tippelskirchi	species	Mammalia	Artiodactyla	13700	12	no	Luambe (site)
+Hippopotamus_amphibius	species	Mammalia	Artiodactyla	64216	24	no	Luambe (site)
+Hippotragus_equinus	species	Mammalia	Artiodactyla	7748	6	no	Luambe (site)
+Hippotragus_niger	species	Mammalia	Artiodactyla	2260	1	no	Literature
+Kobus_ellipsiprymnus	species	Mammalia	Artiodactyla	3128	9	no	Luambe (site)
+Kobus_vardonii	species	Mammalia	Artiodactyla	952	3	no	Luambe (site)
+Phacochoerus_africanus	species	Mammalia	Artiodactyla	2446	9	no	Luambe (site)
+Potamochoerus_larvatus	species	Mammalia	Artiodactyla	63	2	no	Literature
+Sylvicapra_grimmia	species	Mammalia	Artiodactyla	6	2	no	Literature
+Syncerus_caffer	species	Mammalia	Artiodactyla	37102	17	no	Luambe (site)
+Taurotragus_oryx	species	Mammalia	Artiodactyla	389	2	no	Luambe (site)
+Tragelaphus_scriptus	species	Mammalia	Artiodactyla	2789	9	no	Luambe (site)
+Tragelaphus_strepsiceros	species	Mammalia	Artiodactyla	18	1	no	Luambe (site)
+Civettictis_civetta	species	Mammalia	Carnivora	206	2	no	Luambe (site)
+Crocuta_crocuta	species	Mammalia	Carnivora	3813	10	no	Literature
+Galerella_sanguinea	species	Mammalia	Carnivora	34	1	no	Literature
+Genetta_maculata	species	Mammalia	Carnivora	12979	15	no	Luambe (site)
+Helogale_parvula	species	Mammalia	Carnivora	10	1	no	Luambe (site)
+Lycaon_pictus	species	Mammalia	Carnivora	4	1	no	Luambe (site)
+Mellivora_capensis	species	Mammalia	Carnivora	17904	4	no	Literature
+Mungos_mungo	species	Mammalia	Carnivora	7516	9	no	Luambe (site)
+Panthera_leo	species	Mammalia	Carnivora	4222	7	no	Luambe (site)
+Rhynchogale_melleri	species	Mammalia	Carnivora	912	3	no	Luambe (site)
+Afronycteris_nanus	species	Mammalia	Chiroptera	532	1	no	Literature
+Epomophorus	genus	Mammalia	Chiroptera	381	3	no	Luambe (site)
+Glauconycteris	genus	Mammalia	Chiroptera	127	1	no	Literature
+Atelerix_albiventris	species	Mammalia	Erinaceomorpha	1165	1	no	Literature
+Lepus_victoriae	species	Mammalia	Lagomorpha	108	1	no	Literature
+Petrodromus_tetradactylus	species	Mammalia	Macroscelidea	18572	8	no	Luambe (site)
+Chlorocebus_pygerythrus	species	Mammalia	Primates	36	4	no	Luambe (site)
+Galago_moholi	species	Mammalia	Primates	24920	5	no	Luambe (site)
+Otolemur_crassicaudatus	species	Mammalia	Primates	54037	7	no	Luambe (site)
+Papio_cynocephalus	species	Mammalia	Primates	3743	14	no	Luambe (site)
+Loxodonta_africana	species	Mammalia	Proboscidea	234216	23	no	Luambe (site)
+Aethomys_chrysophilus	species	Mammalia	Rodentia	23	2	no	Literature
+Gerbilliscus_leucogaster	species	Mammalia	Rodentia	1184	10	no	Literature
+Grammomys	genus	Mammalia	Rodentia	11	2	no	Literature
+Graphiurus	genus	Mammalia	Rodentia	7913	2	no	Literature
+Heliophobius_argenteocinereus	species	Mammalia	Rodentia	4304	1	no	Literature
+Heliosciurus_mutabilis	species	Mammalia	Rodentia	284	1	no	Literature
+Hystrix_africaeaustralis	species	Mammalia	Rodentia	1176	2	no	Literature
+Lemniscomys_striatus	species	Mammalia	Rodentia	18	3	no	Literature
+Mastomys_natalensis	species	Mammalia	Rodentia	17436	13	no	Literature
+Mus_minutoides	species	Mammalia	Rodentia	41312	10	no	Literature
+Otomys	genus	Mammalia	Rodentia	166	4	no	Literature
+Paraxerus_cepapi	species	Mammalia	Rodentia	35501	23	no	Luambe (site)
+Pelomys_fallax	species	Mammalia	Rodentia	2004	2	no	Literature
+Thallomys_paedulcus	species	Mammalia	Rodentia	57074	9	no	Literature
+Zelotomys_hildegardeae	species	Mammalia	Rodentia	1203	2	no	Literature
+Crocidura_fuscomurina	species	Mammalia	Soricomorpha	4909	3	no	Literature
+Crocidura_hirta	species	Mammalia	Soricomorpha	1143	1	no	Luambe (site)
+Orycteropus_afer	species	Mammalia	Tubulidentata	1199	3	no	Literature
+Crocodylus_niloticus	species	Reptilia	Crocodylia	5	1	no	Luambe (site)
+Trachylepis	genus	Reptilia	Squamata	278	1	no	Luambe (site)
+Varanus_niloticus	species	Reptilia	Squamata	13394	4	no	Literature

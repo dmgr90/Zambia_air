@@ -1,0 +1,25 @@
+species	common_name	group
+Homo_sapiens	human	anthropogenic
+Bos_taurus	cattle	livestock
+Bos_indicus	zebu cattle	livestock
+Bubalus_bubalis	water buffalo	livestock
+Capra_hircus	goat	livestock
+Ovis_aries	sheep	livestock
+Sus_scrofa	pig	livestock
+Canis_lupus	dog	pet
+Canis_familiaris	dog	pet
+Felis_catus	cat	pet
+Gallus_gallus	chicken	poultry
+Meleagris_gallopavo	turkey	poultry
+Columba_livia	rock/feral pigeon	poultry
+Cairina_moschata	Muscovy duck	poultry
+Anas_platyrhynchos	mallard/domestic duck	poultry
+Anser_anser	domestic goose	poultry
+Camelus_dromedarius	dromedary	livestock
+Camelus_bactrianus	bactrian camel	livestock
+Oryctolagus_cuniculus	domestic rabbit	pet
+Cavia_porcellus	guinea pig	pet
+Rattus_norvegicus	brown rat	commensal
+Rattus_rattus	black rat	commensal
+Mus_musculus	house mouse	commensal
+Lama_glama	llama	livestock

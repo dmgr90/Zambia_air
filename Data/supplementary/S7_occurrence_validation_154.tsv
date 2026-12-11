@@ -1,0 +1,154 @@
+Taxon	Rank	Class	Order	Family	GBIF (Luambe)	GBIF_Luambe_n	GBIF (Luangwa Valley)	GBIF_Luangwa_n	eBird	eBird_Luambe_n	eBird_Luangwa_n	iNaturalist	iNaturalist_Luambe_n	Field observation	Literature	no_gbif_key	review	Luambe checklist (2013)	Luangwa Valley checklist (2013)	records	any_support
+Anthoscopus	genus	Aves	Passeriformes	Remizidae	yes	1	yes	10	yes	1	10	NA	0	NA	NA	FALSE	EVALUATE: genus-level	NA	yes	TRUE	TRUE
+Chlidonias	genus	Aves	Charadriiformes	Laridae	yes	2	yes	19	yes	2	17	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Dicrurus	genus	Aves	Passeriformes	Dicruridae	yes	98	yes	1127	yes	94	1057	yes	1	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Dioptrornis	genus	Aves	Passeriformes	Muscicapidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Dryoscopus	genus	Aves	Passeriformes	Malaconotidae	yes	69	yes	757	yes	67	687	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Epomophorus	genus	Mammalia	Chiroptera	Pteropodidae	yes	46	yes	48	NA	0	0	NA	0	NA	Monadjem et al. 2020	FALSE	EVALUATE: genus-level	NA	NA	TRUE	TRUE
+Equus	genus	Mammalia	Perissodactyla	Equidae	yes	1	yes	223	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	EVALUATE: genus-level	NA	NA	TRUE	TRUE
+Felis	genus	Mammalia	Carnivora	Felidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	EVALUATE: genus-level	NA	NA	FALSE	TRUE
+Gallinula	genus	Aves	Gruiformes	Rallidae	NA	0	yes	21	yes	0	21	NA	0	NA	NA	FALSE	EVALUATE: genus-level	NA	yes	TRUE	TRUE
+Glauconycteris	genus	Mammalia	Chiroptera	Vespertilionidae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2020	FALSE	EVALUATE: genus-level	NA	NA	FALSE	TRUE
+Grammomys	genus	Mammalia	Rodentia	Muridae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	EVALUATE: genus-level	NA	NA	FALSE	TRUE
+Graphiurus	genus	Mammalia	Rodentia	Gliridae	NA	0	yes	1	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	EVALUATE: genus-level	NA	NA	TRUE	TRUE
+Hyperolius	genus	Amphibia	Anura	Hyperoliidae	yes	1	yes	25	NA	0	0	NA	0	NA	Channing 2001	FALSE	EVALUATE: genus-level	NA	NA	TRUE	TRUE
+Laniarius	genus	Aves	Passeriformes	Malaconotidae	yes	96	yes	1103	yes	91	1058	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Luscinia	genus	Aves	Passeriformes	Muscicapidae	yes	5	yes	43	yes	5	40	NA	0	NA	NA	FALSE	EVALUATE: genus-level	NA	yes	TRUE	TRUE
+Merops	genus	Aves	Coraciiformes	Meropidae	yes	274	yes	4200	yes	269	3716	yes	1	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Mirafra	genus	Aves	Passeriformes	Alaudidae	NA	0	yes	4	yes	0	3	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Muscicapa	genus	Aves	Passeriformes	Muscicapidae	yes	9	yes	332	yes	9	297	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Nicator	genus	Aves	Passeriformes	Nicatoridae	yes	3	yes	132	yes	3	112	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Otomys	genus	Mammalia	Rodentia	Muridae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	EVALUATE: genus-level	NA	NA	FALSE	TRUE
+Phylloscopus	genus	Aves	Passeriformes	Phylloscopidae	yes	8	yes	93	yes	8	77	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Poicephalus	genus	Aves	Psittaciformes	Psittacidae	yes	20	yes	455	yes	19	412	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Sylvietta	genus	Aves	Passeriformes	Macrosphenidae	yes	3	yes	171	yes	3	158	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Tauraco	genus	Aves	Musophagiformes	Musophagidae	yes	27	yes	322	yes	26	306	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Trachylepis	genus	Squamata	NA	Scincidae	NA	0	yes	56	NA	0	0	NA	0	yes	Pietersen et al. 2021	FALSE	EVALUATE: genus-level	NA	NA	TRUE	TRUE
+Turdus	genus	Aves	Passeriformes	Turdidae	yes	2	yes	55	yes	1	45	NA	0	NA	NA	FALSE	EVALUATE: genus-level	yes	yes	TRUE	TRUE
+Accipiter badius	species	Aves	Accipitriformes	Accipitridae	NA	0	yes	10	NA	0	0	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Acrocephalus scirpaceus	species	Aves	Passeriformes	Acrocephalidae	NA	0	yes	10	yes	0	8	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Actophilornis africanus	species	Aves	Charadriiformes	Jacanidae	yes	36	yes	1126	yes	36	1018	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Aepyceros melampus	species	Mammalia	Artiodactyla	Bovidae	yes	6	yes	210	NA	0	0	yes	5	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Aethomys chrysophilus	species	Mammalia	Rodentia	Muridae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Afronycteris nanus	species	Mammalia	Chiroptera	Vespertilionidae	NA	0	yes	8	NA	0	0	NA	0	NA	Monadjem et al. 2020	FALSE	NA	NA	NA	TRUE	TRUE
+Agapornis nigrigenis	species	Aves	Psittaciformes	Psittacidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Alopochen aegyptiaca	species	Aves	Anseriformes	Anatidae	yes	83	yes	1654	yes	82	1484	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Amblyospiza albifrons	species	Aves	Passeriformes	Ploceidae	NA	0	yes	1	yes	0	1	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Anomalospiza imberbis	species	Aves	Passeriformes	Viduidae	NA	0	yes	3	yes	0	3	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Anthreptes collaris	species	Aves	Passeriformes	Nectariniidae	NA	0	yes	1	NA	0	0	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Anthus richardi	species	Aves	Passeriformes	Motacillidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Apalis flavida	species	Aves	Passeriformes	Cisticolidae	yes	12	yes	266	yes	12	242	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Aquila nipalensis	species	Aves	Accipitriformes	Accipitridae	NA	0	yes	2	yes	0	1	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Ardea cinerea	species	Aves	Pelecaniformes	Ardeidae	yes	54	yes	1184	yes	54	1063	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Ardeotis kori	species	Aves	Otidiformes	Otididae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Atelerix albiventris	species	Mammalia	Erinaceomorpha	Erinaceidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Baeopogon indicator	species	Aves	Passeriformes	Pycnonotidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Bostrychia hagedash	species	Aves	Pelecaniformes	Threskiornithidae	yes	84	yes	1385	yes	83	1270	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Bubulcus ibis	species	Aves	Pelecaniformes	Ardeidae	yes	6	yes	335	yes	5	306	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Burhinus vermiculatus	species	Aves	Charadriiformes	Burhinidae	yes	38	yes	829	yes	37	753	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Butorides striata	species	Aves	Pelecaniformes	Ardeidae	yes	30	yes	516	yes	30	487	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Bycanistes brevis	species	Aves	Bucerotiformes	Bucerotidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Centropus superciliosus	species	Aves	Cuculiformes	Cuculidae	yes	11	yes	217	yes	11	149	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Cercopithecus ascanius	species	Mammalia	Primates	Cercopithecidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Chiromantis xerampelina	species	Amphibia	Anura	Rhacophoridae	yes	1	yes	87	NA	0	0	yes	1	NA	Channing 2001	FALSE	NA	NA	NA	TRUE	TRUE
+Chlorocebus pygerythrus	species	Mammalia	Primates	Cercopithecidae	yes	2	yes	100	NA	0	0	yes	2	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Ciconia nigra	species	Aves	Ciconiiformes	Ciconiidae	NA	0	yes	14	yes	0	14	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Cinnyris venustus	species	Aves	Passeriformes	Nectariniidae	yes	3	yes	107	yes	2	88	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Civettictis civetta	species	Mammalia	Carnivora	Viverridae	yes	1	yes	26	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Connochaetes taurinus	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	31	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Coracias caudatus	species	Aves	Coraciiformes	Coraciidae	yes	108	yes	1470	yes	105	1294	yes	2	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Corvus albus	species	Aves	Passeriformes	Corvidae	NA	0	yes	115	yes	0	108	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Corythaixoides concolor	species	Aves	Musophagiformes	Musophagidae	yes	94	yes	798	yes	92	725	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Coturnix delegorguei	species	Aves	Galliformes	Phasianidae	yes	2	yes	19	yes	2	17	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Crocidura fuscomurina	species	Mammalia	Soricomorpha	Soricidae	NA	0	yes	1	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Crocidura hirta	species	Mammalia	Soricomorpha	Soricidae	yes	8	yes	10	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Crocodylus niloticus	species	Crocodylia	NA	Crocodylidae	yes	1	yes	187	NA	0	0	yes	1	NA	Pietersen et al. 2021	FALSE	NA	NA	NA	TRUE	TRUE
+Crocuta crocuta	species	Mammalia	Carnivora	Hyaenidae	NA	0	yes	130	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Cryptospiza reichenovii	species	Aves	Passeriformes	Estrildidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Cypsiurus parvus	species	Aves	Apodiformes	Apodidae	yes	51	yes	582	yes	51	549	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Delichon urbicum	species	Aves	Passeriformes	Hirundinidae	NA	0	yes	22	yes	0	21	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Dendropicos fuscescens	species	Aves	Piciformes	Picidae	yes	16	yes	230	yes	16	215	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Egretta garzetta	species	Aves	Pelecaniformes	Ardeidae	yes	5	yes	144	yes	5	136	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Emberiza flaviventris	species	Aves	Passeriformes	Emberizidae	NA	0	yes	30	yes	0	26	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Estrilda astrild	species	Aves	Passeriformes	Estrildidae	yes	3	yes	101	yes	2	93	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Euplectes macroura	species	Aves	Passeriformes	Ploceidae	NA	0	yes	7	yes	0	7	NA	0	NA	NA	FALSE	NA	NA	NA	TRUE	TRUE
+Eurillas virens	species	Aves	Passeriformes	Pycnonotidae	NA	0	yes	10	yes	0	8	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Galago moholi	species	Mammalia	Primates	Galagidae	NA	0	yes	3	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Galerella sanguinea	species	Mammalia	Carnivora	Herpestidae	NA	0	yes	24	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Genetta maculata	species	Mammalia	Carnivora	Viverridae	NA	0	yes	2	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Gerbilliscus leucogaster	species	Mammalia	Rodentia	Muridae	NA	0	yes	13	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Giraffa giraffa	species	Mammalia	Artiodactyla	Giraffidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Giraffa tippelskirchi	species	Mammalia	Artiodactyla	Giraffidae	yes	6	yes	197	NA	0	0	yes	5	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Hedydipna collaris	species	Aves	Passeriformes	Nectariniidae	yes	15	yes	274	yes	15	241	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Heliophobius argenteocinereus	species	Mammalia	Rodentia	Bathyergidae	NA	0	yes	1	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Heliosciurus mutabilis	species	Mammalia	Rodentia	Sciuridae	NA	0	yes	15	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Helogale parvula	species	Mammalia	Carnivora	Herpestidae	NA	0	yes	2	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Hippopotamus amphibius	species	Mammalia	Artiodactyla	Hippopotamidae	yes	3	yes	218	NA	0	0	yes	3	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Hippotragus equinus	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	3	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Hippotragus niger	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	2	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Hirundo rustica	species	Aves	Passeriformes	Hirundinidae	yes	5	yes	136	yes	5	124	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Hypargos niveoguttatus	species	Aves	Passeriformes	Estrildidae	yes	10	yes	98	yes	10	93	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Hystrix africaeaustralis	species	Mammalia	Rodentia	Hystricidae	NA	0	yes	19	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Kobus ellipsiprymnus	species	Mammalia	Artiodactyla	Bovidae	yes	1	yes	144	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Kobus leche	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	1	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Kobus vardonii	species	Mammalia	Artiodactyla	Bovidae	yes	7	yes	261	NA	0	0	yes	4	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Lanius collaris	species	Aves	Passeriformes	Laniidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Lemniscomys striatus	species	Mammalia	Rodentia	Muridae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Lepus victoriae	species	Mammalia	Lagomorpha	Leporidae	NA	0	yes	11	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Lonchura cucullata	species	Aves	Passeriformes	Estrildidae	NA	0	yes	46	yes	0	36	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Lophoceros nasutus	species	Aves	Bucerotiformes	Bucerotidae	yes	82	yes	771	yes	82	689	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Loxodonta africana	species	Mammalia	Proboscidea	Elephantidae	yes	7	yes	225	NA	0	0	yes	5	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Lycaon pictus	species	Mammalia	Carnivora	Canidae	NA	0	yes	63	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Mastomys natalensis	species	Mammalia	Rodentia	Muridae	NA	0	yes	44	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Mellivora capensis	species	Mammalia	Carnivora	Mustelidae	NA	0	yes	5	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Mungos mungo	species	Mammalia	Carnivora	Herpestidae	yes	1	yes	41	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Mus minutoides	species	Mammalia	Rodentia	Muridae	NA	0	yes	1	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Numida meleagris	species	Aves	Galliformes	Numididae	yes	110	yes	1454	yes	109	1306	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Nycticorax nycticorax	species	Aves	Pelecaniformes	Ardeidae	yes	2	yes	53	yes	2	50	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Ortygospiza atricollis	species	Aves	Passeriformes	Estrildidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	REVIEW: no support	NA	NA	FALSE	FALSE
+Orycteropus afer	species	Mammalia	Tubulidentata	Orycteropodidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Otolemur crassicaudatus	species	Mammalia	Primates	Galagidae	yes	1	yes	3	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Panthera leo	species	Mammalia	Carnivora	Felidae	yes	2	yes	149	NA	0	0	yes	2	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Papio cynocephalus	species	Mammalia	Primates	Cercopithecidae	yes	2	yes	136	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Paraxerus cepapi	species	Mammalia	Rodentia	Sciuridae	yes	2	yes	79	NA	0	0	yes	1	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Passer domesticus	species	Aves	Passeriformes	Passeridae	yes	1	yes	41	yes	1	39	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Pelecanus onocrotalus	species	Aves	Pelecaniformes	Pelecanidae	yes	7	yes	156	yes	6	133	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Pelomys fallax	species	Mammalia	Rodentia	Muridae	NA	0	yes	5	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Petrodromus tetradactylus	species	Mammalia	Macroscelidea	Macroscelididae	yes	1	yes	14	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Phacochoerus africanus	species	Mammalia	Artiodactyla	Suidae	yes	2	yes	130	NA	0	0	yes	2	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Phoeniculus purpureus	species	Aves	Bucerotiformes	Phoeniculidae	yes	54	yes	654	yes	52	591	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Plocepasser mahali	species	Aves	Passeriformes	Passeridae	yes	126	yes	1439	yes	125	1313	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Ploceus bicolor	species	Aves	Passeriformes	Ploceidae	NA	0	yes	3	yes	0	2	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Ploceus ocularis	species	Aves	Passeriformes	Ploceidae	yes	3	yes	184	yes	3	165	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Potamochoerus larvatus	species	Mammalia	Artiodactyla	Suidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Pternistis natalensis	species	Aves	Galliformes	Phasianidae	yes	4	yes	79	yes	4	78	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Pternistis swainsonii	species	Aves	Galliformes	Phasianidae	yes	59	yes	898	yes	59	813	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Ptychadena mossambica	species	Amphibia	Anura	Ptychadenidae	NA	0	yes	5	NA	0	0	NA	0	yes	Channing 2001	FALSE	NA	NA	NA	TRUE	TRUE
+Quelea quelea	species	Aves	Passeriformes	Ploceidae	yes	49	yes	845	yes	47	787	yes	2	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Rhynchogale melleri	species	Mammalia	Carnivora	Herpestidae	NA	0	yes	1	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Sclerophrys pusilla	species	Amphibia	Anura	Bufonidae	NA	0	yes	5	NA	0	0	NA	0	yes	Channing 2001	FALSE	NA	NA	NA	TRUE	TRUE
+Scopus umbretta	species	Aves	Pelecaniformes	Scopidae	yes	52	yes	1259	yes	52	1126	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Streptopelia capicola	species	Aves	Columbiformes	Columbidae	yes	158	yes	1642	yes	156	1518	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Sylvia borin	species	Aves	Passeriformes	Sylviidae	NA	0	NA	0	NA	0	0	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Sylvicapra grimmia	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	3	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Syncerus caffer	species	Mammalia	Artiodactyla	Bovidae	yes	2	yes	146	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Tachybaptus ruficollis	species	Aves	Podicipediformes	Podicipedidae	NA	0	yes	8	yes	0	8	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Taurotragus oryx	species	Mammalia	Artiodactyla	Bovidae	NA	0	yes	7	NA	0	0	NA	0	yes	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Terpsiphone viridis	species	Aves	Passeriformes	Monarchidae	yes	3	yes	241	yes	3	214	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Thallomys paedulcus	species	Mammalia	Rodentia	Muridae	NA	0	yes	3	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Threskiornis aethiopicus	species	Aves	Pelecaniformes	Threskiornithidae	yes	67	yes	1521	yes	66	1338	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Tockus erythrorhynchus	species	Aves	Bucerotiformes	Bucerotidae	NA	0	yes	32	NA	0	0	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Tockus nasutus	species	Aves	Bucerotiformes	Bucerotidae	NA	0	yes	27	NA	0	0	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Tragelaphus scriptus	species	Mammalia	Artiodactyla	Bovidae	yes	3	yes	142	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Tragelaphus spekii	species	Mammalia	Artiodactyla	Bovidae	NA	0	NA	0	NA	0	0	NA	0	NA	Stuart & Stuart 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE
+Tragelaphus strepsiceros	species	Mammalia	Artiodactyla	Bovidae	yes	3	yes	131	NA	0	0	yes	1	NA	Stuart & Stuart 2015	FALSE	NA	NA	NA	TRUE	TRUE
+Treron calvus	species	Aves	Columbiformes	Columbidae	yes	33	yes	252	yes	28	223	yes	1	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Turnix sylvaticus	species	Aves	Charadriiformes	Turnicidae	yes	4	yes	11	yes	3	10	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Turtur chalcospilos	species	Aves	Columbiformes	Columbidae	yes	121	yes	1410	yes	121	1329	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Turtur tympanistria	species	Aves	Columbiformes	Columbidae	NA	0	yes	6	yes	0	5	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Tyto alba	species	Aves	Strigiformes	Tytonidae	yes	2	yes	19	yes	2	15	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Urocolius indicus	species	Aves	Coliiformes	Coliidae	yes	25	yes	427	yes	25	402	NA	0	NA	NA	FALSE	NA	yes	yes	TRUE	TRUE
+Varanus niloticus	species	Reptilia	NA	Varanidae	NA	0	yes	82	NA	0	0	NA	0	NA	Pietersen et al. 2021	FALSE	NA	NA	NA	TRUE	TRUE
+Vidua macroura	species	Aves	Passeriformes	Viduidae	NA	0	yes	105	yes	0	92	NA	0	NA	NA	FALSE	NA	NA	yes	TRUE	TRUE
+Xenopus muelleri	species	Amphibia	Anura	Pipidae	NA	0	yes	3	NA	0	0	NA	0	yes	Channing 2001	FALSE	NA	NA	NA	TRUE	TRUE
+Zelotomys hildegardeae	species	Mammalia	Rodentia	Muridae	NA	0	NA	0	NA	0	0	NA	0	NA	Monadjem et al. 2015	FALSE	CHECK: literature only	NA	NA	FALSE	TRUE

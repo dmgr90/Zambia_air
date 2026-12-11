@@ -1,0 +1,12 @@
+action	taxon	scope	new_value	reason
+rename	Papio_ursinus	species	Papio_cynocephalus	Reference DB labels the chacma baboon (P. ursinus); the local baboon of the Luangwa Valley is P. cynocephalus (Anderson et al. 2016).
+rename	Chlorocebus_aethiops	species	Chlorocebus_pygerythrus	Reference DB labels the grivet (C. aethiops); the local vervet of the Luangwa Valley is C. pygerythrus.
+exclude	Ardeotis_kori	species		Absent from Luambe and the wider Luangwa Valley records; confirmed absent by local expert.
+exclude	Cryptospiza_reichenovii	species		Montane-forest finch; out of the valley-woodland habitat; absent from local and regional records.
+exclude	Pardipicus_caroli	species		Forest woodpecker; out of habitat; absent from local and regional records.
+exclude	Baeopogon_indicator	species		Forest greenbul; out of habitat; absent from local and regional records.
+exclude	Cercopithecus	genus		No guenon occurs in the Luangwa Valley; these OTUs are the vervet, counted as Chlorocebus.
+exclude	Dioptrornis	genus		Forest/montane flycatcher; absent from Luambe and the wider Luangwa Valley records.
+exclude	Porzana	genus		Absent from Luambe and the wider Luangwa Valley records.
+exclude	Felis	genus		Wildcat indistinguishable from the domestic cat on this marker (nt best hit = Felis catus).
+exclude	Equus	genus		OTUs match horse/donkey (nt: 60 horse, 19 donkey, 0 zebra); not zebra.
