@@ -122,9 +122,9 @@ cat("Libraries loaded successfully.\n")
 
 - Create `Figures_new/` directory if it doesn't exist
 ```{r create_figures_dir}
-# NEW base paths
-data_dir <- "C:/Users/dgyga/Desktop/Fabian analysis/Data"
-out_dir  <- "C:/Users/dgyga/Desktop/Fabian analysis"
+# Project-relative paths (project root = location of the .Rproj / this repository)
+data_dir <- here("Data", "derived")
+out_dir  <- here()
 
 figures_dir <- file.path(out_dir, "Figures_new")
 
@@ -182,7 +182,7 @@ taxon_16s_clean <- read_tsv(
 
 # Load camera trap detection data from Excel for accumulation curves
 camera_data_raw <- read_excel(
-  file.path(data_dir, "Supplementary Data 1.xlsx"),
+  here("Data", "Supplementary Data 1.xlsx"),
   sheet = "Camera_detection",
   col_types = "text"
 )

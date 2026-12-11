@@ -1,0 +1,32 @@
+# Conda environment for the command-line part of the workflow
+# (01_demultiplex_filter_derep.sh and the vsearch / swarm / mumu calls in 02_Seq_Analysis.Rmd).
+#
+# Create:   conda env create -f environment.yml
+# Activate: conda activate zambia_air
+#
+# TODO (maintainer): pin the exact versions used for the manuscript, e.g.
+#   conda activate <env used for the paper> && conda env export --no-builds > environment.yml
+# and keep the pinned file in this repository.
+name: zambia_air
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.9
+  - obitools3        # obimultiplex, obidistribute (demultiplexing)
+  - vsearch          # filtering, dereplication, chimera removal, OTU tables, taxonomic matching
+  - swarm            # OTU clustering
+  - mumu             # post-clustering OTU curation
+  - r-base>=4.2
+  - r-tidyverse
+  - r-here
+  - r-rmarkdown
+  - r-readxl
+  - r-rgbif
+  - r-inext
+  - r-ggh4x
+  - r-eulerr
+  - r-patchwork
+  - r-ggalluvial
+  - r-svglite
+  - bioconductor-biostrings

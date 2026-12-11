@@ -1,0 +1,11 @@
+# Data are distributed via public repositories, not git
+Data/
+*.fastq
+*.fastq.gz
+*.udb
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+*_cache/
+*_files/

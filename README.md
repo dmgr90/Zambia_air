@@ -1,45 +1,86 @@
-# Zambia Airborne eDNA Code and Data
+# Airborne eDNA monitoring of terrestrial vertebrates, Luangwa Valley, Zambia
 
-Code and supporting files for the airborne eDNA vertebrate workflow used in the Luangwa Valley, Zambia study.
+Code and supporting files for the airborne environmental DNA (eDNA) metabarcoding workflow used in:
 
-## Workflow Overview
+> Gygax D, Ramirez S, Riffel M, Ludwigs J-D, Zulu G, Riffel T, Roger F, Urban L.
+> **Monitoring terrestrial vertebrates with airborne DNA in the Luangwa Valley, Zambia.**
+> *PeerJ* (accepted, 2026). Preprint: bioRxiv, https://doi.org/10.64898/2026.03.11.711018
 
-- `00_Prepare_RefDB.Rmd` / `00_Prepare_RefDB.html`
-  Build curated 12S and 16S reference databases from MIDORI2 and harmonize taxonomy with GBIF.
-- `01_demultiplex_filter_derep.sh` / `01_demultiplex_filter_derep.txt`
-  Demultiplex Oxford Nanopore reads with `obiTOOLS-ngs`, then filter reads, dereplicate sequences, and remove chimeras with `vsearch`.
-- `02_Seq_Analysis.Rmd` / `02_Seq_Analysis.html`
-  Cluster sequences into OTUs with `swarm`, curate error-derived OTUs with `mumu`, assign taxonomy using `vsearch`, and generate cleaned marker-specific outputs.
-- `03_Merge_Markers.Rmd` / `03_Merge_Markers.html`
-  Merge 12S and 16S outputs into unified taxon tables, species lists, and comparison tables.
-- `04_Figures.Rmd` / `04_Figures.html`
-  Produce manuscript figures, summary tables, richness estimates, and detection statistics.
+Air was sampled with filter-based air samplers in Luambe National Park, Zambia. Two vertebrate markers (12S rRNA, 16S rRNA) were amplified, multiplexed and sequenced on Oxford Nanopore flow cells in a mobile field laboratory. This repository takes the workflow from raw reads to the taxon tables, detection statistics and figures in the manuscript.
 
-## Supporting Files
+## Workflow
 
-- `12S_OTU_seqs_curated.fa`
-- `16S_OTU_seqs_curated.fa`
-- `ZAMBIA_LIST.txt`
-- `Primer Tags.txt`
-- `CONTAMINANTS.docx`
-- `metadata.txt`
+The steps are numbered and run in order. Each step reads from and writes to `Data/`, which is not part of this repository (see [Data](#data)).
 
-## Main Tools
+| Step | File | What it does | Main tools |
+|---|---|---|---|
+| 00 | `00_Prepare_RefDB.Rmd` | Build curated 12S and 16S reference databases from MIDORI2 and harmonise taxonomy against GBIF | `rgbif`, `vsearch` |
+| 01 | `01_demultiplex_filter_derep.sh` | Demultiplex Nanopore reads by sample tag, length and quality filtering, dereplication, chimera removal | `obimultiplex`, `obidistribute`, `vsearch` |
+| 02 | `02_Seq_Analysis.Rmd` | OTU clustering, post-clustering curation, taxonomic assignment, contaminant and non-target flagging, cleaned per-marker taxon tables | `swarm`, `mumu`, `vsearch` |
+| 03 | `03_Merge_Markers.Rmd` | Merge 12S and 16S results into combined taxon tables and species lists; compare with camera-trap records | R / tidyverse |
+| 04 | `04_Figures.Rmd` | Manuscript and supplementary figures, richness estimates (iNEXT), detection statistics | R / tidyverse, `iNEXT` |
 
-- `obiTOOLS-ngs` for demultiplexing and splitting reads by sample
-- `vsearch` for filtering, dereplication, chimera removal, OTU table construction, and taxonomic sequence matching
-- `swarm` for OTU clustering
-- `mumu` for post-clustering curation of likely error-derived OTUs
-- `MIDORI2` and `GBIF` for reference database construction and taxonomy harmonization
-- `R` and `R Markdown` for downstream analysis, marker merging, and figure generation
+Rendered HTML reports (`*.html`) are included for each R Markdown step so the results can be inspected without re-running the code. Each report ends with `sessionInfo()`, which lists the exact R and package versions used.
+
+## How to run
+
+1. Clone the repository and open it as the project root (an RStudio project or `here::here()` resolves paths relative to it).
+2. Create the software environment:
+   ```bash
+   conda env create -f environment.yml
+   conda activate zambia_air
+   ```
+3. Place the inputs under `Data/` as described below.
+4. Run the steps in order:
+   ```bash
+   # 01: set paths via environment variables, see header of the script
+   IN12=Data/raw/12S_reads.fastq.gz IN16=Data/raw/16S_reads.fastq.gz \
+   TAG12=Data/metadata/vert12sv5_ngsfilter.csv TAG16=Data/metadata/mamm16_ngsfilter.csv \
+   OUT_ROOT=Data/preprocess THREADS=8 ./01_demultiplex_filter_derep.sh
+   ```
+   ```r
+   # 00, 02, 03, 04
+   rmarkdown::render("00_Prepare_RefDB.Rmd")
+   rmarkdown::render("02_Seq_Analysis.Rmd", params = list(marker = "12S"), output_file = "02_Seq_Analysis_12S.html")
+   rmarkdown::render("02_Seq_Analysis.Rmd", params = list(marker = "16S"), output_file = "02_Seq_Analysis_16S.html")
+   rmarkdown::render("03_Merge_Markers.Rmd")
+   rmarkdown::render("04_Figures.Rmd")
+   ```
+
+## Data
+
+```
+Data/
+├── raw/            raw Nanopore FASTQ per marker            (ENA/SRA, see below)
+├── 12S/, 16S/      MIDORI2 reference FASTA files            (https://www.reference-midori.info)
+├── metadata/       ngsfilter tag files for demultiplexing   (derived from primer_tags.txt)
+└── derived/        everything the scripts write
+```
+
+Raw sequencing reads: **TODO, add ENA/SRA project accession once public.**
+
+Supporting files included here:
+
+| File | Content |
+|---|---|
+| `metadata.txt` | Sample metadata: date, sampler, coordinates, orientation, sample type, site |
+| `primer_tags.txt` | Sample-to-tag assignment per marker, used to build the ngsfilter files |
+| `ZAMBIA_LIST.txt` | Reference list of vertebrate species expected in the study area |
+| `contaminant_list.tsv` | Taxa treated as likely contaminants (human, livestock, poultry, pets) |
+| `12S_OTU_seqs_curated.fa`, `16S_OTU_seqs_curated.fa` | Final curated OTU sequences per marker |
+
+## Software
+
+Command-line tools and R packages are listed in `environment.yml`. The reference databases are MIDORI2 (GenBank release 269, longest-sequence SINTAX set) with taxonomy harmonised through the GBIF backbone.
 
 ## Citation
 
-Please cite the associated manuscript:
+If you use this code or data, please cite the manuscript above.
 
-Gygax D, Ramirez S, Riffel M, Ludwigs J-D, Zulu G, Riffel T, Roger F, Urban L.
-Monitoring terrestrial vertebrates with airborne DNA in the Luangwa Valley, Zambia.
+## License
+
+MIT, see `LICENSE`.
 
 ## Contact
 
-dgygax90@gmail.com
+Daniel Gygax, dgygax90@gmail.com

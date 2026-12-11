@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the associated article."
+title: "Zambia_air: airborne eDNA metabarcoding workflow (Luangwa Valley, Zambia)"
+authors:
+  - family-names: Gygax
+    given-names: Daniel
+license: MIT
+repository-code: "https://github.com/dmgr90/Zambia_air"
+preferred-citation:
+  type: article
+  title: "Monitoring terrestrial vertebrates with airborne DNA in the Luangwa Valley, Zambia"
+  journal: "PeerJ"
+  year: 2026
+  authors:
+    - family-names: Gygax
+      given-names: Daniel
+    - family-names: Ramirez
+      given-names: S.
+    - family-names: Riffel
+      given-names: M.
+    - family-names: Ludwigs
+      given-names: J.-D.
+    - family-names: Zulu
+      given-names: G.
+    - family-names: Riffel
+      given-names: T.
+    - family-names: Roger
+      given-names: F.
+    - family-names: Urban
+      given-names: L.
+  notes: "Preprint: bioRxiv, https://doi.org/10.64898/2026.03.11.711018"
