@@ -29,7 +29,7 @@
 
 suppressPackageStartupMessages(library(readr))
 
-D <- "/Users/daniel.gygax/Desktop/Zambia_eDNA_rerun"
+D <- here::here()   # project root
 
 # read a tab file exactly as Python csv.DictReader would for quote-free data:
 # everything character, empty stays "", literal tab split (quote disabled).

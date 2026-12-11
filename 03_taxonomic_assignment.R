@@ -27,7 +27,7 @@
 suppressMessages({library(Biostrings); library(readr); library(dplyr); library(tidyr)
                   library(stringr); library(tibble)})
 
-PROJ    <- "/Users/daniel.gygax/Desktop/Zambia_eDNA_rerun"
+PROJ    <- Sys.getenv("ZAMBIA_AIR_ROOT", unset = here::here())   # project root; override with env var
 here    <- function(...) file.path(PROJ, ...)
 VSEARCH_PATH <- Sys.getenv("VSEARCH_PATH", unset = Sys.which("vsearch"))
 MARKERS <- c("12S", "16S")

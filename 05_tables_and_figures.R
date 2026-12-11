@@ -24,7 +24,7 @@
 # Rebuild the three figure-input files from the NEW stage-03/04 outputs, in the EXACT
 # formats the existing 05 figure code expects. Backs up the old ones.
 suppressMessages({library(readr);library(dplyr);library(stringr);library(tidyr)})
-setwd("/Users/daniel.gygax/Desktop/Zambia_eDNA_rerun")
+setwd(here::here())   # project root
 GEN<-c("local_ambiguous_genus","arbitrated_ambiguous_genus","nonlocal_local_congener_missing")
 PREC<-c("unambiguous_local","arbitrated_local","local_ambiguous_genus","arbitrated_ambiguous_genus","nonlocal_local_congener_missing")
 ren<-read_tsv("Data/derived/manual_corrections.tsv",show_col_types=FALSE)%>%filter(action=="rename");rmap<-setNames(ren$new_value,ren$taxon)
@@ -544,7 +544,7 @@ cat("Full supp taxa:", n_distinct(d$taxon), "\n")
 #   (B) Data/derived/cluster_reads.txt        (upstream demux/filter/derep, unchanged by the 03/04 refactor)
 #   (C) manuscript_revision/supplementary/TableS8_occurrence_verification.tsv  (137 accepted taxa + tier)
 suppressMessages({library(readr);library(dplyr);library(stringr);library(tidyr)})
-setwd("/Users/daniel.gygax/Desktop/Zambia_eDNA_rerun")
+setwd(here::here())   # project root
 
 MK   <- c("12S","16S")
 ACC  <- c("unambiguous_local","arbitrated_local","local_ambiguous_genus",
