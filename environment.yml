@@ -4,19 +4,19 @@
 # Create:   conda env create -f environment.yml
 # Activate: conda activate zambia_air
 #
-# TODO (maintainer): pin the exact versions used for the manuscript, e.g.
-#   conda activate <env used for the paper> && conda env export --no-builds > environment.yml
-# and keep the pinned file in this repository.
+# Command-line tool versions are those reported in the manuscript. OBITools4 (obimultiplex,
+# obidistribute) is not on conda: install it from https://github.com/metabarcoding/obitools4.
+# R package versions are not pinned here; see sessionInfo() at the end of each rendered report.
 name: zambia_air
 channels:
   - conda-forge
   - bioconda
 dependencies:
   - python>=3.9
-  - obitools3        # obimultiplex, obidistribute (demultiplexing)
-  - vsearch          # filtering, dereplication, chimera removal, OTU tables, taxonomic matching
-  - swarm            # OTU clustering
+  - vsearch=2.30.0   # filtering, dereplication, chimera removal, OTU tables, taxonomic matching (2.28.1 was used for filtering)
+  - swarm=3.1.0      # OTU clustering
   - mumu             # post-clustering OTU curation
+  - blast=2.15.0     # optional: re-check of unassigned OTUs against NCBI nt
   - r-base>=4.2
   - r-tidyverse
   - r-here

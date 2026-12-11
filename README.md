@@ -6,7 +6,9 @@ Code and supporting files for the airborne environmental DNA (eDNA) metabarcodin
 > **Monitoring terrestrial vertebrates with airborne DNA in the Luangwa Valley, Zambia.**
 > *PeerJ* (accepted, 2026). Preprint: bioRxiv, https://doi.org/10.64898/2026.03.11.711018
 
-Air was sampled with filter-based air samplers in Luambe National Park, Zambia. Two vertebrate markers (12S rRNA, 16S rRNA) were amplified, multiplexed and sequenced on Oxford Nanopore flow cells in a mobile field laboratory. This repository takes the workflow from raw reads to the taxon tables, detection statistics and figures in the manuscript.
+Air was sampled for 24 h per deployment with portable air eDNA samplers (DNAir AG) in Luambe National Park, Zambia, in July 2025. DNA was extracted, amplified with two vertebrate markers (12S rRNA, 16S rRNA), multiplexed with tagged primers and sequenced on a MinION Mk1D (SQK-LSK114) in a mobile laboratory set up on site; the data were analysed on a laptop in camp. This repository takes the workflow from basecalled reads to the taxon tables, detection statistics and figures in the manuscript.
+
+An archived copy of the pipeline, supporting data and the on-site airborne DNA protocol is on Zenodo: https://doi.org/10.5281/zenodo.21679755
 
 ## Workflow
 
@@ -57,7 +59,7 @@ Data/
 └── derived/        everything the scripts write
 ```
 
-Raw sequencing reads: **TODO, add ENA/SRA project accession once public.**
+Raw sequencing reads are available at NCBI under BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (BioSamples SAMN56444883 to SAMN56444911). Reads were basecalled with Dorado v1.0.2 (model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10) before step 01.
 
 Supporting files included here:
 
@@ -71,7 +73,21 @@ Supporting files included here:
 
 ## Software
 
-Command-line tools and R packages are listed in `environment.yml`. The reference databases are MIDORI2 (GenBank release 269, longest-sequence SINTAX set) with taxonomy harmonised through the GBIF backbone.
+Versions used for the manuscript:
+
+| Tool | Version | Used in |
+|---|---|---|
+| Dorado | 1.0.2 (`dna_r10.4.1_e8.2_400bps_sup@v4.3.0`) | basecalling, before step 01 |
+| OBITools4 | see Zenodo archive | step 01, demultiplexing (`obimultiplex`, `obidistribute`) |
+| vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | steps 01, 02 |
+| Swarm | 3.1.0 (fastidious mode) | step 02 |
+| mumu | see Zenodo archive | step 02 |
+| BLAST+ | 2.15.0 | re-check of unassigned OTUs against NCBI nt (run outside this repository) |
+| R packages | listed in `environment.yml`; exact versions in each report's `sessionInfo()` | steps 00, 02 to 04 |
+
+OBITools4 is a Go program and is not on conda; install it from https://github.com/metabarcoding/obitools4. The remaining command-line tools and the R packages are in `environment.yml`.
+
+Reference database: MIDORI2 `LONGEST_NUC_GB269` (GenBank release 269), filtered to Chordata and cleaned of sequences with more than ten or more than 5 % ambiguous bases, with taxonomy harmonised against the GBIF Backbone Taxonomy. Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) were run outside this repository.
 
 ## Citation
 
