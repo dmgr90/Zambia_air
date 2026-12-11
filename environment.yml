@@ -4,8 +4,8 @@
 # Create:   conda env create -f environment.yml
 # Activate: conda activate zambia_air
 #
-# Command-line tool versions are those reported in the manuscript. OBITools4 (obimultiplex,
-# obidistribute) is not on conda: install it from https://github.com/metabarcoding/obitools4.
+# Command-line tool versions are those reported in the manuscript. OBITools4 4.4.0 (obimultiplex)
+# is not on conda: install it from https://github.com/metabarcoding/obitools4.
 # R package versions are not pinned here; see sessionInfo() at the end of each rendered report.
 name: zambia_air
 channels:
@@ -23,6 +23,8 @@ dependencies:
   - r-rmarkdown
   - r-readxl
   - r-rgbif
+  - r-rcolorbrewer
+  - r-jsonlite
   - r-inext
   - r-ggh4x
   - r-eulerr

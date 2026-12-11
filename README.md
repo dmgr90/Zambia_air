@@ -12,54 +12,59 @@ An archived copy of the pipeline, supporting data and the on-site airborne DNA p
 
 ## Workflow
 
-The steps are numbered and run in order. Each step reads from and writes to `Data/`, which is not part of this repository (see [Data](#data)).
+The pipeline is split into numbered stages, run in order. Every stage reads from and writes to `Data/derived/` (see [Data](#data)). Stages 03 to 06 are the revised, rule-based version of the analysis (archived on Zenodo as v2, July 2026). The scripts used for the preprint are kept in [`legacy/`](legacy/).
 
-| Step | File | What it does | Main tools |
+| Stage | File | What it does | Main tools |
 |---|---|---|---|
-| 00 | `00_Prepare_RefDB.Rmd` | Build curated 12S and 16S reference databases from MIDORI2 and harmonise taxonomy against GBIF | `rgbif`, `vsearch` |
-| 01 | `01_demultiplex_filter_derep.sh` | Demultiplex Nanopore reads by sample tag, length and quality filtering, dereplication, chimera removal | `obimultiplex`, `obidistribute`, `vsearch` |
-| 02 | `02_Seq_Analysis.Rmd` | OTU clustering, post-clustering curation, taxonomic assignment, contaminant and non-target flagging, cleaned per-marker taxon tables | `swarm`, `mumu`, `vsearch` |
-| 03 | `03_Merge_Markers.Rmd` | Merge 12S and 16S results into combined taxon tables and species lists; compare with camera-trap records | R / tidyverse |
-| 04 | `04_Figures.Rmd` | Manuscript and supplementary figures, richness estimates (iNEXT), detection statistics | R / tidyverse, `iNEXT` |
+| 00 | `00_reference_database.Rmd` | Build curated 12S and 16S reference databases from MIDORI2 (Chordata only, N-filtered) and harmonise taxonomy against the GBIF backbone; report coverage of the local species list | `rgbif`, `vsearch --makeudb_usearch` |
+| 01 | `01_demultiplexing_filtering.sh` | Remove sub-primer-length reads, demultiplex the 12S and 16S Nanopore runs by sample tag (indel-tolerant primer matching, Hamming-tolerant tags, up to 2 primer errors), write a summary | `obimultiplex` (OBITools4 4.4.0) |
+| 02 | see note below | Quality filtering (90 to 130 bp, maxEE 0.15), dereplication, chimera removal (UCHIME3 de novo), Swarm clustering (fastidious) and mumu post-clustering curation (min. match 97 %, abundance ratio 3, co-occurrence 1.0) | `vsearch`, `swarm`, `mumu` |
+| 03 | `03_taxonomic_assignment.R` | Rule-based classification of curated OTUs: vsearch search against the reference database, 10-category decision cascade against the Zambian checklist, NCBI-nt re-BLAST recovery, occurrence filter, domestic-species and negative-control contamination flags | `vsearch`, BLAST+ |
+| 04 | `04_manual_curations.R` | The only hand-curated step: a short, versioned list of site-specific renames and exclusions (`manual_corrections.tsv`) applied to the stage-03 output | R |
+| 05 | `05_tables_and_figures.R` | Figure input tables, Figures 2A to D and 3, species accumulation curves (iNEXT), supplementary inputs | R, `iNEXT`, `ggplot2` |
+| 06 | `06_supplementary_material.R` | Supplementary Tables S3 to S6 (read tracking, OTU table, contamination, taxa vs camera traps) | R |
 
-Rendered HTML reports (`*.html`) are included for each R Markdown step so the results can be inspected without re-running the code. Each report ends with `sessionInfo()`, which lists the exact R and package versions used.
+**Stage 02.** The filtering, clustering and curation stage is not yet included as a standalone script in this repository. Its parameters are given in the table above and in the manuscript methods; the corresponding code from the preprint version is in `legacy/01_demultiplex_filter_derep.sh` (vsearch filtering, dereplication, chimeras) and `legacy/02_Seq_Analysis.Rmd` (Swarm, mumu). It produces `<marker>_OTU_table_curated.tsv` and `<marker>_OTU_seqs_curated.fa`, which stage 03 reads.
 
 ## How to run
 
 1. Clone the repository and open it as the project root (an RStudio project or `here::here()` resolves paths relative to it).
-2. Create the software environment:
+2. Create the software environment and install OBITools4:
    ```bash
    conda env create -f environment.yml
    conda activate zambia_air
+   # OBITools4: https://github.com/metabarcoding/obitools4 (obimultiplex must be on $PATH)
    ```
 3. Place the inputs under `Data/` as described below.
-4. Run the steps in order:
+4. Run the stages in order:
    ```bash
-   # 01: set paths via environment variables, see header of the script
+   # 01: paths are set via environment variables, see header of the script
    IN12=Data/raw/12S_reads.fastq.gz IN16=Data/raw/16S_reads.fastq.gz \
-   TAG12=Data/metadata/vert12sv5_ngsfilter.csv TAG16=Data/metadata/mamm16_ngsfilter.csv \
-   OUT_ROOT=Data/preprocess THREADS=8 ./01_demultiplex_filter_derep.sh
+   CSV12=Data/metadata/vert12sv5_ngsfilter.csv CSV16=Data/metadata/mamm16_ngsfilter.csv \
+   RUNDIR=Data/demultiplex THREADS=8 ./01_demultiplexing_filtering.sh
    ```
    ```r
-   # 00, 02, 03, 04
-   rmarkdown::render("00_Prepare_RefDB.Rmd")
-   rmarkdown::render("02_Seq_Analysis.Rmd", params = list(marker = "12S"), output_file = "02_Seq_Analysis_12S.html")
-   rmarkdown::render("02_Seq_Analysis.Rmd", params = list(marker = "16S"), output_file = "02_Seq_Analysis_16S.html")
-   rmarkdown::render("03_Merge_Markers.Rmd")
-   rmarkdown::render("04_Figures.Rmd")
+   rmarkdown::render("00_reference_database.Rmd")
+   # 02: see note above
+   source("03_taxonomic_assignment.R")
+   source("04_manual_curations.R")
+   source("05_tables_and_figures.R")
+   source("06_supplementary_material.R")
    ```
 
 ## Data
 
 ```
 Data/
-├── raw/            raw Nanopore FASTQ per marker            (ENA/SRA, see below)
+├── raw/            raw Nanopore FASTQ per marker            (NCBI SRA, see below)
 ├── 12S/, 16S/      MIDORI2 reference FASTA files            (https://www.reference-midori.info)
 ├── metadata/       ngsfilter tag files for demultiplexing   (derived from primer_tags.txt)
-└── derived/        everything the scripts write
+└── derived/        inputs and intermediates of stages 00 to 06
 ```
 
-Raw sequencing reads are available at NCBI under BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (BioSamples SAMN56444883 to SAMN56444911). Reads were basecalled with Dorado v1.0.2 (model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10) before step 01.
+`Data/` is not tracked in git. The input and intermediary files needed to run stages 03 to 06 without redoing the sequence processing (OTU tables, reference-database outputs, `domestic_species_list.tsv`, `occurrence_validated_taxa.tsv`, `manual_corrections.tsv`, the re-BLAST cache, sample metadata) are in the Zenodo archive under "Input and intermediary files.zip"; unpack it into `Data/derived/`.
+
+Raw sequencing reads are available at NCBI under BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (BioSamples SAMN56444883 to SAMN56444911). Reads were basecalled with Dorado v1.0.2 (model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10) before stage 01.
 
 Supporting files included here:
 
@@ -77,17 +82,19 @@ Versions used for the manuscript:
 
 | Tool | Version | Used in |
 |---|---|---|
-| Dorado | 1.0.2 (`dna_r10.4.1_e8.2_400bps_sup@v4.3.0`) | basecalling, before step 01 |
-| OBITools4 | see Zenodo archive | step 01, demultiplexing (`obimultiplex`, `obidistribute`) |
-| vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | steps 01, 02 |
-| Swarm | 3.1.0 (fastidious mode) | step 02 |
-| mumu | see Zenodo archive | step 02 |
-| BLAST+ | 2.15.0 | re-check of unassigned OTUs against NCBI nt (run outside this repository) |
-| R packages | listed in `environment.yml`; exact versions in each report's `sessionInfo()` | steps 00, 02 to 04 |
+| Dorado | 1.0.2 (`dna_r10.4.1_e8.2_400bps_sup@v4.3.0`) | basecalling, before stage 01 |
+| OBITools4 | 4.4.0 | stage 01, demultiplexing (`obimultiplex`) |
+| vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | stages 02, 03 |
+| Swarm | 3.1.0 (fastidious mode) | stage 02 |
+| mumu | see Zenodo archive | stage 02 |
+| BLAST+ | 2.15.0 | stage 03, re-BLAST of unassigned OTUs against NCBI nt |
+| R packages | listed in `environment.yml`; exact versions in `sessionInfo()` at the end of `00_reference_database.Rmd` | stages 00, 03 to 06 |
 
 OBITools4 is a Go program and is not on conda; install it from https://github.com/metabarcoding/obitools4. The remaining command-line tools and the R packages are in `environment.yml`.
 
-Reference database: MIDORI2 `LONGEST_NUC_GB269` (GenBank release 269), filtered to Chordata and cleaned of sequences with more than ten or more than 5 % ambiguous bases, with taxonomy harmonised against the GBIF Backbone Taxonomy. Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) were run outside this repository.
+The pipeline was run on a laptop (16 GB RAM, Intel Core i7) in the field camp; no cluster is needed.
+
+Reference database: MIDORI2 `LONGEST_NUC_GB269` (GenBank release 269), filtered to Chordata and cleaned of sequences with more than ten or more than 5 % ambiguous bases, with taxonomy harmonised against the GBIF Backbone Taxonomy. Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) are not part of these scripts.
 
 ## Citation
 
