@@ -44,7 +44,7 @@ Each stage reads the previous stage's outputs. `M` stands for the marker, `12S` 
 | 01 | `01_demultiplexing_filtering.sh` | Remove sub-primer-length reads, demultiplex the 12S and 16S runs by sample tag (indel-tolerant primer matching, Hamming-tolerant tags, up to 2 primer errors) | `obimultiplex` (OBITools4 4.4.0) |
 | 01b | `01b_filter_derep_chimera.sh` | Split reads per sample, quality filter (90 to 130 bp, maxEE 0.15), per-sample dereplication with singletons removed, pooled dereplication, UCHIME3 de novo chimera removal; writes the sample-tagged uniques for stage 02 and the read-tracking table for stage 06 | `obidistribute`, `vsearch` 2.28.1 |
 | 02 | `02_clustering_and_curation.R` | Swarm clustering (d = 1, fastidious) and mumu/LULU post-clustering curation (min. match 97 %, abundance ratio 3, co-occurrence 1.0); writes per-sample read statistics, the curated OTU table and representative sequences | `swarm` 3.1.0, `vsearch`, `mumu` |
-| 03 | `03_taxonomic_assignment.R` | Rule-based classification of curated OTUs: vsearch search against the reference database, 10-category decision cascade against the Zambian checklist, NCBI-nt re-BLAST recovery (cached hits included), occurrence filter, domestic-species and negative-control contamination flags | `vsearch` 2.30.0, BLAST+ 2.15.0 |
+| 03 | `03_taxonomic_assignment.R` | Rule-based classification of curated OTUs: vsearch search against the reference database, 10-category decision cascade against the Zambian checklist, NCBI-nt re-BLAST recovery (through the NCBI web BLAST API; the hits used for the paper are shipped in `ncbi_nt_reblast_hits.tsv`, so the step runs offline), occurrence filter, domestic-species and negative-control contamination flags | `vsearch` 2.30.0, `httr` |
 | 04 | `04_manual_curations.R` | The only hand-curated step: a short, versioned list of site-specific renames and exclusions (`manual_corrections.tsv`) applied to the stage-03 output | R |
 | 05 | `05_tables_and_figures.R` | Figure input tables, Figures 2A to D and 3, species accumulation curves (iNEXT), inputs for stage 06 | R, `iNEXT`, `ggplot2` |
 | 06 | `06_supplementary_material.R` | Supplementary Tables S3 to S6 (read tracking, OTU table, contamination, taxa vs camera traps) | R |
@@ -104,7 +104,7 @@ Hand-curated inputs in `Data/derived/`: `zambia_species_list.tsv` (Zambian terre
 | vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | 01b, 02, 03 |
 | Swarm | 3.1.0 (fastidious) | 02 |
 | mumu | see Zenodo archive | 02 |
-| BLAST+ | 2.15.0 | 03 |
+| NCBI BLAST (web service, blastn vs nt) | BLAST+ 2.15.0 at the time of the analysis | 03 (cached results included) |
 | R packages | listed in `environment.yml`; exact versions in `sessionInfo()` at the end of `00_reference_database.Rmd` | 00, 02 to 06 |
 
 Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) are not part of these scripts. The pipeline was run on a laptop (16 GB RAM, Intel Core i7) in the field camp; no cluster is needed.

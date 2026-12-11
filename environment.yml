@@ -1,5 +1,4 @@
-# Conda environment for the command-line part of the workflow
-# (01_demultiplex_filter_derep.sh and the vsearch / swarm / mumu calls in 02_Seq_Analysis.Rmd).
+# Conda environment for the pipeline in code/ (stages 00 to 06): command-line tools and R packages.
 #
 # Create:   conda env create -f environment.yml
 # Activate: conda activate zambia_air
@@ -16,7 +15,6 @@ dependencies:
   - vsearch=2.30.0   # filtering, dereplication, chimera removal, OTU tables, taxonomic matching (2.28.1 was used for filtering)
   - swarm=3.1.0      # OTU clustering
   - mumu             # post-clustering OTU curation
-  - blast=2.15.0     # optional: re-check of unassigned OTUs against NCBI nt
   - r-base>=4.2
   - r-tidyverse
   - r-here
@@ -25,10 +23,7 @@ dependencies:
   - r-rgbif
   - r-rcolorbrewer
   - r-jsonlite
+  - r-httr          # stage 03: NCBI web BLAST (re-BLAST recovery) when the cached hits are absent
   - r-inext
-  - r-ggh4x
-  - r-eulerr
-  - r-patchwork
-  - r-ggalluvial
   - r-svglite
   - bioconductor-biostrings
