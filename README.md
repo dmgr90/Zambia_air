@@ -18,13 +18,13 @@ The pipeline is split into numbered stages, run in order. Every stage reads from
 |---|---|---|---|
 | 00 | `00_reference_database.Rmd` | Build curated 12S and 16S reference databases from MIDORI2 (Chordata only, N-filtered) and harmonise taxonomy against the GBIF backbone; report coverage of the local species list | `rgbif`, `vsearch --makeudb_usearch` |
 | 01 | `01_demultiplexing_filtering.sh` | Remove sub-primer-length reads, demultiplex the 12S and 16S Nanopore runs by sample tag (indel-tolerant primer matching, Hamming-tolerant tags, up to 2 primer errors), write a summary | `obimultiplex` (OBITools4 4.4.0) |
-| 02 | see note below | Quality filtering (90 to 130 bp, maxEE 0.15), dereplication, chimera removal (UCHIME3 de novo), Swarm clustering (fastidious) and mumu post-clustering curation (min. match 97 %, abundance ratio 3, co-occurrence 1.0) | `vsearch`, `swarm`, `mumu` |
+| 02 | `02_clustering_and_curation.R` | Swarm clustering (d = 1, fastidious) of the dereplicated, chimera-free reads and mumu/LULU post-clustering curation (min. match 97 %, abundance ratio 3, co-occurrence 1.0); writes per-sample read statistics, the curated OTU table and representative sequences | `swarm`, `vsearch`, `mumu` |
 | 03 | `03_taxonomic_assignment.R` | Rule-based classification of curated OTUs: vsearch search against the reference database, 10-category decision cascade against the Zambian checklist, NCBI-nt re-BLAST recovery, occurrence filter, domestic-species and negative-control contamination flags | `vsearch`, BLAST+ |
 | 04 | `04_manual_curations.R` | The only hand-curated step: a short, versioned list of site-specific renames and exclusions (`manual_corrections.tsv`) applied to the stage-03 output | R |
 | 05 | `05_tables_and_figures.R` | Figure input tables, Figures 2A to D and 3, species accumulation curves (iNEXT), supplementary inputs | R, `iNEXT`, `ggplot2` |
 | 06 | `06_supplementary_material.R` | Supplementary Tables S3 to S6 (read tracking, OTU table, contamination, taxa vs camera traps) | R |
 
-**Stage 02.** The filtering, clustering and curation stage is not yet included as a standalone script in this repository. Its parameters are given in the table above and in the manuscript methods; the corresponding code from the preprint version is in `legacy/01_demultiplex_filter_derep.sh` (vsearch filtering, dereplication, chimeras) and `legacy/02_Seq_Analysis.Rmd` (Swarm, mumu). It produces `<marker>_OTU_table_curated.tsv` and `<marker>_OTU_seqs_curated.fa`, which stage 03 reads.
+**Between stages 01 and 02.** The demultiplexed reads are quality-filtered (90 to 130 bp, maxEE 0.15), singletons removed, dereplicated (minimum abundance 2) and cleaned of chimeras (UCHIME3 de novo) with vsearch 2.28.1, giving `Data/<marker>/<marker>_pooled.uniques.nochim.fa`, the input of stage 02. The vsearch commands for this step are in `legacy/01_demultiplex_filter_derep.sh` (second half of the script).
 
 ## How to run
 
@@ -45,7 +45,7 @@ The pipeline is split into numbered stages, run in order. Every stage reads from
    ```
    ```r
    rmarkdown::render("00_reference_database.Rmd")
-   # 02: see note above
+   source("02_clustering_and_curation.R")   # run from the project root
    source("03_taxonomic_assignment.R")
    source("04_manual_curations.R")
    source("05_tables_and_figures.R")
@@ -84,7 +84,7 @@ Versions used for the manuscript:
 |---|---|---|
 | Dorado | 1.0.2 (`dna_r10.4.1_e8.2_400bps_sup@v4.3.0`) | basecalling, before stage 01 |
 | OBITools4 | 4.4.0 | stage 01, demultiplexing (`obimultiplex`) |
-| vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | stages 02, 03 |
+| vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | between 01 and 02; stages 02, 03 |
 | Swarm | 3.1.0 (fastidious mode) | stage 02 |
 | mumu | see Zenodo archive | stage 02 |
 | BLAST+ | 2.15.0 | stage 03, re-BLAST of unassigned OTUs against NCBI nt |
