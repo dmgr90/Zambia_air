@@ -60,13 +60,16 @@ Stage 01b was not part of the Zenodo v2 archive; it is the vsearch half of the p
    conda activate zambia_air
    # OBITools4 (obimultiplex, obidistribute): https://github.com/metabarcoding/obitools4
    ```
-3. To start from raw reads, download them from SRA into `Data/raw/` and the MIDORI2 FASTA files into `Data/12S/` and `Data/16S/`. To start at stage 02 or later, nothing else is needed.
+3. To start from the reads, download the per-sample FASTQ files from SRA into `Data/raw/` (see [Data](#data)) and the MIDORI2 FASTA files into `Data/12S/` and `Data/16S/`. To start at stage 02 or later, nothing else is needed.
 4. Run the stages in order:
    ```bash
+   # from the SRA per-sample reads (already demultiplexed): skip stage 01
+   PER_SAMPLE_DIR=Data/raw THREADS=8 ./code/01b_filter_derep_chimera.sh
+
+   # from the original pooled Nanopore runs: stage 01, then 01b
    IN12=Data/raw/12S_reads.fastq.gz IN16=Data/raw/16S_reads.fastq.gz \
    CSV12=Data/metadata/vert12sv5_ngsfilter.csv CSV16=Data/metadata/mamm16_ngsfilter.csv \
    RUNDIR=Data/demultiplex THREADS=8 ./code/01_demultiplexing_filtering.sh
-
    RUNDIR=Data/demultiplex THREADS=8 ./code/01b_filter_derep_chimera.sh
    ```
    ```r
@@ -81,7 +84,7 @@ Stage 01b was not part of the Zenodo v2 archive; it is the vsearch half of the p
 
 ## Data
 
-Raw sequencing reads: NCBI BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (BioSamples SAMN56444883 to SAMN56444911). Reads were basecalled with Dorado v1.0.2 (model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10) before stage 01.
+Sequencing reads: NCBI BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (29 BioSamples, SAMN56444883 to SAMN56444911). Reads were basecalled with Dorado v1.0.2 (model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10). The SRA deposit holds the reads **already demultiplexed per sample and marker**, i.e. the output of stage 01. To reproduce from SRA, download the per-sample files, name them `<M>_<sample>.fastq.gz` (e.g. `12S_A_1_1.fastq.gz`) and start at stage 01b with `PER_SAMPLE_DIR` pointing at that directory; stage 01 is only needed for the original pooled Nanopore runs.
 
 Reference database: MIDORI2 `LONGEST_NUC_GB269` (GenBank release 269, https://www.reference-midori.info), filtered to Chordata and cleaned of sequences with more than ten or more than 5 % ambiguous bases, taxonomy harmonised against the GBIF Backbone Taxonomy. The curated databases produced by stage 00 (`Data/derived/refdb_<M>_gbif.fa`, `refdb_<M>_taxonomy.tsv`) are included.
 
@@ -93,6 +96,8 @@ Files in `Data/metadata/`:
 | `primer_tags.tsv` | 9 bp sample tag per sample and marker (symmetrical tags, Barcode Generator) |
 | `vert12sv5_ngsfilter.csv`, `mamm16_ngsfilter.csv` | obimultiplex sample descriptions (sample, tag, primer sequences) built from `primer_tags.tsv` |
 
+Occurrence records: the per-taxon occurrence support used for validation (GBIF, eBird and iNaturalist record counts for Luambe National Park and the Luangwa Valley, field observations, literature, the 2013 Luambe and Luangwa Valley checklists) is summarised in `Data/supplementary/S7_occurrence_validation_154.tsv`; the underlying occurrence downloads are not included. Taxonomic names are harmonised against the GBIF Backbone Taxonomy live through `rgbif` in stage 00; the harmonised checklist is included as `Data/derived/zambia_species_list_gbif_harmonized.tsv`.
+
 Hand-curated inputs in `Data/derived/`: `zambia_species_list.tsv` (Zambian terrestrial vertebrate checklist), `domestic_species_list.tsv` (livestock, pets, human), `occurrence_validated_taxa.tsv` (taxa with occurrence support in the study region), `manual_corrections.tsv` (stage-04 renames and exclusions), `metadata_samples.tsv` (sample table with negative-control flags), `Supplementary Data 1.xlsx` (camera-trap detections), and `Data/supplementary/S7_occurrence_validation_154.tsv` (occurrence support per taxon: GBIF, eBird, iNaturalist, field observations, literature).
 
 ## Software versions
@@ -103,9 +108,8 @@ Hand-curated inputs in `Data/derived/`: `zambia_species_list.tsv` (Zambian terre
 | OBITools4 | 4.4.0 | 01, 01b |
 | vsearch | 2.28.1 (filtering, dereplication, chimeras), 2.30.0 (taxonomic assignment) | 01b, 02, 03 |
 | Swarm | 3.1.0 (fastidious) | 02 |
-| mumu | see Zenodo archive | 02 |
+| mumu | version not recorded | 02 |
 | NCBI BLAST (web service, blastn vs nt) | BLAST+ 2.15.0 at the time of the analysis | 03 (cached results included) |
-| R packages | listed in `environment.yml`; exact versions in `sessionInfo()` at the end of `00_reference_database.Rmd` | 00, 02 to 06 |
 
 Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) are not part of these scripts. The pipeline was run on a laptop (16 GB RAM, Intel Core i7) in the field camp; no cluster is needed.
 

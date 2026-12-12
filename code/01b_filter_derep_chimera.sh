@@ -14,8 +14,11 @@
 # This is the filtering step of the preprint script legacy/01_demultiplex_filter_derep.sh,
 # run for both markers with the parameters reported in the manuscript Methods.
 #
-# INPUT  (from stage 01, $RUNDIR as set there)
-#   $RUNDIR/<M>/demuxed_<M>.fastq.gz       tag-assigned reads with OBI headers (sample=...)
+# INPUT  one of
+#   (a) from stage 01:  $RUNDIR/<M>/demuxed_<M>.fastq.gz   tag-assigned reads with OBI headers (sample=...)
+#   (b) already demultiplexed per-sample reads, e.g. as deposited in NCBI SRA (BioProject PRJNA1435361):
+#       set PER_SAMPLE_DIR to a directory holding <M>_<sample>.fastq.gz files (12S_A_1_1.fastq.gz, ...);
+#       the obidistribute split is then skipped
 # TOOLS   obidistribute (OBITools4), vsearch (2.28.1 used for the manuscript), python3
 # OUTPUT
 #   Data/<M>/<M>_pooled.uniques.nochim.fa  headers: <sha1>;size=<N>;sample=<M>_<S>  (read by stage 02)
@@ -33,6 +36,7 @@ fail() { log "ERROR: $*"; exit 1; }
 
 # ---- configure: edit these, or pass them as environment variables -----------
 RUNDIR="${RUNDIR:-Data/demultiplex}"   # output directory of stage 01
+PER_SAMPLE_DIR="${PER_SAMPLE_DIR:-}"   # optional: directory of per-sample <M>_<sample>.fastq.gz (skips stage-01 input)
 DATA="${DATA:-Data}"                   # project data directory (stage 02 reads Data/<M>/)
 THREADS="${THREADS:-8}"
 MAX_CPU_OBI="${MAX_CPU_OBI:-1}"
@@ -42,9 +46,10 @@ MAXEE="${MAXEE:-0.15}"                 # max expected errors (~Q28 for 100 bp)
 QMAX="${QMAX:-93}"                     # Nanopore quality scores exceed the default vsearch cap
 MIN_UNIQUE_SIZE="${MIN_UNIQUE_SIZE:-2}" # drop per-sample singletons
 
-for cmd in obidistribute vsearch python3; do
+for cmd in vsearch python3; do
   command -v "$cmd" >/dev/null 2>&1 || fail "required tool not found on PATH: $cmd"
 done
+[[ -n "$PER_SAMPLE_DIR" ]] || command -v obidistribute >/dev/null 2>&1 || fail "required tool not found on PATH: obidistribute"
 log "vsearch: $(vsearch --version 2>&1 | head -1)"
 
 process_marker() {
@@ -55,23 +60,30 @@ process_marker() {
   local PER="$PRE/per_sample" PFLT="$PRE/per_sample_filtered" PUNI="$PRE/per_sample_uniques" LOGS="$PRE/logs"
   local FINAL="$OUT/${M}_pooled.uniques.nochim.fa"
 
-  [[ -s "$DEMUX" ]] || fail "[$M] stage-01 output not found: $DEMUX"
   mkdir -p "$PER" "$PFLT" "$PUNI" "$LOGS"
 
   if [[ -s "$FINAL" ]]; then log "[$M] reusing existing $FINAL"; return; fi
 
-  # 1. split demultiplexed reads into one FASTQ per sample
-  log "[$M] splitting reads per sample (obidistribute)"
-  obidistribute "$DEMUX" \
-    --classifier sample \
-    --pattern "${M}_%s.fastq.gz" \
-    --directory "$PER" \
-    --fastq-output --compress \
-    --input-OBI-header --output-OBI-header \
-    --na-value unknown \
-    --max-cpu "$MAX_CPU_OBI" \
-    --no-order
-  rm -f "$PER/${M}_unknown.fastq.gz"   # reads without a sample assignment
+  # 1. one FASTQ per sample: split the stage-01 output, or take per-sample files as given
+  if [[ -n "$PER_SAMPLE_DIR" ]]; then
+    log "[$M] using per-sample reads from $PER_SAMPLE_DIR"
+    local n=0 f
+    for f in "$PER_SAMPLE_DIR"/${M}_*.fastq.gz; do ln -sf "$(readlink -f "$f")" "$PER/$(basename "$f")"; n=$((n+1)); done
+    [[ "$n" -gt 0 ]] || fail "[$M] no ${M}_*.fastq.gz files in $PER_SAMPLE_DIR"
+  else
+    [[ -s "$DEMUX" ]] || fail "[$M] stage-01 output not found: $DEMUX"
+    log "[$M] splitting reads per sample (obidistribute)"
+    obidistribute "$DEMUX" \
+      --classifier sample \
+      --pattern "${M}_%s.fastq.gz" \
+      --directory "$PER" \
+      --fastq-output --compress \
+      --input-OBI-header --output-OBI-header \
+      --na-value unknown \
+      --max-cpu "$MAX_CPU_OBI" \
+      --no-order
+    rm -f "$PER/${M}_unknown.fastq.gz"   # reads without a sample assignment
+  fi
   : > "$PRE/read_counts.tmp"
 
   # 2. per-sample filtering and dereplication
