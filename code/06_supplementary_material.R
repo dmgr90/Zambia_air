@@ -10,7 +10,7 @@
 #   master_OTU_disposition_FULL.tsv, <M>_contamination_report.tsv
 #   <M>_taxonomy_arbitrated.tsv, <M>_OTU_seqs_curated.fa
 #   valid_taxa_full_list.tsv, fig3_detection_data.tsv, TableS8_occurrence_verification.tsv
-# OUTPUT (manuscript_revision/supplementary/)
+# OUTPUT (results/supplementary/)
 #   TableS3_read_statistics(_FULL).tsv, TableS4_OTU_table.tsv,
 #   TableS5_contamination.tsv, TableS6_taxa_camera.tsv
 #
@@ -83,7 +83,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
   N_VALID_TAXA <- length(readLines(file.path(D, "Data/supplementary/valid_taxa_full_list.tsv"))) - 1
 
   # ---- disposition: (marker,OTU) -> (final_category, valid taxon label) ----
-  dispDF <- load(file.path(D, "category_analysis/web_blast/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
   disp_cat <- character(0); disp_tax <- character(0)
   for (i in seq_len(nrow(dispDF))) {
     sp <- dispDF$final_species[i]; gu <- dispDF$genus_used[i]
@@ -171,7 +171,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     as.character(N_VALID_TAXA),
     fmt_pct(100 * Tsum[["reads_after_contaminant_removal"]] / Tsum[["reads_into_clustering"]]))
 
-  write_rows(out, file.path(D, "manuscript_revision/supplementary/TableS3_read_statistics_FULL.tsv"), "\n")
+  write_rows(out, file.path(D, "results/supplementary/TableS3_read_statistics_FULL.tsv"), "\n")
   cat("wrote TableS3_read_statistics_FULL.tsv | missing cluster rows:",
       if (length(miss)) paste(miss, collapse = ", ") else "none", "\n")
 }
@@ -180,7 +180,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
 ## ---- Table S3 (read tracking) ----  build_TableS3_readtracking.py
 # ============================================================================
 {
-  dispDF <- load(file.path(D, "category_analysis/web_blast/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
   disp_cat <- character(0); disp_tax <- character(0)
   for (i in seq_len(nrow(dispDF))) {
     sp <- dispDF$final_species[i]; gu <- dispDF$genus_used[i]; fc <- dispDF$final_category[i]
@@ -246,7 +246,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     as.character(distinct_valid_taxa),
     fmt_pct(100 * tot[["reads_after_contaminant_removal"]] / tot[["reads_input"]]))
 
-  write_rows(out, file.path(D, "manuscript_revision/supplementary/TableS3_read_statistics.tsv"), "\n")
+  write_rows(out, file.path(D, "results/supplementary/TableS3_read_statistics.tsv"), "\n")
   cat("wrote TableS3_read_statistics.tsv\n")
 }
 
@@ -264,11 +264,11 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     seq
   }
 
-  dispDF <- load(file.path(D, "category_analysis/web_blast/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
   dkey <- paste(dispDF$marker, dispDF$OTU, sep = "\x1f")
   disp_idx <- setNames(seq_len(nrow(dispDF)), dkey)
 
-  ntDF <- load(file.path(D, "category_analysis/web_blast/verdict_table_all.tsv"))
+  ntDF <- load(file.path(D, "results/otu_disposition/verdict_table_all.tsv"))
   ntkey <- paste(ntDF$marker, ntDF$OTU, sep = "\x1f")
   nt_best <- setNames(ntDF$nt_best_hit, ntkey)
   nt_id <- setNames(ntDF$nt_id, ntkey)
@@ -285,7 +285,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     w <- w[w != ""]
     if (length(w) == 0) "" else tolower(w[1])
   }
-  occDF <- load(file.path(D, "manuscript_revision/supplementary/TableS8_occurrence_verification.tsv"))
+  occDF <- load(file.path(D, "results/supplementary/TableS8_occurrence_verification.tsv"))
   occ <- character(0); occ_gen <- character(0)
   for (i in seq_len(nrow(occDF))) {
     occ[norm(occDF$taxon[i])] <- occDF$confirmation[i]
@@ -366,7 +366,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
         cat_, reblast, ntbh, ntpid, unname(occ_check), rep_, rank, fate, sq)
     }
   }
-  write_rows(out, file.path(D, "manuscript_revision/supplementary/TableS4_OTU_table.tsv"), "\r\n")
+  write_rows(out, file.path(D, "results/supplementary/TableS4_OTU_table.tsv"), "\r\n")
   cat("wrote TableS4_OTU_table.tsv |", length(out) - 1, "OTUs\n")
 }
 
@@ -400,7 +400,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     ord <- order(-neg, method = "radix")
     out <- c(out[1], body[ord])
   }
-  write_rows(out, file.path(D, "manuscript_revision/supplementary/TableS5_contamination.tsv"), "\r\n")
+  write_rows(out, file.path(D, "results/supplementary/TableS5_contamination.tsv"), "\r\n")
   cat("wrote TableS5_contamination.tsv |", length(out) - 1, "OTUs seen in negatives\n")
 }
 
@@ -409,7 +409,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
 # ============================================================================
 {
   taxa <- load(file.path(D, "Data/supplementary/valid_taxa_full_list.tsv"))
-  fig3 <- load(file.path(D, "manuscript_revision/figures/fig3_detection_data.tsv"))
+  fig3 <- load(file.path(D, "results/figures/fig3_detection_data.tsv"))
   cam_yes <- unique(fig3$taxon[fig3$camera == "TRUE"])
   ord <- order(taxa$class, taxa$order, taxa$taxon, method = "radix")
   taxa <- taxa[ord, , drop = FALSE]
@@ -421,7 +421,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
       taxa$order[i], taxa$family[i], taxa$markers[i], taxa$reads[i],
       taxa$n_samples[i], "yes", cam)
   }
-  write_rows(out, file.path(D, "manuscript_revision/supplementary/TableS6_taxa_camera.tsv"), "\r\n")
+  write_rows(out, file.path(D, "results/supplementary/TableS6_taxa_camera.tsv"), "\r\n")
   nc <- sum(vapply(out[-1], function(r) r[10] == "yes", logical(1)))
   cat("wrote TableS6_taxa_camera.tsv |", length(out) - 1, "valid taxa | camera-detected:", nc, "\n")
 }

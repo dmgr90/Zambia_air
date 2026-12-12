@@ -14,7 +14,7 @@ dependencies:
   - python>=3.9
   - vsearch=2.30.0   # filtering, dereplication, chimera removal, OTU tables, taxonomic matching (2.28.1 was used for filtering)
   - swarm=3.1.0      # OTU clustering
-  - mumu             # post-clustering OTU curation
+  - mumu=1.0.1       # post-clustering OTU curation
   - r-base>=4.2
   - r-tidyverse
   - r-here
