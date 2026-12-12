@@ -79,9 +79,9 @@ write_tsv(pts,"Data/plot_ready/plot_taxon_by_sample.tsv")
 disp<-acc%>%transmute(marker,OTU=query_id,reads=coalesce(tot,0),category=assignment_category,blast_verdict="",
   final_species=if_else(rank=="species",taxon,paste0(g," sp.")),genus_used=g,order=NA_character_,
   disposition=if_else(rank=="species","valid_species","valid_genus"),final_category=assignment_category)
-dir.create("results/otu_disposition",showWarnings=FALSE,recursive=TRUE)
-if(file.exists("results/otu_disposition/master_OTU_disposition.tsv")) file.copy("results/otu_disposition/master_OTU_disposition.tsv","results/otu_disposition/master_OTU_disposition.PRE137.bak",overwrite=TRUE)
-write_tsv(disp,"results/otu_disposition/master_OTU_disposition.tsv")
+dir.create("Data/derived",showWarnings=FALSE,recursive=TRUE)
+if(file.exists("Data/derived/master_OTU_disposition.tsv")) file.copy("Data/derived/master_OTU_disposition.tsv","Data/derived/master_OTU_disposition.PRE137.bak",overwrite=TRUE)
+write_tsv(disp,"Data/derived/master_OTU_disposition.tsv")
 
 cat("valid_taxa:",nrow(vt)," | plot_taxon:",nrow(pts)," | disposition rows:",nrow(disp)," | base samples:",length(BS),"\n")
 cat("by class:\n");print(vt%>%count(class))
@@ -135,7 +135,7 @@ most_common <- function(v) {
 ## ===========================================================================
 run_fig3_data <- function() {
   taxa <- load_tsv(file.path(D, "Data/supplementary/valid_taxa_full_list.tsv"))
-  disp <- load_tsv(file.path(D, "results/otu_disposition/master_OTU_disposition.tsv"))
+  disp <- load_tsv(file.path(D, "Data/derived/master_OTU_disposition.tsv"))
   VALID <- c("valid_species","valid_genus","valid_genus_dbgap","valid_genus_recovered","genus_family")
   sp_taxa <- taxa$taxon[taxa$rank == "species"]
   gn_taxa <- taxa$taxon[taxa$rank == "genus"]
@@ -261,7 +261,7 @@ run_fig3_data <- function() {
   hdr <- c("taxon","display","class","order","family","base_sample","sampler","day","code","camera","total_reads","n_samples")
   body <- vapply(out, function(r) paste(r, collapse = "\t"), "")
   write_lines_eol(c(paste(hdr, collapse = "\t"), body),
-                  file.path(D, "results/figures/fig3_detection_data.tsv"), "\r\n")
+                  file.path(D, "Data/derived/figures/fig3_detection_data.tsv"), "\r\n")
 
   ndet <- length(unique(vapply(out, function(r) if (r[9] != "") paste(r[1], r[6], sep = "\r") else NA_character_, "")))
   codes <- vapply(out, function(r) r[9], ""); codes <- codes[codes != ""]
@@ -319,16 +319,16 @@ fig_2a <- ggplot(plot_df, aes(x=x, y=y_id, fill=n_species)) +
         barwidth=unit(0.72,"npc"), barheight=unit(0.55,"cm")))
 
 n_rows <- nlevels(plot_df$y_id); plot_h <- max(8.8, n_rows*0.38)+1.6; plot_w <- 10.5
-ggsave(file.path(D,"results/figures/Figure2A.svg"), fig_2a, width=plot_w, height=plot_h, device=svglite::svglite, bg="white")
-ggsave(file.path(D,"results/figures/Figure2A.pdf"), fig_2a, width=plot_w, height=plot_h, bg="white")
-ggsave(file.path(D,"results/figures/Figure2A.png"), fig_2a, width=plot_w, height=plot_h, dpi=170, bg="white")
+ggsave(file.path(D,"Data/derived/figures/Figure2A.svg"), fig_2a, width=plot_w, height=plot_h, device=svglite::svglite, bg="white")
+ggsave(file.path(D,"Data/derived/figures/Figure2A.pdf"), fig_2a, width=plot_w, height=plot_h, bg="white")
+ggsave(file.path(D,"Data/derived/figures/Figure2A.png"), fig_2a, width=plot_w, height=plot_h, dpi=170, bg="white")
 cat("Figure 2A saved (font:",FONT,"). rows:", n_rows, "\n")
 
 ## ===========================================================================
 ## FIGURE — merged from 10_figure2BC.R
 ## ===========================================================================
 suppressMessages({library(readr);library(dplyr);library(tidyr);library(stringr);library(ggplot2);library(iNEXT);library(readxl);library(svglite)})
-D <- here::here(); FIG <- file.path(D,"results/figures"); FONT<-"Helvetica"
+D <- here::here(); FIG <- file.path(D,"Data/derived/figures"); FONT<-"Helvetica"
 
 get_coverage_richness <- function(inc, tc=0.98, cl=0.95)
   estimateD(inc, datatype="incidence_freq", base="coverage", level=tc, q=0, conf=cl) %>% filter(Order.q==0)
@@ -432,7 +432,7 @@ supp_fig("day","Supplementary Figure: Species Accumulation by Day (per-day sampl
 ## FIGURE — merged from 11_figure2D.R
 ## ===========================================================================
 suppressMessages({library(readr);library(dplyr);library(ggplot2);library(svglite);library(RColorBrewer)})
-D <- here::here(); FIG <- file.path(D,"results/figures"); FONT<-"Helvetica"
+D <- here::here(); FIG <- file.path(D,"Data/derived/figures"); FONT<-"Helvetica"
 vt <- read_tsv(file.path(D,"Data/supplementary/valid_taxa_full_list.tsv"),show_col_types=FALSE) %>%
   mutate(num_samples=as.integer(n_samples),
          class=case_when(class=="Aves"~"Birds", class=="Mammalia"~"Mammals", TRUE~class))
@@ -479,7 +479,7 @@ cat("bins used:\n"); print(db %>% group_by(detection_bin) %>% summarise(n=sum(n_
 ## ===========================================================================
 suppressMessages({library(readr);library(dplyr);library(ggplot2);library(stringr);library(forcats)})
 D <- here::here()
-d <- read_tsv(file.path(D,"results/figures/fig3_detection_data.tsv"),show_col_types=FALSE) %>%
+d <- read_tsv(file.path(D,"Data/derived/figures/fig3_detection_data.tsv"),show_col_types=FALSE) %>%
   mutate(code=as.integer(code))
 # column order: by day then sampler; separators after each S6
 col_ord <- d %>% distinct(base_sample,sampler,day) %>% arrange(day,sampler)
@@ -520,15 +520,15 @@ cat("camera-trap species (",length(camera_taxa),"):", paste(sort(camera_taxa),co
 cat("camera species ADDED beyond top15+herps:",
     paste(sort(setdiff(camera_taxa, c(pick("Mammalia",15),pick("Aves",15),herps))), collapse=", "), "\n")
 p_red <- make_plot(red)
-ggsave(file.path(D,"results/figures/Figure3_reduced.pdf"), p_red, width=8.5, height=9)
-ggsave(file.path(D,"results/figures/Figure3_reduced.svg"), p_red, width=8.5, height=9)
-ggsave(file.path(D,"results/figures/Figure3_reduced.png"), p_red, width=8.5, height=9, dpi=200)
+ggsave(file.path(D,"Data/derived/figures/Figure3_reduced.pdf"), p_red, width=8.5, height=9)
+ggsave(file.path(D,"Data/derived/figures/Figure3_reduced.svg"), p_red, width=8.5, height=9)
+ggsave(file.path(D,"Data/derived/figures/Figure3_reduced.png"), p_red, width=8.5, height=9, dpi=200)
 
 # ---- FULL (supplementary): all 146 ----
 p_full <- make_plot(d)
-ggsave(file.path(D,"results/figures/Figure3_full_supp.pdf"), p_full, width=9, height=18, limitsize=FALSE)
-ggsave(file.path(D,"results/figures/Figure3_full_supp.png"), p_full, width=9, height=18, dpi=150, limitsize=FALSE)
-ggsave(file.path(D,"results/figures/Figure3_full_supp.svg"), p_full, width=9, height=18, limitsize=FALSE)
+ggsave(file.path(D,"Data/derived/figures/Figure3_full_supp.pdf"), p_full, width=9, height=18, limitsize=FALSE)
+ggsave(file.path(D,"Data/derived/figures/Figure3_full_supp.png"), p_full, width=9, height=18, dpi=150, limitsize=FALSE)
+ggsave(file.path(D,"Data/derived/figures/Figure3_full_supp.svg"), p_full, width=9, height=18, limitsize=FALSE)
 
 cat("Figure 3 reduced taxa:", n_distinct(red$taxon),
     "| mammals", n_distinct(red$taxon[red$class=="Mammalia"]),
@@ -540,7 +540,7 @@ cat("Full supp taxa:", n_distinct(d$taxon), "\n")
 ## ==== PART 3 · SUPPLEMENTARY INPUTS (was 05c) ===============================
 # Rebuild the three inputs that 06_supplementary_material.R needs, from the NEW
 # stage-03/04 outputs, so the existing 06 script can be fed the current data:
-#   (A) results/otu_disposition/master_OTU_disposition_FULL.tsv  (ALL OTUs, mapped final_category)
+#   (A) Data/derived/master_OTU_disposition_FULL.tsv  (ALL OTUs, mapped final_category)
 #   (B) Data/derived/cluster_reads.txt        (upstream demux/filter/derep, unchanged by the 03/04 refactor)
 #   (C) results/supplementary/TableS8_occurrence_verification.tsv  (137 accepted taxa + tier)
 suppressMessages({library(readr);library(dplyr);library(stringr);library(tidyr)})
@@ -595,7 +595,7 @@ oc <- oc %>% mutate(
 disp <- oc %>% transmute(marker, OTU=query_id, reads, category=assignment_category,
   blast_verdict = if_else(reblast_recovered %in% c("TRUE","true"),"LOCAL_recovered",""),
   final_species = final_species_out, genus_used, order = coalesce(order,""), disposition, final_category)
-write_tsv(disp,"results/otu_disposition/master_OTU_disposition_FULL.tsv")
+write_tsv(disp,"Data/derived/master_OTU_disposition_FULL.tsv")
 cat("(A) full disposition rows:",nrow(disp),"\n"); print(disp%>%count(final_category)%>%as.data.frame())
 
 # ---- (B) cluster_reads.txt from the (upstream-stable) old S3_FULL ---------------

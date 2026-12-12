@@ -83,7 +83,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
   N_VALID_TAXA <- length(readLines(file.path(D, "Data/supplementary/valid_taxa_full_list.tsv"))) - 1
 
   # ---- disposition: (marker,OTU) -> (final_category, valid taxon label) ----
-  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "Data/derived/master_OTU_disposition_FULL.tsv"))
   disp_cat <- character(0); disp_tax <- character(0)
   for (i in seq_len(nrow(dispDF))) {
     sp <- dispDF$final_species[i]; gu <- dispDF$genus_used[i]
@@ -180,7 +180,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
 ## ---- Table S3 (read tracking) ----  build_TableS3_readtracking.py
 # ============================================================================
 {
-  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "Data/derived/master_OTU_disposition_FULL.tsv"))
   disp_cat <- character(0); disp_tax <- character(0)
   for (i in seq_len(nrow(dispDF))) {
     sp <- dispDF$final_species[i]; gu <- dispDF$genus_used[i]; fc <- dispDF$final_category[i]
@@ -264,11 +264,11 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
     seq
   }
 
-  dispDF <- load(file.path(D, "results/otu_disposition/master_OTU_disposition_FULL.tsv"))
+  dispDF <- load(file.path(D, "Data/derived/master_OTU_disposition_FULL.tsv"))
   dkey <- paste(dispDF$marker, dispDF$OTU, sep = "\x1f")
   disp_idx <- setNames(seq_len(nrow(dispDF)), dkey)
 
-  ntDF <- load(file.path(D, "results/otu_disposition/verdict_table_all.tsv"))
+  ntDF <- load(file.path(D, "Data/derived/verdict_table_all.tsv"))
   ntkey <- paste(ntDF$marker, ntDF$OTU, sep = "\x1f")
   nt_best <- setNames(ntDF$nt_best_hit, ntkey)
   nt_id <- setNames(ntDF$nt_id, ntkey)
@@ -409,7 +409,7 @@ key <- function(m, v) if (length(v)) paste(m, v, sep = "\x1f") else character(0)
 # ============================================================================
 {
   taxa <- load(file.path(D, "Data/supplementary/valid_taxa_full_list.tsv"))
-  fig3 <- load(file.path(D, "results/figures/fig3_detection_data.tsv"))
+  fig3 <- load(file.path(D, "Data/derived/figures/fig3_detection_data.tsv"))
   cam_yes <- unique(fig3$taxon[fig3$camera == "TRUE"])
   ord <- order(taxa$class, taxa$order, taxa$taxon, method = "radix")
   taxa <- taxa[ord, , drop = FALSE]
