@@ -24,6 +24,7 @@ Data/
   metadata/         field sample metadata, primer tags, ngsfilter files for demultiplexing
 results/
   12S_OTU_table.tsv, 16S_OTU_table.tsv   final OTU x sample read matrices per marker
+  manuscript/       tables, figures and supplementary material as submitted (see its README)
   figures/          manuscript figures written by stage 05
   supplementary/    supplementary tables written by stages 05 and 06
   otu_disposition/  per-OTU disposition and re-BLAST verdict tables (stage 05 output, stage 06 input)
