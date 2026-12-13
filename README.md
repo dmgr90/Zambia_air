@@ -100,7 +100,7 @@ The SRA deposit holds the reads already demultiplexed per sample and marker (58 
 
 ### C. Re-run everything from the original pooled Nanopore runs, including the reference databases
 
-This is the full path the authors used. It needs the pooled basecalled reads of the two runs (not deposited; see [Data](#data)) and the MIDORI2 reference files.
+This is the full path the authors used. It needs the pooled basecalled reads of the two runs (SRA runs SRR42310521 for 12S and SRR42310520 for 16S, see [Data](#data)) and the MIDORI2 reference files.
 
 1. Do steps A.1 and A.2.
 2. Install OBITools4 (not on conda): follow https://github.com/metabarcoding/obitools4 and make sure `obimultiplex` and `obidistribute` are on your `PATH`.
@@ -109,7 +109,7 @@ This is the full path the authors used. It needs the pooled basecalled reads of 
    ```r
    R> rmarkdown::render("code/00_reference_database.Rmd")   # writes Data/derived/refdb_<M>_gbif.fa, .udb and _taxonomy.tsv
    ```
-5. Put the pooled basecalled reads at `Data/raw/12S_reads.fastq.gz` and `Data/raw/16S_reads.fastq.gz` and demultiplex:
+5. Download the two pooled runs (for example `prefetch SRR42310521 SRR42310520` followed by `fasterq-dump`, then gzip), save them as `Data/raw/12S_reads.fastq.gz` and `Data/raw/16S_reads.fastq.gz`, and demultiplex:
    ```bash
    IN12=Data/raw/12S_reads.fastq.gz IN16=Data/raw/16S_reads.fastq.gz \
    CSV12=Data/metadata/vert12sv5_ngsfilter.csv CSV16=Data/metadata/mamm16_ngsfilter.csv \
@@ -123,7 +123,15 @@ This is the full path the authors used. It needs the pooled basecalled reads of 
 
 ## Data
 
-Sequencing reads: NCBI BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361) (29 BioSamples SAMN56444883 to SAMN56444911; 58 runs SRR37567460 to SRR37567517, one per sample and marker). The deposit holds the reads demultiplexed per sample and marker, i.e. the output of stage 01. The pooled, undemultiplexed Nanopore runs (12S: flow cell FBD18134; 16S: FBD30179; both FLO-MIN114 with SQK-LSK114, run 11 to 14 September 2025) are not deposited; their MinKNOW run reports are in `sequencing_runs/`.
+Sequencing reads: NCBI BioProject [PRJNA1435361](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1435361).
+
+| Data | Accessions | Use |
+|---|---|---|
+| Reads demultiplexed per sample and marker (output of stage 01) | 29 BioSamples SAMN56444883 to SAMN56444911; 58 runs SRR37567460 to SRR37567517 | entry point B |
+| Raw pooled, undemultiplexed 12S run (flow cell FBD18134) | BioSample SAMN66158283, run [SRR42310521](https://www.ncbi.nlm.nih.gov/sra/SRR42310521) | entry point C |
+| Raw pooled, undemultiplexed 16S run (flow cell FBD30179) | BioSample SAMN66158284, run [SRR42310520](https://www.ncbi.nlm.nih.gov/sra/SRR42310520) | entry point C |
+
+Both runs used FLO-MIN114 flow cells with SQK-LSK114, 11 to 14 September 2025; their MinKNOW run reports are in `sequencing_runs/`. The pooled runs contain the same reads as the 58 per-sample runs before demultiplexing.
 
 Reference database: MIDORI2 `LONGEST_NUC_GB269` (GenBank release 269, https://www.reference-midori.info), filtered to Chordata and cleaned of sequences with more than ten or more than 5 % ambiguous bases, taxonomy harmonised against the GBIF Backbone Taxonomy. The curated databases produced by stage 00 (`Data/derived/refdb_<M>_gbif.fa`, `refdb_<M>_taxonomy.tsv`) are included.
 
