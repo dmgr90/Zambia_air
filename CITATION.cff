@@ -6,6 +6,9 @@ authors:
     given-names: Daniel
 license: MIT
 repository-code: "https://github.com/dmgr90/Zambia_air"
+version: v3
+doi: 10.5281/zenodo.25156814
+date-released: 2026-12-13
 preferred-citation:
   type: article
   title: "Monitoring terrestrial vertebrates with airborne DNA in the Luangwa Valley, Zambia"
