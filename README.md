@@ -30,6 +30,7 @@ results/
 sequencing_runs/    MinKNOW run reports of the two sequencing runs (12S, 16S)
 legacy/             scripts of the preprint version, superseded (see legacy/README.md)
 environment.yml     conda environment (command-line tools and R packages)
+KNOWN_ISSUES.md     issues found after the analyses were run, with fixes for reuse of the pipeline
 ```
 
 ## Pipeline
@@ -49,7 +50,7 @@ Each stage reads the previous stage's outputs. `M` stands for the marker, `12S` 
 | 05 | `05_tables_and_figures.R` | Figure input tables, Figures 2A to D and 3, species accumulation curves (iNEXT), inputs for stage 06 | R, `iNEXT`, `ggplot2` |
 | 06 | `06_supplementary_material.R` | Supplementary Tables S3 to S6 (read tracking, OTU table, contamination, taxa vs camera traps) | R |
 
-Reads were basecalled before stage 01 with Dorado 1.0.2 (super-accuracy model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10). Stage 01b was not part of the Zenodo v2 archive; it is the vsearch half of the preprint script `legacy/01_demultiplex_filter_derep.sh`, run for both markers with the parameters reported in the manuscript Methods. Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) are not part of these scripts. The pipeline was run on a laptop (16 GB RAM, Intel Core i7); no cluster is needed.
+Reads were basecalled before stage 01 with Dorado 1.0.2 (super-accuracy model `dna_r10.4.1_e8.2_400bps_sup@v4.3.0`, minimum Q10). Stage 01b was not part of the Zenodo v2 archive; it is the vsearch half of the preprint script `legacy/01_demultiplex_filter_derep.sh`, run for both markers with the parameters reported in the manuscript Methods. Community analyses reported in the paper (Jaccard PCoA, PERMANOVA with vegan 2.7-1) are not part of these scripts. The pipeline was run on a laptop (16 GB RAM, Intel Core i7); no cluster is needed. Before reusing the pipeline on other data, read `KNOWN_ISSUES.md`.
 
 ## How to run
 
