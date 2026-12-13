@@ -8,6 +8,8 @@ Code and input files for the airborne environmental DNA (eDNA) metabarcoding wor
 
 Code authors: Daniel Gygax and Fabian Roger.
 
+This repository corresponds to the accepted, peer-reviewed version of the paper (PeerJ, 2026). The bioRxiv preprint (v1, March 2026) describes an earlier workflow.
+
 Air was sampled for 24 h per deployment with portable air eDNA samplers (DNAir AG) in Luambe National Park, Zambia, in July 2025. DNA was extracted, amplified with two vertebrate markers (12S-V5, Riaz et al. 2011; 16Smam, Taylor 1996), multiplexed with 9 bp tagged primers and sequenced on a MinION Mk1D (SQK-LSK114) in a mobile laboratory set up on site; the data were analysed on a laptop in camp. This repository takes the workflow from basecalled reads to the taxon tables, detection statistics, figures and supplementary tables in the manuscript.
 
 Archived copies of code, inputs and the on-site airborne DNA protocol: Zenodo, https://doi.org/10.5281/zenodo.21679755
