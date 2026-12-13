@@ -598,13 +598,20 @@ disp <- oc %>% transmute(marker, OTU=query_id, reads, category=assignment_catego
 write_tsv(disp,"Data/derived/master_OTU_disposition_FULL.tsv")
 cat("(A) full disposition rows:",nrow(disp),"\n"); print(disp%>%count(final_category)%>%as.data.frame())
 
-# ---- (B) cluster_reads.txt from the (upstream-stable) old S3_FULL ---------------
-s3 <- read_tsv("results/supplementary/TableS3_read_statistics_FULL.tsv",
-               col_types=cols(.default="c")) %>% filter(sample_id!="TOTAL")
-cl  <- s3 %>% transmute(line = paste(marker, sample_id, demux_amplicons, filtered_reads,
-                                     reads_after_derep, reads_after_derep))
-writeLines(cl$line,"Data/derived/cluster_reads.txt")
-cat("(B) cluster_reads.txt lines:",nrow(cl),"\n")
+# ---- (B) cluster_reads.txt -----------------------------------------------------
+# cluster_reads.txt is normally written upstream by stage 01b and shipped in Data/derived/.
+# The rebuild below from an earlier TableS3_FULL (a stage-06 output) is only used when that
+# file exists; on a clean run stage 06 has not run yet, so the shipped cluster_reads.txt is kept.
+if (file.exists("results/supplementary/TableS3_read_statistics_FULL.tsv")) {
+  s3 <- read_tsv("results/supplementary/TableS3_read_statistics_FULL.tsv",
+                 col_types=cols(.default="c")) %>% filter(sample_id!="TOTAL")
+  cl  <- s3 %>% transmute(line = paste(marker, sample_id, demux_amplicons, filtered_reads,
+                                       reads_after_derep, reads_after_derep))
+  writeLines(cl$line,"Data/derived/cluster_reads.txt")
+  cat("(B) cluster_reads.txt lines:",nrow(cl),"\n")
+} else {
+  cat("(B) cluster_reads.txt: keeping existing Data/derived/cluster_reads.txt\n")
+}
 
 # ---- (C) TableS8 occurrence verification (137 accepted taxa + tier) -------------
 # S7_154 keys species as "Genus species" (space) and genus-rank as a bare word; valid_taxa uses

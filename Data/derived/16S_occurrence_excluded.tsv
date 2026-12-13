@@ -1,0 +1,5 @@
+marker	taxon	rank	exclusion_reason	n_otus
+16S	Equus	genus	not_occurrence_validated	4
+16S	Felis	genus	not_occurrence_validated	1
+16S	Kobus_leche	species	not_occurrence_validated	1
+16S	Tragelaphus_spekii	species	not_occurrence_validated	1

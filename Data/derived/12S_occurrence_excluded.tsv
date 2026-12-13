@@ -1,0 +1,17 @@
+marker	taxon	rank	exclusion_reason	n_otus
+12S	Agapornis_nigrigenis	species	not_occurrence_validated	5
+12S	Amblyospiza_albifrons	species	not_occurrence_validated	4
+12S	Anas	genus	not_occurrence_validated	1
+12S	Ardeotis_kori	species	not_occurrence_validated	1
+12S	Baeopogon_indicator	species	not_occurrence_validated	2
+12S	Bycanistes_brevis	species	not_occurrence_validated	1
+12S	Cercopithecus	genus	not_occurrence_validated	3
+12S	Cercopithecus_ascanius	species	not_occurrence_validated	3
+12S	Cryptospiza_reichenovii	species	not_occurrence_validated	1
+12S	Dioptrornis	genus	not_occurrence_validated	1
+12S	Equus	genus	not_occurrence_validated	1
+12S	Felis	genus	not_occurrence_validated	1
+12S	Giraffa_giraffa	species	not_occurrence_validated	1
+12S	Kobus_leche	species	not_occurrence_validated	2
+12S	Ortygospiza_atricollis	species	not_occurrence_validated	1
+12S	Tragelaphus_spekii	species	not_occurrence_validated	1
